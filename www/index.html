@@ -72,6 +72,8 @@ canvas#cv{display:block;border-radius:0;cursor:pointer}
 .colGrid[hidden]{display:none}
 .colIt{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;border-radius:16px;min-height:0;height:auto;font-size:12px;color:var(--soft)}
 .colIt img{width:100%;aspect-ratio:1;object-fit:contain}
+.lvGrid .colIt{font-family:Jua,sans-serif;font-size:15px;color:var(--ink)}
+.lvGrid .colIt.on{border-color:var(--acc);box-shadow:0 4px 0 var(--acc)}
 .colEmpty{grid-column:1/-1;text-align:center;color:var(--soft);line-height:1.7;margin:20px 0}
 /* start screen */
 .start{position:fixed;inset:0;z-index:40;background:radial-gradient(circle at 50% 35%,light-dark(#fff4f8,#45284f),var(--bg) 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;transition:opacity .35s,transform .45s cubic-bezier(.5,-.4,.6,1)}
@@ -140,6 +142,7 @@ html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slide
   <p>비즈 콕콕, 귀염뽀짝 힐링 컬러링</p>
   <button id="sPlay" class="pri">시작하기</button>
   <button id="sPhoto">내 사진으로 만들기</button>
+  <button id="sLv">레벨 고르기</button>
   <button id="sCol">내 컬렉션</button>
 </div>
 <div class="app">
@@ -188,6 +191,13 @@ html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slide
   </div>
 </div>
 
+<div id="lvOv" class="ov" hidden style="z-index:45">
+  <div class="card">
+    <h2>레벨 고르기</h2>
+    <div id="lvGrid" class="colGrid lvGrid"></div>
+    <div class="row" style="justify-content:center;margin-top:12px"><button id="lvClose" class="pri">닫기</button></div>
+  </div>
+</div>
 <div id="colOv" class="ov" hidden style="z-index:45">
   <div class="card">
     <h2 id="colTitle">내 컬렉션</h2>
@@ -616,6 +626,17 @@ $('colGrid').addEventListener('click',e=>{const b=e.target.closest('.colIt');if(
 $('colBack').onclick=()=>{$('colBig').hidden=true;$('colGrid').hidden=false};
 $('colClose').onclick=()=>{$('colOv').hidden=true};
 $('sCol').onclick=()=>{ac();SFX.ui();openCollection()};
+
+/* ---------- level picker: every level is open, jump straight to any of them ---------- */
+const picThumb={};
+function openLevels(){const top=Math.max(lv+PICS.length,PICS.length*3);let h='';
+  for(let k=1;k<=top;k++){const pi=(k-1)%PICS.length;if(!picThumb[pi]){const P=PICS[pi]();picThumb[pi]=picURL({w:P.w,h:P.h,c:P.cells},110)}
+    h+=`<button class="colIt${k===lv&&S&&!S.photo?' on':''}" data-lv="${k}"><img alt="" src="${picThumb[pi]}"><span>레벨 ${k}</span></button>`}
+  $('lvGrid').innerHTML=h;$('lvOv').hidden=false;const on=$('lvGrid').querySelector('.on');if(on)on.scrollIntoView({block:'center'})}
+$('lvGrid').addEventListener('click',e=>{const b=e.target.closest('.colIt');if(!b)return;const k=+b.dataset.lv;$('lvOv').hidden=true;
+  if(!(k===lv&&S&&!S.photo)){if(S&&S.photo)stash=null;lv=k;startLevel(builtin(),fracFor(lv))}hideStart()});
+$('lvClose').onclick=()=>{$('lvOv').hidden=true};
+$('sLv').onclick=()=>{ac();SFX.ui();openLevels()};
 
 /* ---------- buttons ---------- */
 $('bPlus').onclick=()=>{if(S.tray.length>=MAX)return;SFX.ui();agOpen()};
