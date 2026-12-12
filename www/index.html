@@ -39,7 +39,7 @@ html.native .app{padding-top:calc(max(env(safe-area-inset-top),28px) + 14px);pad
 #sName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gear{width:44px;padding:0;display:grid;place-items:center;border-radius:14px;background:#ffb98a;border-color:#f39a63;color:#fff}
 .wrap{flex:1;min-height:0;display:grid;place-items:center;position:relative}
-.selTag{position:absolute;left:50%;top:4px;margin-left:-0px;translate:-50% 0;display:flex;align-items:center;gap:6px;padding:4px 12px 4px 6px;border-radius:999px;background:var(--ink);color:var(--panel);font-family:Jua,sans-serif;font-size:17px;pointer-events:none;z-index:3;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.selTag{position:static;margin:0 auto;display:flex;align-items:center;gap:6px;padding:4px 12px 4px 6px;border-radius:999px;background:var(--ink);color:var(--panel);font-family:Jua,sans-serif;font-size:15px;pointer-events:none;z-index:3;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.15)}
 .selTag[hidden]{display:none}
 .selTag i{width:24px;height:24px;background:var(--img) center/112% no-repeat}
 canvas#cv{display:block;border-radius:0;cursor:pointer}
@@ -64,6 +64,12 @@ canvas#cv{display:block;border-radius:0;cursor:pointer}
 @keyframes pin{0%{transform:scale(0)}55%{transform:scale(1.3,1.15)}75%{transform:scale(.9,1.05)}100%{transform:scale(1)}}
 @keyframes liftUp{0%{transform:none}50%{transform:translateY(-5px) scale(1.2,1.08)}75%{transform:translateY(-2px) scale(1.08,1.14)}100%{transform:translateY(-3px) scale(1.12)}}
 @keyframes popIn{0%{transform:scale(.5);opacity:0}60%{transform:scale(1.06,.96);opacity:1}80%{transform:scale(.98,1.02)}100%{transform:scale(1)}}
+/* collection */
+.colGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.colGrid[hidden]{display:none}
+.colIt{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;border-radius:16px;min-height:0;height:auto;font-size:12px;color:var(--soft)}
+.colIt img{width:100%;aspect-ratio:1;object-fit:contain}
+.colEmpty{grid-column:1/-1;text-align:center;color:var(--soft);line-height:1.7;margin:20px 0}
 /* start screen */
 .start{position:fixed;inset:0;z-index:40;background:radial-gradient(circle at 50% 35%,light-dark(#fff4f8,#45284f),var(--bg) 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;transition:opacity .35s,transform .45s cubic-bezier(.5,-.4,.6,1)}
 .start.out{opacity:0;transform:scale(1.15);pointer-events:none}
@@ -85,8 +91,9 @@ canvas#cv{display:block;border-radius:0;cursor:pointer}
 @keyframes tsh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .fly{position:fixed;left:0;top:0;border-radius:50%;z-index:15;pointer-events:none;background:var(--img) center/112% no-repeat;transition:transform .32s cubic-bezier(.4,.1,.3,1)}
 #toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-160%) scale(.8);background:var(--ink);color:var(--panel);padding:10px 18px;border-radius:999px;font-family:Jua,sans-serif;font-size:17px;transition:transform .5s cubic-bezier(.34,1.8,.5,1);z-index:30;max-width:92vw;text-align:center}
-#toast.show{transform:translate(-50%,0) scale(1)}
-#toast{top:62px}html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* below the top bar, never on it */
+#toast{left:0;top:62px;transform:translateX(calc(-100% - 30px));visibility:hidden;border-radius:0 999px 999px 0;padding:10px 20px 10px 16px;text-align:left;max-width:calc(100vw - 30px);transition:transform .5s cubic-bezier(.34,1.45,.5,1),visibility 0s .5s}
+#toast.show{transform:translateX(0);visibility:visible;transition:transform .5s cubic-bezier(.34,1.45,.5,1),visibility 0s}
+html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slides in from the left, below the top bar */
 .ov{position:fixed;inset:0;background:rgba(60,20,45,.45);display:grid;place-items:center;padding:16px;z-index:20}
 .ov[hidden]{display:none}
 .card{background:var(--panel);border-radius:28px;padding:20px;width:min(520px,100%);max-height:94vh;overflow:auto;box-shadow:0 8px 0 var(--line)}
@@ -130,16 +137,17 @@ canvas#cv{display:block;border-radius:0;cursor:pointer}
   <p>비즈 콕콕, 귀염뽀짝 힐링 컬러링</p>
   <button id="sPlay" class="pri">시작하기</button>
   <button id="sPhoto">내 사진으로 만들기</button>
+  <button id="sCol">내 컬렉션</button>
 </div>
 <div class="app">
   <div class="top">
     <button id="bMenu" class="gear" aria-label="메뉴"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
     <span id="sName">레벨 1</span><span id="sLeft"></span><button id="bZoom" class="zbtn">확대</button>
   </div>
-  <div id="wrap" class="wrap"><canvas id="cv" aria-label="비즈판"></canvas><div id="selTag" class="selTag" role="status" hidden><i></i><span></span></div></div>
+  <div id="wrap" class="wrap"><canvas id="cv" aria-label="비즈판"></canvas></div>
   <div class="traySec">
     <div id="tray" class="tray"></div>
-    <div class="trayFoot"><span id="trayInfo"></span><button id="bPlus" class="mint">애교로 +칸</button></div>
+    <div class="trayFoot"><span id="trayInfo"></span><div id="selTag" class="selTag" role="status" hidden><i></i><span></span></div><button id="bPlus" class="mint">애교로 +칸</button></div>
   </div>
 </div>
 <div id="menuOv" class="ov" hidden>
@@ -173,6 +181,14 @@ canvas#cv{display:block;border-radius:0;cursor:pointer}
   </div>
 </div>
 
+<div id="colOv" class="ov" hidden style="z-index:45">
+  <div class="card">
+    <h2 id="colTitle">내 컬렉션</h2>
+    <div id="colGrid" class="colGrid"></div>
+    <div id="colBig" hidden style="text-align:center"><img id="colBigImg" alt="완성한 사진 비즈" style="width:100%;max-width:320px"><p id="colBigTxt"></p><button id="colBack">목록으로</button></div>
+    <div class="row" style="justify-content:center;margin-top:12px"><button id="colClose" class="pri">닫기</button></div>
+  </div>
+</div>
 <div id="doneOv" class="ov" hidden>
   <div class="card done">
     <h2>완성!</h2>
@@ -211,6 +227,9 @@ function nearest(l,allow){let best=allow[0],bd=1e9;for(const i of allow){const q
 /* ---------- built-in pictures ---------- */
 const STRAW=['................','......gG.Gg.....','.....GGGGGGG....','....gGGGGGGGg...','...RRRGGGGGRRR..','..RRRRRRRRRRRRR.','..RWRRYRRRRYRRR.','.RRWRRRRRRRRRRRr','.RRRKRRRRRRKRRRr','.RRRKRRRRRRKRRRr','.RPPRRRKKRRRPPRr','..RRRYRRRRRYRRr.','..RRRRRRRRRRRrr.','...RRRYRRRRRrr..','....RRRRRRrr....','......rrrr......'];
 const SMAP={'.':-1,g:14,G:13,R:4,r:20,Y:2,W:0,P:5,K:19};
+// picture helpers: mk builds a W x H picture from f(X,Y,x,y) (-1 = empty space); edge recolours the rim of a shape
+const mk=(W,H,name,f)=>{const c=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)c.push(f(x+.5,y+.5,x,y));return{w:W,h:H,cells:c,name}};
+const edge=(P,from,to)=>{const{w,h,cells}=P,o=cells.slice();for(let i=0;i<o.length;i++){if(!from.includes(cells[i]))continue;const x=i%w,y=i/w|0;if([[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>{const X=x+a,Y=y+b;return X<0||Y<0||X>=w||Y>=h||cells[Y*w+X]<0}))o[i]=to}P.cells=o;return P};
 const PICS=[
   ()=>{const c=[];STRAW.forEach((r,y)=>{for(let x=0;x<16;x++){let k=SMAP[r[x]||'.'];if(k===4&&x+y>=19)k=20;if(k===4&&(x-5)**2+(y-7)**2<5)k=5;c.push(k)}});return{w:16,h:16,cells:c,name:'딸기'}},
   ()=>{const N=20,c=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++){const u=(x-9.5)/7.2,v=-(y-10.5)/7.2,q=(u*u+v*v-1)**3-u*u*v*v*v;let k=-1;if(q<=0){k=6;if((u+.45)**2+(v-.35)**2<.05)k=0;else if(u<-.1&&v>.05)k=5;else if(v<-.12)k=4}c.push(k)}return{w:N,h:N,cells:c,name:'하트'}},
@@ -236,6 +255,27 @@ const PICS=[
   ()=>{const W=18,H=18,c=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){const X=x+.5,Y=y+.5;let k=-1;
       if(Y<=9.5&&((X-9)/8.9)**2+((Y-9.5)/8.6)**2<=1){k=4;for(const[a,b,r]of[[4.5,5.5,1.5],[9.5,2.8,1.6],[14,6,1.4],[9,7.2,1.2],[2.2,8.6,1],[15.8,8.6,1]])if((X-a)**2+(Y-b)**2<=r*r)k=0;if(k===4&&Y>8.4)k=20}
       if(Y>9.5&&Y<=17.6&&Math.abs(X-9)<=3.9+(Y>15?.6:0))k=1;if((x===7||x===10)&&y===12)k=19;if((x===6||x===11)&&y===13)k=5;if((x===8||x===9)&&y===14)k=20;c.push(k)}return{w:W,h:H,cells:c,name:'빨간 버섯'}},
+  // chick
+  ()=>edge(mk(18,18,'아기 병아리',(X,Y,x,y)=>{let k=-1;if((X-9)**2+(Y-10.2)**2<=7.6**2)k=Y>12.2?1:2;if((x===8||x===9)&&y<3&&y>0)k=2;
+    if(((X-13.2)/2.2)**2+((Y-12)/1.6)**2<=1)k=3;if((x===8||x===9)&&y===9)k=3;if((x===6||x===11)&&(y===7||y===8))k=19;if((x===4||x===13)&&y===9)k=5;if((x===6||x===7||x===11||x===12)&&y===17)k=3;return k}),[2],3),
+  // tulip
+  ()=>mk(16,22,'튤립',(X,Y,x,y)=>{let k=-1;const cup=Y>1&&Y<10&&Math.abs(X-8)<=5.4-(Y<4?(4-Y)*.4:0)-(Y>7?(Y-7)*1.1:0);if(cup)k=Math.abs(X-8)<1.6?5:X<8?6:4;
+    if(Y<3.6&&(Math.abs(X-4.2)<1.2||Math.abs(X-11.8)<1.2||Math.abs(X-8)<1.2))k=Y<1?-1:k<0?-1:k;
+    if(Y>=10&&Math.abs(X-8)<1.1)k=13;if(Y>12&&Y<21&&(((X-4.6)/2.3)**2+((Y-16.2)/4.4)**2<=1||((X-11.4)/2.3)**2+((Y-15.4)/4.4)**2<=1))k=14;if(Y>=20.2&&Math.abs(X-8)<=5)k=16;return k}),
+  // rainbow with clouds
+  ()=>mk(24,14,'무지개',(X,Y,x,y)=>{let k=-1;const d=Math.hypot(X-12,Y-14);if(Y<=13&&d<=12&&d>=5.4){const b=Math.floor((12-d)/1.1);k=[4,3,2,13,9,8][Math.min(5,b)]}
+    for(const[a,b2,r]of[[3,11.6,2.4],[5.6,10.8,2.2],[1.4,12.8,1.6],[20.8,11.6,2.4],[18.4,10.8,2.2],[22.6,12.8,1.6]])if((X-a)**2+(Y-b2)**2<=r*r)k=0;return k}),
+  // apple
+  ()=>mk(18,18,'사과',(X,Y,x,y)=>{let k=-1;const u=(X-9)/8.2,v=(Y-10.4)/7.2;if(u*u+v*v<=1&&!(Y<5&&Math.abs(X-9)<1.6))k=X+Y>19.5?20:4;if(k===4&&(X-5.6)**2+(Y-7.4)**2<3.2)k=5;if(k>=0&&(x===5)&&y===6)k=0;
+    if(y<4&&y>=1&&x===9)k=16;if(((X-11.6)/2.4)**2+((Y-2.6)/1.1)**2<=1)k=13;return k}),
+  // whale
+  ()=>mk(24,16,'아기 고래',(X,Y,x,y)=>{let k=-1;const body=((X-10.5)/9.6)**2+((Y-10.4)/5.2)**2<=1;if(body)k=Y>9.8?9:10;
+    if((X>19&&X<23.6&&Math.abs(Y-8.8+(X-19)*.75)<1.2+(X-19)*.32))k=10;if(Y<5.2&&Y>.4&&(Math.abs(X-9-Math.sin(Y*1.4)*.5)<.9||Y<2&&Math.abs(X-9)<2.6+(2-Y)))k=Y<2?12:9;
+    if((x===6)&&(y===9))k=19;if((x===4||x===5)&&y===11)k=5;if(body&&Y>9.8&&(x+y)%5===0)k=0;return k}),
+  // cupcake
+  ()=>mk(18,20,'컵케이크',(X,Y,x,y)=>{let k=-1;if(Y>=11&&Y<=19.6&&Math.abs(X-9)<=7-(Y-11)*.25)k=x%3===0?16:15;
+    if(Y<11.4&&((X-9)/8.4)**2+((Y-11)/5.6)**2<=1)k=(y%3===0)?6:5;if(Y<7.6&&Y>2&&((X-9)/5)**2+((Y-6.6)/3.6)**2<=1)k=y%3===2?6:5;
+    if((X-9)**2+(Y-2.2)**2<=1.9**2)k=4;if(k===5&&((x*7+y*3)%11===0))k=[2,12,9,1][(x+y)%4];return k}),
   ()=>{const N=24,c=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++){let k=y<6?9:y<11?12:1;if((x-17)**2+(y-6)**2<=9)k=2;if(((x-6)/3.5)**2+((y-5)/1.3)**2<=1)k=0;if(y>15+2.5*Math.sin(x/3.5))k=13;if(y>19+1.5*Math.sin(x/2.6+1))k=14;if(x>=4&&x<=5&&y>=12&&y<=15)k=16;if((x-4.5)**2+(y-11)**2<=4.5)k=14;c.push(k)}return{w:N,h:N,cells:c,name:'언덕 풍경'}},
 ];
 
@@ -533,10 +573,25 @@ function playAt(clientX,clientY){const rc=cv.getBoundingClientRect(),c=rc.width/
 
 function win(){
   if(S.finished)return;S.finished=true;SFX.win();confetti();done++;
+  if(S.photo)addToCollection(); // every finished photo board is kept in the collection
   const c=document.createElement('canvas');c.style.cssText='width:320px;position:fixed;left:-9999px';document.body.appendChild(c);drawGrid(c,S.w,S.h,S.tgt,false);$('doneImg').src=c.toDataURL();c.remove();
   $('doneTxt').textContent=`${S.name} 완성! 지금까지 ${done}판 완성했어`;$('doneOv').hidden=false;S.finished=true;save();
 }
 function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const cols=[...new Set(S.tgt)].filter(c=>c>=0);for(let k=0;k<40;k++){const d=document.createElement('i');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.setProperty('--c',PAL[cols[k%cols.length]][1]);d.style.setProperty('--dx',(Math.random()*120-60)+'px');d.style.animationDuration=(1.6+Math.random()*1.6)+'s';d.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),4000)}}
+
+/* ---------- collection: finished photo boards ---------- */
+const COLKEY='cleeze.collection';
+function getCol(){try{return JSON.parse(localStorage.getItem(COLKEY))||[]}catch(e){return[]}}
+function addToCollection(){const L=getCol();L.unshift({w:S.w,h:S.h,c:S.tgt,t:Date.now()});try{localStorage.setItem(COLKEY,JSON.stringify(L.slice(0,200)))}catch(e){}}
+function picURL(it,px){const c=document.createElement('canvas');c.style.cssText=`width:${px}px;position:fixed;left:-9999px`;document.body.appendChild(c);drawGrid(c,it.w,it.h,it.c,false);const u=c.toDataURL();c.remove();return u}
+const fmtDate=t=>{const d=new Date(t);return`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`};
+function openCollection(){const L=getCol(),g=$('colGrid');$('colBig').hidden=true;g.hidden=false;
+  g.innerHTML=L.length?L.map((it,k)=>`<button class="colIt" data-k="${k}"><img alt="" src="${picURL(it,120)}"><span>${fmtDate(it.t)}</span></button>`).join(''):'<p class="colEmpty">아직 비어 있어!<br>사진으로 도안 만들어서 완성하면 여기 모여 ✨</p>';
+  $('colTitle').textContent=`내 컬렉션 ${L.length?L.length+'개':''}`;$('colOv').hidden=false}
+$('colGrid').addEventListener('click',e=>{const b=e.target.closest('.colIt');if(!b)return;SFX.ui();const it=getCol()[+b.dataset.k];$('colBigImg').src=picURL(it,320);$('colBigTxt').textContent=`${fmtDate(it.t)} · ${it.w}×${it.h}`;$('colGrid').hidden=true;$('colBig').hidden=false});
+$('colBack').onclick=()=>{$('colBig').hidden=true;$('colGrid').hidden=false};
+$('colClose').onclick=()=>{$('colOv').hidden=true};
+$('sCol').onclick=()=>{ac();SFX.ui();openCollection()};
 
 /* ---------- buttons ---------- */
 $('bPlus').onclick=()=>{if(S.tray.length>=MAX)return;SFX.ui();agOpen()};
