@@ -52,6 +52,9 @@ canvas#cv{display:block;border-radius:0;cursor:pointer}
 .menuCol{display:grid;gap:8px}
 .styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;align-content:start;flex:none}
 .styles button{height:78px;min-height:0;align-content:center;padding:8px 4px;border-radius:16px;display:grid;gap:4px;justify-items:center;font-size:14px}
+.snds{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.snds button{min-height:36px;font-size:14px;padding:0 12px}
+.snds button.on{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
 .styles button.on{border-color:var(--acc);box-shadow:0 4px 0 var(--acc)}
 .styles canvas{width:88px;height:32px;display:block}
 .s{aspect-ratio:1;border-radius:50%;background:light-dark(#ead3bd,#3e2747);box-shadow:inset 0 2px 3px rgba(0,0,0,.15)}
@@ -156,6 +159,10 @@ html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slide
     <div class="menuCol">
       <p style="margin:0;font-family:Jua,sans-serif;font-size:18px">비즈 디자인</p>
       <div id="styles" class="styles"></div>
+      <p style="margin:6px 0 0;font-family:Jua,sans-serif;font-size:18px">비즈 넣는 소리</p>
+      <div id="sndPut" class="snds"></div>
+      <p style="margin:6px 0 0;font-family:Jua,sans-serif;font-size:18px">색 완성 소리</p>
+      <div id="sndDone" class="snds"></div>
       <button id="bPhoto" class="pri">사진으로 레벨 만들기</button>
       <button id="bBack" class="mint" hidden>레벨 도안으로 돌아가기</button>
       <button id="bInstall" hidden>PC 앱으로 설치</button>
@@ -343,7 +350,24 @@ function ac(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)
 let combo2=0;
 function tone(f,o={}){if(muted)return;const c=ac();if(!c)return;const{t=0,d=.12,type='sine',v=.25,f2=0,a=.006}=o,s=c.currentTime+t,os=c.createOscillator(),g=c.createGain();os.type=type;os.frequency.setValueAtTime(f,s);if(f2)os.frequency.exponentialRampToValueAtTime(f2,s+d*.8);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+a);g.gain.exponentialRampToValueAtTime(.0001,s+d);os.connect(g);g.connect(master);os.start(s);os.stop(s+d+.03)}
 const PENT=[523,587,659,784,880,1047,1175,1319,1568,1760,2093];
+// selectable sound sets (menu): one sound per bead placed, and one for finishing a colour
+const PUTS=[['ppyok','뾱 기본'],['drop','똑 물방울'],['bubble','뽁 버블'],['squeak','삑 장난감'],['marimba','통 마림바'],['coin','띵 8비트']];
+const DONES=[['ppyorong','뾰로롱'],['chime','반짝 종소리'],['harp','띠리링 하프'],['tada','짜잔'],['powerup','뿅뿅 파워업']];
+let sndPut='ppyok',sndDone='ppyorong';
 const SFX={
+  put(t=0,low=0){const f=SFX['p_'+sndPut]||SFX.ppyok;f(t,low)},
+  done(t=0){(SFX['d_'+sndDone]||SFX.ppyorong)(t)},
+  p_ppyok(t,low){SFX.ppyok(t,low)},
+  p_drop(t,low){const f=(low?1500:1900)*(1+(Math.random()-.5)*.06);tone(f,{t,d:.09,f2:f*.35,v:.26,a:.002});tone(f*.5,{t:t+.03,d:.05,v:.05,type:'triangle'})},
+  p_bubble(t,low){const f=(low?320:420)*(1+(Math.random()-.5)*.1);tone(f,{t,d:.08,f2:f*3.2,v:.3,a:.002})},
+  p_squeak(t,low){const f=(low?1400:1750)*(1+(Math.random()-.5)*.06);tone(f,{t,d:.05,f2:f*1.5,v:.12,type:'square',a:.002});tone(f*1.5,{t:t+.045,d:.06,f2:f*1.1,v:.08,type:'square'})},
+  p_marimba(t,low){const f=PENT[(Math.random()*5|0)+(low?2:4)];tone(f,{t,d:.22,v:.26,a:.002});tone(f*4,{t,d:.05,v:.06,a:.001})},
+  p_coin(t,low){const f=low?988:1319;tone(f,{t,d:.05,v:.08,type:'square',a:.001});tone(f*1.335,{t:t+.05,d:.12,v:.08,type:'square',a:.001})},
+  d_ppyorong(t){SFX.ppyorong(t)},
+  d_chime(t=0){[1568,2093,2637,3136].forEach((f,i)=>{tone(f,{t:t+i*.09,d:.7,v:.1,a:.003});tone(f*2.01,{t:t+i*.09,d:.3,v:.03})})},
+  d_harp(t=0){[523,659,784,988,1047,1319,1568,1976,2093].forEach((f,i)=>tone(f,{t:t+i*.04,d:.5,type:'triangle',v:.1,a:.003}))},
+  d_tada(t=0){tone(784,{t,d:.12,type:'triangle',v:.16});[1047,1319,1568].forEach(f=>tone(f,{t:t+.14,d:.6,type:'triangle',v:.12}))},
+  d_powerup(t=0){for(let i=0;i<8;i++)tone(440*2**(i/4),{t:t+i*.045,d:.06,type:'square',v:.06,a:.001})},
   shelf(n){for(let k=0;k<Math.min(n,8);k++)tone(1500-k*70,{t:k*.035,d:.07,type:'triangle',v:.08,f2:1100-k*60})},
   drop(){tone(900,{d:.08,f2:600,v:.12,type:'triangle'})},
   lift(n){for(let k=0;k<Math.min(n,8);k++)tone(900+k*90,{t:k*.035,d:.06,type:'triangle',v:.08,f2:1300+k*90})},
@@ -368,8 +392,8 @@ const SFX={
 let shines=[]; // finished colours that glow once: {c, t0}
 let S=null,lv=1,done=0,anims=new Map(),busy=0,hintUntil=0,lastOk=0,combo=0;
 let stash=null; // the level-mode board kept aside while playing a photo board
-function save(){try{localStorage.setItem(KEY,JSON.stringify({S,lv,done,muted,style,stash}))}catch(e){}}
-function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.S&&o.S.tgt){S=o.S;lv=o.lv||1;done=o.done||0;muted=!!o.muted;stash=o.stash&&o.stash.tgt?o.stash:null;if(STYLES.some(x=>x[0]===o.style))style=o.style;return true}}catch(e){}return false}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({S,lv,done,muted,style,stash,sndPut,sndDone}))}catch(e){}}
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.S&&o.S.tgt){S=o.S;lv=o.lv||1;done=o.done||0;muted=!!o.muted;stash=o.stash&&o.stash.tgt?o.stash:null;if(STYLES.some(x=>x[0]===o.style))style=o.style;if(PUTS.some(x=>x[0]===o.sndPut))sndPut=o.sndPut;if(DONES.some(x=>x[0]===o.sndDone))sndDone=o.sndDone;return true}}catch(e){}return false}
 const wrong=i=>S.cur[i]>=0&&S.cur[i]!==S.tgt[i];
 const leftCount=()=>S.cur.reduce((a,c,i)=>a+(c!==S.tgt[i]),0);
 const colorDone=c=>S.tgt.every((t,i)=>t!==c||S.cur[i]===c);
@@ -508,7 +532,7 @@ function tap(i){
   combo=now-lastOk<1600?Math.min(combo+2,8):0;lastOk=now;
   const src=sel.idx.splice(0,n),gap=stepMs(n);
   holes.slice(0,n).forEach((p,k)=>{const sk=src[k],from=sel.src==='board'?()=>cellRect(sk):slotRect(sk),dl=k*gap;fly(sel.color,from,()=>cellRect(p),dl);
-    if(sel.src==='board'){S.cur[sk]=-1;if(dl>0)anims.set(sk,{type:'ghost',c:sel.color,t0:now,d:dl})}else{S.tray[sk]=-1;if(dl>0)trayVis.set(sk,{kind:'ghost',c:sel.color,until:now+dl});setTimeout(()=>updSlot(sk),dl)}S.cur[p]=sel.color;anims.set(p,{type:'pop',t0:now+dl+300,d:300});SFX.ppyok((dl+320)/1000)});
+    if(sel.src==='board'){S.cur[sk]=-1;if(dl>0)anims.set(sk,{type:'ghost',c:sel.color,t0:now,d:dl})}else{S.tray[sk]=-1;if(dl>0)trayVis.set(sk,{kind:'ghost',c:sel.color,until:now+dl});setTimeout(()=>updSlot(sk),dl)}S.cur[p]=sel.color;anims.set(p,{type:'pop',t0:now+dl+300,d:300});SFX.put((dl+320)/1000)});
   if(!sel.idx.length)sel=null;
   finish(n*gap+340);
 }
@@ -519,7 +543,7 @@ function toTray(){
   if(!free.length){SFX.wrong();trayEl.classList.remove('shake');void trayEl.offsetWidth;trayEl.classList.add('shake');toast('선반이 꽉 찼어! 애교로 칸을 늘려봐');return}
   const n=Math.min(free.length,sel.idx.length),src=sel.idx.splice(0,n),arrive=new Set(),now=performance.now(),gap=stepMs(n);
   src.forEach((p,k)=>{const dl=k*gap;const fk=free[k];fly(sel.color,()=>cellRect(p),slotRect(fk),dl);S.tray[fk]=sel.color;S.cur[p]=-1;arrive.add(fk);if(dl>0)anims.set(p,{type:'ghost',c:sel.color,t0:now,d:dl});trayVis.set(fk,{kind:'pend',until:now+dl+320});setTimeout(()=>updSlot(fk,1),dl+320)});
-  for(let k=0;k<n;k++)SFX.ppyok((k*gap+320)/1000,1);
+  for(let k=0;k<n;k++)SFX.put((k*gap+320)/1000,1);
   if(sel.idx.length)toast(`선반 자리가 모자라서 ${n}개만 올렸어`);else sel=null;
   busy=1;save();renderStat();kick();
   setTimeout(()=>{busy=0;renderTray();kick();if(stuck())toast('막혔어! 애교로 선반을 늘려봐')},n*gap+360);
@@ -538,7 +562,7 @@ trayEl.addEventListener('click',e=>{
   sel={src:'tray',color:c,idx:S.tray.map((t,k)=>t===c?k:-1).filter(k=>k>=0)};SFX.lift(sel.idx.length);renderTray();kick();
 });
 function addSlots(n){const st=S.tray.length,add=Math.max(0,Math.min(n,MAX-st));for(let k=0;k<add;k++)S.tray.push(-1);return new Set(Array.from({length:add},(_,k)=>st+k))}
-function checkColors(){let got=new Set();for(const c of new Set(S.tgt)){if(c<0||S.awarded.includes(c)||!colorDone(c))continue;S.awarded.push(c);const a=addSlots(6);a.forEach(k=>got.add(k));shines.push({c,t0:performance.now()});SFX.ppyorong();kick()}if(got.size)save();return got}
+function checkColors(){let got=new Set();for(const c of new Set(S.tgt)){if(c<0||S.awarded.includes(c)||!colorDone(c))continue;S.awarded.push(c);const a=addSlots(6);a.forEach(k=>got.add(k));shines.push({c,t0:performance.now()});SFX.done();kick()}if(got.size)save();return got}
 function stuck(){if(S.tray.includes(-1))return false;const need=new Set();S.cur.forEach((c,i)=>{if(c<0&&S.tgt[i]>=0)need.add(S.tgt[i])});if(S.tray.some(c=>need.has(c)))return false;for(let i=0;i<S.cur.length;i++)if(wrong(i)&&need.has(S.cur[i]))return false;return true}
 
 // zoom & pan inside the board only (page never scrolls): pinch / two fingers, mouse wheel, or the zoom button.
@@ -613,7 +637,13 @@ $('mGo').onclick=()=>{if(!pPat)return;closeModal();$('doneOv').hidden=true;SFX.m
 function backToLevels(){sel=null;anims.clear();view.z=1;view.x=view.y=0;if(stash){S=stash;stash=null;compact();save();renderAll()}else startLevel(builtin(),fracFor(lv));SFX.magic();toast(`${S.name} 이어서 하자!`)}
 $('bBack').onclick=()=>{$('menuOv').hidden=true;backToLevels()};
 $('bPhoto').onclick=()=>{$('menuOv').hidden=true;openModal()};
-function renderStyles(){const box=$('styles');box.innerHTML=STYLES.map(([k,n])=>`<button data-st="${k}" class="${k===style?'on':''}"><canvas width="144" height="52"></canvas>${n}</button>`).join('');
+// sound pickers: tapping one plays it (4 quick beads, or the finish sound) and keeps it
+function renderSnds(){
+  $('sndPut').innerHTML=PUTS.map(([k,n])=>`<button data-k="${k}" class="${k===sndPut?'on':''}">${n}</button>`).join('');
+  $('sndDone').innerHTML=DONES.map(([k,n])=>`<button data-k="${k}" class="${k===sndDone?'on':''}">${n}</button>`).join('');
+  $('sndPut').querySelectorAll('button').forEach(b=>b.onclick=()=>{ac();sndPut=b.dataset.k;save();renderSnds();for(let i=0;i<4;i++)SFX.put(i*.09)});
+  $('sndDone').querySelectorAll('button').forEach(b=>b.onclick=()=>{ac();sndDone=b.dataset.k;save();renderSnds();SFX.done()})}
+function renderStyles(){renderSnds();const box=$('styles');box.innerHTML=STYLES.map(([k,n])=>`<button data-st="${k}" class="${k===style?'on':''}"><canvas width="144" height="52"></canvas>${n}</button>`).join('');
   box.querySelectorAll('button').forEach(b=>{const g=b.firstChild.getContext('2d');[6,12,2].forEach((ci,j)=>g.drawImage(sprite(ci,20,b.dataset.st),j*48+1,1));b.onclick=()=>{style=b.dataset.st;SFX.ppyok();SFX.ppyok(.09);save();renderStyles();renderTray();drawBoard()}})}
 $('bMenu').onclick=()=>{SFX.ui();renderStyles();$('bBack').hidden=!(S&&S.photo);$('menuOv').hidden=false};
 $('menuClose').onclick=()=>{SFX.ui();$('menuOv').hidden=true};
