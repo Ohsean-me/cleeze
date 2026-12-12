@@ -76,6 +76,7 @@ canvas#cv{display:block;border-radius:0;cursor:pointer}
 .fly{position:fixed;left:0;top:0;border-radius:50%;z-index:15;pointer-events:none;background:var(--img) center/112% no-repeat;transition:transform .32s cubic-bezier(.4,.1,.3,1)}
 #toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-160%) scale(.8);background:var(--ink);color:var(--panel);padding:10px 18px;border-radius:999px;font-family:Jua,sans-serif;font-size:17px;transition:transform .5s cubic-bezier(.34,1.8,.5,1);z-index:30;max-width:92vw;text-align:center}
 #toast.show{transform:translate(-50%,0) scale(1)}
+#toast{top:62px}html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* below the top bar, never on it */
 .ov{position:fixed;inset:0;background:rgba(60,20,45,.45);display:grid;place-items:center;padding:16px;z-index:20}
 .ov[hidden]{display:none}
 .card{background:var(--panel);border-radius:28px;padding:20px;width:min(520px,100%);max-height:94vh;overflow:auto;box-shadow:0 8px 0 var(--line)}
@@ -274,6 +275,8 @@ const SFX={
   boop(){tone(660,{d:.1,f2:480,v:.14})},
   hole(){tone(520,{d:.12,f2:300,v:.15,type:'triangle'})},
   ui(){tone(950,{d:.05,v:.1,f2:1150})},
+  // 뾰로롱~ : three quick rising chirps and a sparkly tail, played when a colour is finished
+  ppyorong(t=0){[[880,1320],[1175,1760],[1568,2350]].forEach(([a,b],i)=>{tone(a,{t:t+i*.075,d:.11,f2:b,v:.16,a:.004});tone(b*1.5,{t:t+i*.075+.02,d:.08,type:'triangle',v:.04})});tone(2093,{t:t+.24,d:.45,type:'triangle',v:.09,f2:2349});for(let i=0;i<5;i++)tone(2600+Math.random()*1400,{t:t+.28+i*.06,d:.12,v:.035})},
   plus(){[784,988,1175,1568].forEach((f,i)=>tone(f,{t:i*.06,d:.14,type:'triangle',v:.13}))},
   twinkle(){for(let i=0;i<6;i++)tone(2000+Math.random()*1500,{t:i*.06,d:.1,v:.05})},
   magic(){[660,784,988,1175,1397,1760].forEach((f,i)=>tone(f,{t:i*.05,d:.18,type:'triangle',v:.1}))},
@@ -281,6 +284,7 @@ const SFX={
 };
 
 /* ---------- state ---------- */
+let shines=[]; // finished colours that glow once: {c, t0}
 let S=null,lv=1,done=0,anims=new Map(),busy=0,hintUntil=0,lastOk=0,combo=0;
 let stash=null; // the level-mode board kept aside while playing a photo board
 function save(){try{localStorage.setItem(KEY,JSON.stringify({S,lv,done,muted,style,stash}))}catch(e){}}
@@ -358,6 +362,9 @@ function drawGrid(canvas,w,h,cells,live){
       g.fillStyle=BGC[k];g.globalAlpha=.55;holePath(g,X,cy+c*.035,r*.86);g.fill();g.globalAlpha=1;continue}
     let oy=0;if(live&&selSet&&selSet.has(i)){const p=Math.min(1,(now-(sel.t0||0))/380),b=1+2.7*(p-1)**3+1.7*(p-1)**2;sc*=1+.16*b;oy=-c*.1*b;g.fillStyle='rgba(60,20,45,.22)';g.beginPath();g.ellipse(cx,cy+c*.2,r*.8,r*.35,0,0,7);g.fill()}
     const sp=sprite(ci,rs),sz=sp.width/dpr*sc;g.drawImage(sp,cx-sz/2+ox,cy-sz/2+oy,sz,sz);
+    if(live&&shines.length)for(const sh of shines){if(S.tgt[i]!==sh.c)continue;const t=(now-sh.t0-(x+y)*22)/520;if(t<=0||t>=1)continue;const a=Math.sin(t*Math.PI);
+      const gr=g.createRadialGradient(cx,cy,0,cx,cy,c*.75);gr.addColorStop(0,`rgba(255,255,255,${.85*a})`);gr.addColorStop(.6,`rgba(255,250,220,${.35*a})`);gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(cx-c,cy-c,c*2,c*2);
+      if((x*7+y*13)%5===0){const s2=c*.38*a;g.fillStyle=`rgba(255,255,255,${a})`;g.beginPath();g.moveTo(cx,cy-s2);g.lineTo(cx+s2*.22,cy-s2*.22);g.lineTo(cx+s2,cy);g.lineTo(cx+s2*.22,cy+s2*.22);g.lineTo(cx,cy+s2);g.lineTo(cx-s2*.22,cy+s2*.22);g.lineTo(cx-s2,cy);g.lineTo(cx-s2*.22,cy-s2*.22);g.fill()}}
     if(tw&&cells[i]!==S.tgt[i]){const a=.5+.5*Math.sin(now/120+i);g.fillStyle=`rgba(255,255,255,${.85*a})`;g.beginPath();const s=c*.32*a+1;g.moveTo(cx,cy-s);g.lineTo(cx+s*.25,cy-s*.25);g.lineTo(cx+s,cy);g.lineTo(cx+s*.25,cy+s*.25);g.lineTo(cx,cy+s);g.lineTo(cx-s*.25,cy+s*.25);g.lineTo(cx-s,cy);g.lineTo(cx-s*.25,cy-s*.25);g.fill()}
     if(an&&an.type==='pop'){const t=(now-an.t0)/480;if(t>0&&t<1){g.fillStyle=PAL[ci][1];g.globalAlpha=1-t;for(let k=0;k<6;k++){const a=k/6*Math.PI*2+.3,d=c*(.5+t*.7);g.beginPath();g.arc(cx+Math.cos(a)*d,cy+Math.sin(a)*d,c*.08*(1-t)+.5,0,7);g.fill()}g.globalAlpha=1}}
   }
@@ -365,7 +372,7 @@ function drawGrid(canvas,w,h,cells,live){
 function fit(){const W=wrap.clientWidth,H=wrap.clientHeight;if(!W||!H)return;const c=Math.min(W/S.w,H/S.h);cv.style.width=Math.floor(c*S.w)+'px';clampView()}
 function drawBoard(){if(S)fit();if(S)drawGrid(cv,S.w,S.h,peek?S.tgt:S.cur,!peek)}
 let looping=false;
-function loop(){const now=performance.now();for(const[k,a]of anims)if(now-a.t0>(a.d||300)+300)anims.delete(k);drawBoard();if(anims.size||now<hintUntil||(sel&&now-(sel.t0||0)<420))requestAnimationFrame(loop);else looping=false}
+function loop(){const now=performance.now();shines=shines.filter(sh=>now-sh.t0<(S?(S.w+S.h)*22:0)+600);for(const[k,a]of anims)if(now-a.t0>(a.d||300)+300)anims.delete(k);drawBoard();if(anims.size||shines.length||now<hintUntil||(sel&&now-(sel.t0||0)<420))requestAnimationFrame(loop);else looping=false}
 function kick(){if(!looping){looping=true;requestAnimationFrame(loop)}}
 
 /* ---------- tray render ---------- */
@@ -448,7 +455,7 @@ trayEl.addEventListener('click',e=>{
   sel={src:'tray',color:c,idx:S.tray.map((t,k)=>t===c?k:-1).filter(k=>k>=0)};SFX.lift(sel.idx.length);renderTray();kick();
 });
 function addSlots(n){const st=S.tray.length,add=Math.max(0,Math.min(n,MAX-st));for(let k=0;k<add;k++)S.tray.push(-1);return new Set(Array.from({length:add},(_,k)=>st+k))}
-function checkColors(){let got=new Set();for(const c of new Set(S.tgt)){if(S.awarded.includes(c)||!colorDone(c))continue;S.awarded.push(c);const a=addSlots(6);a.forEach(k=>got.add(k));SFX.plus();toast(a.size?`${PAL[c][0]} 다 채웠다! 선반 +${a.size}칸`:`${PAL[c][0]} 다 채웠다!`)}if(got.size)save();return got}
+function checkColors(){let got=new Set();for(const c of new Set(S.tgt)){if(S.awarded.includes(c)||!colorDone(c))continue;S.awarded.push(c);const a=addSlots(6);a.forEach(k=>got.add(k));shines.push({c,t0:performance.now()});SFX.ppyorong();kick()}if(got.size)save();return got}
 function stuck(){if(S.tray.includes(-1))return false;const need=new Set();S.cur.forEach((c,i)=>{if(c<0)need.add(S.tgt[i])});if(S.tray.some(c=>need.has(c)))return false;for(let i=0;i<S.cur.length;i++)if(wrong(i)&&need.has(S.cur[i]))return false;return true}
 
 // zoom & pan inside the board only (page never scrolls): pinch / two fingers, mouse wheel, or the zoom button.
