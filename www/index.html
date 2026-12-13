@@ -442,7 +442,7 @@ function makeLevel(P,lvl){
       if(t>=0){B.forEach(c=>{bid[c]=t;blobs[t].push(c)});blobs[b]=[]}}
     blobs=shuffle(blobs.filter(B=>B.length)).sort((a,b)=>b.length-a.length);
     const choose=(B,L)=>{const here={},adj=new Set();B.forEach(i=>{here[tgt[i]]=(here[tgt[i]]||0)+1;for(const j of NB8[i])if(cur[j]>=0)adj.add(cur[j])});let best=-1,bs=-1e9;
-      for(const c in left){if(!left[c])continue;const k=+c,fits=left[c]>=L||left[c]>=3&&L-left[c]>=3;const sc=-(here[k]||0)*6+(fits?8:0)+(left[c]===L?6:0)-(adj.has(k)?L*1.5:0)+Math.min(left[c],L)*.3+Math.random()*3;if(sc>bs){bs=sc;best=k}}return best};
+      for(const c in left){if(!left[c])continue;const k=+c,fits=left[c]>=L||left[c]>=3&&L-left[c]>=3;const sc=-(here[k]||0)*6+(fits?8:0)+(left[c]===L?6:0)+(adj.has(k)?Math.min(L,6)*.8:0)+Math.min(left[c],L)*.3+Math.random()*3;if(sc>bs){bs=sc;best=k}}return best};
     for(const B of blobs){let pos=0;while(pos<B.length){const L=B.length-pos,c=choose(B,L);let m=Math.min(left[c],L);if(m<L&&L-m<3&&L-3>=1)m=Math.min(m,L-3);if(m<1)m=Math.min(left[c],L);for(let t=0;t<m;t++)cur[B[pos++]]=c;left[c]-=m}}
     // beads sitting on their own colour: swap with a neighbour so nothing starts in place
     for(let pass=0;pass<3;pass++)for(let i=0;i<n;i++){if(cur[i]!==tgt[i])continue;let js=NB8[i].filter(j=>!lock[j]&&cur[j]!==cur[i]&&cur[i]!==tgt[j]&&cur[j]!==tgt[i]);
@@ -460,6 +460,20 @@ function makeLevel(P,lvl){
     return cur}
   let best=null,bc=1e9;const t0=performance.now();
   for(let a=0;a<8&&bc>0&&(a<2||performance.now()-t0<700);a++){const cur=polish(build()),c=cost(cur);if(c<bc){bc=c;best=cur}}
+  // gather: a tiny clump (4 beads or fewer) of a common colour moves, bead by bead, next to a bigger clump of
+  // that colour, so same colours mostly sit together. A few tiny clumps stay so it never looks machine-sorted.
+  (function gather(cur){const lock=cur.lock||new Uint8Array(n);
+    const groups=()=>{const g=new Int32Array(n).fill(-1),sz=[];for(let i=0;i<n;i++){if(g[i]>=0)continue;const id=sz.length,q=[i];g[i]=id;let c=0;while(q.length){const p=q.pop();c++;for(const j of NB8[p])if(g[j]<0&&cur[j]===cur[i]){g[j]=id;q.push(j)}}sz.push(c)}return{g,sz}};
+    const score=()=>{const{g,sz}=groups();let s=sz.length*.3;for(let i=0;i<n;i++){const z=sz[g[i]];if(z<3&&total[cur[i]]>=3)s+=20;else if(z<=4&&total[cur[i]]>=6)s+=1}return s};
+    let s0=score();const T0=performance.now(),keep=Math.max(1,Math.round(n*.004));
+    for(let it=0;it<400&&performance.now()-T0<400;it++){const{g,sz}=groups();
+      const ids=[...new Set([...Array(n).keys()].filter(i=>sz[g[i]]<=4&&total[cur[i]]>=6&&!lock[i]).map(i=>g[i]))];
+      if(ids.length<=keep)break;
+      const id=pick(ids),G=[...Array(n).keys()].filter(i=>g[i]===id),a=cur[G[0]],inG=new Set(G),done=[];
+      for(const i of G){const cand=[];for(let j=0;j<n;j++){if(inG.has(j)||cur[j]===a||lock[j]||tgt[j]===a||cur[j]===tgt[i])continue;if(NB8[j].some(k=>cur[k]===a&&!inG.has(k)))cand.push(j)}
+        if(!cand.length)break;const j=pick(cand);[cur[i],cur[j]]=[cur[j],cur[i]];done.push([i,j])}
+      const v=score();if(v<s0)s0=v;else for(const[i,j]of done.reverse())[cur[i],cur[j]]=[cur[j],cur[i]]}
+  })(best);
   const full=new Array(W*H).fill(-1);act.forEach((p,k)=>full[p]=best[k]);
   return{w:W,h:H,tgt:P.cells.slice(),cur:full,tray:new Array(BASE).fill(-1),name:P.name};
 }
