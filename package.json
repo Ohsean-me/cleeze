@@ -9,6 +9,10 @@
     "@capacitor/core": "^7.0.0"
   },
   "devDependencies": {
-    "@capacitor/assets": "^3.0.5"
+    "@capacitor/assets": "^3.0.5",
+    "pngjs": "^7.0.0"
+  },
+  "scripts": {
+    "patterns": "node tools/build-patterns.mjs"
   }
 }
