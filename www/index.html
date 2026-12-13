@@ -114,6 +114,15 @@ html[data-shelf=gingham] .traySec{background:#fff}html[data-shelf=gingham] .tray
 .winPanel{flex:none;display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px 12px;background:var(--panel);border-radius:20px;box-shadow:0 5px 0 var(--line);text-align:center}
 .winPanel b{font-family:Jua,sans-serif;font-size:20px}
 .winPanel button{min-width:140px;min-height:50px;font-size:19px}
+/* menu: each section folds open/closed, only one open at a time */
+.msec{background:var(--slot);border-radius:16px;padding:0 12px}
+.msec summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:48px;font-family:Jua,sans-serif;font-size:18px}
+.msec summary::-webkit-details-marker{display:none}
+.msec summary small{margin-left:auto;color:var(--soft);font-family:"Gowun Dodum",sans-serif;font-size:13px;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msec summary::after{content:'▾';color:var(--acc);transition:transform .3s cubic-bezier(.34,1.8,.5,1)}
+.msec[open] summary::after{transform:rotate(180deg)}
+.msec>div{padding:2px 0 12px}
+.msec[open]>div{animation:popIn .35s both}
 /* collection */
 .colGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .colGrid[hidden]{display:none}
@@ -217,20 +226,13 @@ html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slide
   <div class="card done">
     <h2>Cleeze</h2>
     <div class="menuCol">
-      <p style="margin:0;font-family:Jua,sans-serif;font-size:18px">비즈 디자인</p>
-      <div id="styles" class="styles"></div>
-      <p style="margin:6px 0 0;font-family:Jua,sans-serif;font-size:18px">제자리 비즈 표시</p>
-      <div id="placed" class="snds"></div>
-      <p style="margin:6px 0 0;font-family:Jua,sans-serif;font-size:18px">배경 테마</p>
-      <div id="themes" class="snds"></div>
-      <p style="margin:6px 0 0;font-family:Jua,sans-serif;font-size:18px">선반 꾸미기</p>
-      <div id="shelves" class="snds"></div>
-      <p style="margin:6px 0 0;font-family:Jua,sans-serif;font-size:18px">완성 축하 이펙트</p>
-      <div id="effects" class="snds"></div>
-      <p style="margin:6px 0 0;font-family:Jua,sans-serif;font-size:18px">비즈 넣는 소리</p>
-      <div id="sndPut" class="snds"></div>
-      <p style="margin:6px 0 0;font-family:Jua,sans-serif;font-size:18px">색 완성 소리</p>
-      <div id="sndDone" class="snds"></div>
+      <details class="msec" name="menu"><summary><span>비즈 디자인</span><small id="cur-styles"></small></summary><div id="styles" class="styles"></div></details>
+      <details class="msec" name="menu"><summary><span>제자리 비즈 표시</span><small id="cur-placed"></small></summary><div id="placed" class="snds"></div></details>
+      <details class="msec" name="menu"><summary><span>배경 테마</span><small id="cur-themes"></small></summary><div id="themes" class="snds"></div></details>
+      <details class="msec" name="menu"><summary><span>선반 꾸미기</span><small id="cur-shelves"></small></summary><div id="shelves" class="snds"></div></details>
+      <details class="msec" name="menu"><summary><span>완성 축하 이펙트</span><small id="cur-effects"></small></summary><div id="effects" class="snds"></div></details>
+      <details class="msec" name="menu"><summary><span>비즈 넣는 소리</span><small id="cur-sndPut"></small></summary><div id="sndPut" class="snds"></div></details>
+      <details class="msec" name="menu"><summary><span>색 완성 소리</span><small id="cur-sndDone"></small></summary><div id="sndDone" class="snds"></div></details>
       <button id="bPhoto" class="pri">사진으로 레벨 만들기</button>
       <button id="bBack" class="mint" hidden>레벨 도안으로 돌아가기</button>
       <button id="bInstall" hidden>PC 앱으로 설치</button>
@@ -769,7 +771,7 @@ function backToLevels(){sel=null;anims.clear();view.z=1;view.x=view.y=0;if(stash
 $('bBack').onclick=()=>{$('menuOv').hidden=true;backToLevels()};
 $('bPhoto').onclick=()=>{$('menuOv').hidden=true;openModal()};
 // sound pickers: tapping one plays it (4 quick beads, or the finish sound) and keeps it
-function renderSnds(){
+function renderSnds(){if($('cur-styles'))setTimeout(renderMenuCur);
   const lockN=a=>a.filter(([k])=>!has(k)).length,hint=n=>n?`<span class="lockHint">🔒 ${n}개는 뽑기에서</span>`:'';
   $('sndPut').innerHTML=PUTS.filter(([k])=>has(k)).map(([k,n])=>`<button data-k="${k}" class="${k===sndPut?'on':''}">${n}</button>`).join('')+hint(lockN(PUTS));
   $('sndDone').innerHTML=DONES.filter(([k])=>has(k)).map(([k,n])=>`<button data-k="${k}" class="${k===sndDone?'on':''}">${n}</button>`).join('')+hint(lockN(DONES));
@@ -784,7 +786,10 @@ function renderSnds(){
   $('themes').querySelectorAll('button').forEach(b=>b.onclick=()=>{theme=b.dataset.k;applyTheme();save();renderSnds();SFX.ui()});
   $('sndPut').querySelectorAll('button').forEach(b=>b.onclick=()=>{ac();sndPut=b.dataset.k;save();renderSnds();for(let i=0;i<4;i++)SFX.put(i*.09)});
   $('sndDone').querySelectorAll('button').forEach(b=>b.onclick=()=>{ac();sndDone=b.dataset.k;save();renderSnds();SFX.done()})}
-function renderStyles(){renderSnds();const box=$('styles'),ls=STYLES.filter(([k])=>!has(k)).length;box.innerHTML=STYLES.filter(([k])=>has(k)).map(([k,n])=>`<button data-st="${k}" class="${k===style?'on':''}"><canvas width="144" height="52"></canvas>${n}</button>`).join('')+(ls?`<span class="lockHint">🔒 ${ls}개는 뽑기에서</span>`:'');
+function renderMenuCur(){const nm=(L,k)=>(L.find(x=>x[0]===k)||[,''])[1];
+  $('cur-styles').textContent=nm(STYLES,style);$('cur-placed').textContent=nm(PLACED,placedLook);$('cur-themes').textContent=nm(THEMES,theme);$('cur-shelves').textContent=nm(SHELVES,shelf);
+  $('cur-effects').textContent=nm(EFFECTS,effect);$('cur-sndPut').textContent=nm(PUTS,sndPut);$('cur-sndDone').textContent=nm(DONES,sndDone)}
+function renderStyles(){renderSnds();renderMenuCur();const box=$('styles'),ls=STYLES.filter(([k])=>!has(k)).length;box.innerHTML=STYLES.filter(([k])=>has(k)).map(([k,n])=>`<button data-st="${k}" class="${k===style?'on':''}"><canvas width="144" height="52"></canvas>${n}</button>`).join('')+(ls?`<span class="lockHint">🔒 ${ls}개는 뽑기에서</span>`:'');
   box.querySelectorAll('button[data-st]').forEach(b=>{const g=b.firstChild.getContext('2d');[6,12,2].forEach((ci,j)=>g.drawImage(sprite(ci,20,b.dataset.st),j*48+1,1));b.onclick=()=>{style=b.dataset.st;SFX.ppyok();SFX.ppyok(.09);save();renderStyles();renderTray();drawBoard()}})}
 $('bMenu').onclick=()=>{SFX.ui();renderStyles();$('bBack').hidden=!(S&&S.photo);$('menuOv').hidden=false};
 $('menuClose').onclick=()=>{SFX.ui();$('menuOv').hidden=true};
