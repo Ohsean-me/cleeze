@@ -97,7 +97,15 @@ html[data-theme=night]{--bg:#1d1838;--panel:#2c2550;--ink:#fdf2ff;--soft:#b9a9e0
 .gaSw{display:block;width:70px;height:44px;border-radius:12px;border:3px solid var(--line)}
 .gaNote{font-size:40px;color:var(--acc)}
 .lockHint{display:block;grid-column:1/-1;width:100%;text-align:center;color:var(--soft);font-size:13px}
-#themes i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:4px;vertical-align:-2px;border:1px solid rgba(0,0,0,.15)}
+#themes i,#shelves i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:4px;vertical-align:-2px;border:1px solid rgba(0,0,0,.15)}
+/* shelf skins (gacha prizes) */
+html[data-shelf=wood] .traySec{background:#c98f5e;box-shadow:0 5px 0 #8a5a33}html[data-shelf=wood] .tray{background:repeating-linear-gradient(90deg,#e7b98a 0 22px,#ddae7d 22px 24px)}html[data-shelf=wood] .trayFoot{color:#fff3e3}
+html[data-shelf=candy] .traySec{background:repeating-linear-gradient(-45deg,#ffd0e1 0 10px,#fff 10px 20px)}html[data-shelf=candy] .tray{background:#fff4f8}
+html[data-shelf=starry] .traySec{background:#2b2a5c;box-shadow:0 5px 0 #191838}html[data-shelf=starry] .tray{background:radial-gradient(#fff 1px,transparent 1.5px) 0 0/22px 22px,radial-gradient(#ffe27a 1px,transparent 1.5px) 11px 11px/22px 22px,#3a3973}html[data-shelf=starry] .trayFoot{color:#d9d6ff}
+html[data-shelf=cloud] .traySec{background:#dff1ff;box-shadow:0 5px 0 #a9d4f5}html[data-shelf=cloud] .tray{background:radial-gradient(circle at 20% 30%,#fff 0 18px,transparent 19px),radial-gradient(circle at 70% 70%,#fff 0 24px,transparent 25px),#eef8ff}html[data-shelf=cloud] .trayFoot{color:#5b86a8}
+html[data-shelf=gingham] .traySec{background:#fff}html[data-shelf=gingham] .tray{background:repeating-linear-gradient(0deg,rgba(255,120,140,.25) 0 8px,transparent 8px 16px),repeating-linear-gradient(90deg,rgba(255,120,140,.25) 0 8px,transparent 8px 16px),#fff}
+.secH{grid-column:1/-1;margin:10px 0 0;font-family:Jua,sans-serif;font-size:18px;text-align:center}
+.lockIt b{font-size:34px;color:var(--soft);line-height:2.2}
 /* collection */
 .colGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .colGrid[hidden]{display:none}
@@ -149,6 +157,13 @@ html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slide
 .done h2{font-size:44px;margin:0;color:var(--acc)}
 .note{font-size:13px;color:var(--soft);margin:10px 0 0}
 .conf{position:fixed;top:-20px;width:16px;height:16px;border-radius:50%;z-index:40;pointer-events:none;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.7),transparent 45%),var(--c);animation:fall linear forwards}
+/* finish effects (gacha prizes) */
+.conf.fx-hearts{border-radius:0;clip-path:path('M8 15C2 10 0 7 0 4.5 0 2 2 0 4.3 0 6 0 7.3 1 8 2.3 8.7 1 10 0 11.7 0 14 0 16 2 16 4.5 16 7 14 10 8 15Z');width:16px;height:16px}
+.conf.fx-stars{border-radius:0;clip-path:polygon(50% 0,63% 35%,100% 38%,71% 60%,80% 96%,50% 76%,20% 96%,29% 60%,0 38%,37% 35%);width:18px;height:18px}
+.conf.fx-bubbles{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.9),rgba(255,255,255,.1) 40%,transparent 60%);border:2px solid var(--c);width:22px;height:22px;opacity:.85;animation-name:floatUp}
+.conf.fx-petals{border-radius:0 100% 0 100%;width:14px;height:10px}
+.conf.fx-beads{background:var(--img) center/112% no-repeat;width:20px;height:20px}
+@keyframes floatUp{from{transform:translate(0,105vh)}to{transform:translate(var(--dx),-10vh) scale(1.3)}}
 @keyframes fall{to{transform:translate(var(--dx),105vh) rotate(540deg)}}
 .judge{position:relative;width:110px;height:110px;margin:4px auto 10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.8),transparent 40%),#ffa8c0;box-shadow:inset 0 -6px 0 rgba(0,0,0,.12)}
 .judge i{position:absolute;top:44px;width:10px;height:14px;border-radius:50%;background:#4b2a3b}.judge i:first-child{left:32px}.judge i:nth-child(2){right:32px}
@@ -196,6 +211,10 @@ html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slide
       <div id="styles" class="styles"></div>
       <p style="margin:6px 0 0;font-family:Jua,sans-serif;font-size:18px">배경 테마</p>
       <div id="themes" class="snds"></div>
+      <p style="margin:6px 0 0;font-family:Jua,sans-serif;font-size:18px">선반 꾸미기</p>
+      <div id="shelves" class="snds"></div>
+      <p style="margin:6px 0 0;font-family:Jua,sans-serif;font-size:18px">완성 축하 이펙트</p>
+      <div id="effects" class="snds"></div>
       <p style="margin:6px 0 0;font-family:Jua,sans-serif;font-size:18px">비즈 넣는 소리</p>
       <div id="sndPut" class="snds"></div>
       <p style="margin:6px 0 0;font-family:Jua,sans-serif;font-size:18px">색 완성 소리</p>
@@ -290,6 +309,8 @@ const STRAW=['................','......gG.Gg.....','.....GGGGGGG....','....gGGGG
 const SMAP={'.':-1,g:14,G:13,R:4,r:20,Y:2,W:0,P:5,K:19};
 // level pictures come from image files (patterns/*.png -> patterns.js, built by tools/build-patterns.mjs):
 // one letter per bead, a..u = PAL index, '.' = empty space. The strawberry below is only a fallback.
+const decodePic=p=>({w:p.w,h:p.h,name:p.n,cells:[...p.d].map(ch=>ch==='.'?-1:ch.charCodeAt(0)-97)});
+const SECRETS=(window.CLEEZE_SECRETS||[]).map(decodePic); // secret pictures, won from the capsule machine
 const PICS=(window.CLEEZE_PATTERNS||[]).map(p=>()=>({w:p.w,h:p.h,name:p.n,cells:[...p.d].map(ch=>ch==='.'?-1:ch.charCodeAt(0)-97)}));
 if(!PICS.length)PICS.push(
   ()=>{const c=[];STRAW.forEach((r,y)=>{for(let x=0;x<16;x++){let k=SMAP[r[x]||'.'];if(k===4&&x+y>=19)k=20;if(k===4&&(x-5)**2+(y-7)**2<5)k=5;c.push(k)}});return{w:16,h:16,cells:c,name:'딸기'}});
@@ -361,7 +382,7 @@ const PENT=[523,587,659,784,880,1047,1175,1319,1568,1760,2093];
 // selectable sound sets (menu): one sound per bead placed, and one for finishing a colour
 const PUTS=[['ppyok','뾱 기본'],['drop','똑 물방울'],['bubble','뽁 버블'],['squeak','삑 장난감'],['marimba','통 마림바'],['coin','띵 8비트'],['meow','냥 고양이'],['spring','뾰잉 스프링'],['bell','딸랑 방울']];
 const DONES=[['ppyorong','뾰로롱'],['chime','반짝 종소리'],['harp','띠리링 하프'],['tada','짜잔'],['powerup','뿅뿅 파워업'],['musicbox','오르골'],['fanfare','팡파레']];
-let sndPut='ppyok',sndDone='ppyorong',gems=0,owned=[],theme='base';
+let sndPut='ppyok',sndDone='ppyorong',gems=0,owned=[],theme='base',shelf='base',effect='base';
 const SFX={
   put(t=0,low=0){const f=SFX['p_'+sndPut]||SFX.ppyok;f(t,low)},
   done(t=0){(SFX['d_'+sndDone]||SFX.ppyorong)(t)},
@@ -405,8 +426,8 @@ const SFX={
 let shines=[]; // finished colours that glow once: {c, t0}
 let S=null,lv=1,done=0,anims=new Map(),busy=0,hintUntil=0,lastOk=0,combo=0;
 let stash=null; // the level-mode board kept aside while playing a photo board
-function save(){try{localStorage.setItem(KEY,JSON.stringify({S,lv,done,muted,style,stash,sndPut,sndDone,gems,owned,theme}))}catch(e){}}
-function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.S&&o.S.tgt){S=o.S;lv=o.lv||1;done=o.done||0;muted=!!o.muted;stash=o.stash&&o.stash.tgt?o.stash:null;if(STYLES.some(x=>x[0]===o.style))style=o.style;gems=o.gems|0;owned=Array.isArray(o.owned)?o.owned:[];if(typeof o.theme==='string')theme=o.theme;if(PUTS.some(x=>x[0]===o.sndPut))sndPut=o.sndPut;if(DONES.some(x=>x[0]===o.sndDone))sndDone=o.sndDone;return true}}catch(e){}return false}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({S,lv,done,muted,style,stash,sndPut,sndDone,gems,owned,theme,shelf,effect}))}catch(e){}}
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.S&&o.S.tgt){S=o.S;lv=o.lv||1;done=o.done||0;muted=!!o.muted;stash=o.stash&&o.stash.tgt?o.stash:null;if(STYLES.some(x=>x[0]===o.style))style=o.style;gems=o.gems|0;owned=Array.isArray(o.owned)?o.owned:[];if(typeof o.theme==='string')theme=o.theme;if(typeof o.shelf==='string')shelf=o.shelf;if(typeof o.effect==='string')effect=o.effect;if(PUTS.some(x=>x[0]===o.sndPut))sndPut=o.sndPut;if(DONES.some(x=>x[0]===o.sndDone))sndDone=o.sndDone;return true}}catch(e){}return false}
 const wrong=i=>S.cur[i]>=0&&S.cur[i]!==S.tgt[i];
 const leftCount=()=>S.cur.reduce((a,c,i)=>a+(c!==S.tgt[i]),0);
 const colorDone=c=>S.tgt.every((t,i)=>t!==c||S.cur[i]===c);
@@ -626,27 +647,32 @@ function playAt(clientX,clientY){const rc=cv.getBoundingClientRect(),c=rc.width/
 
 function win(){
   if(S.finished)return;S.finished=true;SFX.win();confetti();done++;
-  if(S.photo)addToCollection(); // every finished photo board is kept in the collection
+  if(S.photo&&!S.secret)addToCollection(); // every finished photo board is kept in the collection
   gems+=10; // every finished board pays 10 gems for the gacha
   const c=document.createElement('canvas');c.style.cssText='width:320px;position:fixed;left:-9999px';document.body.appendChild(c);drawGrid(c,S.w,S.h,S.tgt,false);$('doneImg').src=c.toDataURL();c.remove();
-  $('doneTxt').textContent=`${S.name} 완성! 보석 💎10개 받았어 (지금 ${gems}개)`;$('doneOv').hidden=false;S.finished=true;save();
+  $('dNext').textContent=S.photo?'레벨로 돌아가기':'다음 레벨';$('doneTxt').textContent=`${S.name} 완성! 보석 💎10개 받았어 (지금 ${gems}개)`;$('doneOv').hidden=false;S.finished=true;save();
 }
-function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const cols=[...new Set(S.tgt)].filter(c=>c>=0);for(let k=0;k<40;k++){const d=document.createElement('i');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.setProperty('--c',PAL[cols[k%cols.length]][1]);d.style.setProperty('--dx',(Math.random()*120-60)+'px');d.style.animationDuration=(1.6+Math.random()*1.6)+'s';d.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),4000)}}
+function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const cols=[...new Set(S.tgt)].filter(c=>c>=0);for(let k=0;k<40;k++){const d=document.createElement('i');d.className='conf'+(effect==='base'?'':' fx-'+effect);if(effect==='beads')d.style.setProperty('--img',`url(${beadURL(cols[k%cols.length])})`);d.style.left=Math.random()*100+'vw';d.style.setProperty('--c',PAL[cols[k%cols.length]][1]);d.style.setProperty('--dx',(Math.random()*120-60)+'px');d.style.animationDuration=(1.6+Math.random()*1.6)+'s';d.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),4000)}}
 
 /* ---------- gems & gacha ---------- */
 // The first items of each list are free; the rest come out of the capsule machine (30 gems a pull).
+const SHELVES=[['base','기본 선반','#f6e6d6'],['wood','원목 선반','#c98f5e'],['candy','캔디 줄무늬','#ffc4da'],['starry','별밤 선반','#2b2a5c'],['cloud','구름 선반','#dff1ff'],['gingham','체크무늬','#ffd9d9']];
+const EFFECTS=[['base','알록달록 구슬'],['hearts','하트 비'],['stars','별똥별'],['bubbles','비눗방울'],['petals','꽃잎 눈'],['beads','비즈 폭죽']];
 const FREE=new Set(['gloss','jelly','gem','flat','pearl','ppyok','drop','bubble','squeak','marimba','coin','ppyorong','chime','harp','tada','powerup','base']);
 const THEMES=[['base','딸기우유','#ffe1ec'],['mint','민트 초코','#d6f5ea'],['lav','라벤더','#ebe0ff'],['sky','하늘 구름','#dcefff'],['lemon','레몬 소다','#fff6c9'],['night','밤하늘','#1d1838']];
 const PRIZES=[...STYLES.filter(([k])=>!FREE.has(k)).map(([k,n])=>({k,n,t:'style',w:2,label:'비즈 디자인'})),
   ...PUTS.filter(([k])=>!FREE.has(k)).map(([k,n])=>({k,n,t:'put',w:3,label:'비즈 넣는 소리'})),
   ...DONES.filter(([k])=>!FREE.has(k)).map(([k,n])=>({k,n,t:'done',w:3,label:'색 완성 소리'})),
-  ...THEMES.filter(([k])=>!FREE.has(k)).map(([k,n,c])=>({k,n,c,t:'theme',w:3,label:'배경 테마'}))];
+  ...THEMES.filter(([k])=>!FREE.has(k)).map(([k,n,c])=>({k,n,c,t:'theme',w:3,label:'배경 테마'})),
+  ...SHELVES.filter(([k])=>k!=='base').map(([k,n,c])=>({k:'sh:'+k,n,c,t:'shelf',w:3,label:'선반 꾸미기'})),
+  ...EFFECTS.filter(([k])=>k!=='base').map(([k,n])=>({k:'fx:'+k,n,t:'effect',w:3,label:'완성 축하 이펙트'})),
+  ...SECRETS.map((P,i)=>({k:'sec:'+i,n:P.name,t:'secret',w:1,i,label:'비밀 도안'}))];
 const COST=30,REFUND=10;
 const has=k=>FREE.has(k)||owned.includes(k);
-function applyTheme(){if(theme==='base')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=theme}
+function applyTheme(){const d=document.documentElement.dataset;if(theme==='base')delete d.theme;else d.theme=theme;if(shelf==='base')delete d.shelf;else d.shelf=shelf}
 function renderGems(){document.querySelectorAll('.gemN').forEach(e=>e.textContent=gems);$('gaPull').disabled=gems<COST;$('gaGot').textContent=`모은 것 ${PRIZES.filter(p=>owned.includes(p.k)).length} / ${PRIZES.length}`}
 function prizeArt(p){if(p.t==='style'){const c=document.createElement('canvas');c.width=150;c.height=52;const g=c.getContext('2d');[6,12,2].forEach((ci,j)=>g.drawImage(sprite(ci,20,p.k),j*50+1,1));return`<img alt="" src="${c.toDataURL()}" style="width:150px">`}
-  if(p.t==='theme')return`<i class="gaSw" style="background:${p.c}"></i>`;return'<b class="gaNote">♪</b>'}
+  if(p.t==='theme'||p.t==='shelf')return`<i class="gaSw" style="background:${p.c}"></i>`;if(p.t==='secret'){const P=SECRETS[p.i];return`<img alt="" src="${picURL({w:P.w,h:P.h,c:P.cells},140)}" style="width:140px">`}if(p.t==='effect')return'<b class="gaNote">✨</b>';return'<b class="gaNote">♪</b>'}
 function openGacha(){$('gaRes').hidden=true;$('gaBall').className='gaBall';$('gaBalls').innerHTML=[6,2,12,9,7,5,3,13,8,4].map((c,k)=>`<i style="--img:url(${beadURL(c)});left:${8+(k%5)*18}%;top:${28+(k/5|0)*30+(k%2)*8}%"></i>`).join('');renderGems();$('gaOv').hidden=false}
 function pull(){if(gems<COST){SFX.wrong();toast(`보석이 ${COST}개 필요해! 판을 깨면 10개씩 받아`);return}
   gems-=COST;const tot=PRIZES.reduce((a,p)=>a+p.w,0);let r=Math.random()*tot,p=PRIZES[0];for(const q of PRIZES){r-=q.w;if(r<0){p=q;break}}
@@ -655,10 +681,12 @@ function pull(){if(gems<COST){SFX.wrong();toast(`보석이 ${COST}개 필요해!
   setTimeout(()=>{SFX.magic();$('gaBall').className='gaBall drop'},800);
   setTimeout(()=>{$('gaArt').innerHTML=prizeArt(p);$('gaKind').textContent=p.label;$('gaName').textContent=p.n;
     $('gaNew').textContent=isNew?'NEW!':`이미 있어서 💎${REFUND} 돌려받았어`;$('gaNew').className=isNew?'gaNew':'gaDup';
-    $('gaUse').hidden=!isNew;$('gaUse').onclick=()=>{if(p.t==='style'){style=p.k;renderTray();drawBoard()}else if(p.t==='put'){sndPut=p.k;for(let i=0;i<4;i++)SFX.put(i*.09)}else if(p.t==='done'){sndDone=p.k;SFX.done()}else{theme=p.k;applyTheme()}save();$('gaUse').hidden=true;toast(`${p.n} 장착!`)};
+    $('gaUse').hidden=!isNew;$('gaUse').textContent=p.t==='secret'?'바로 해보기':'바로 쓰기';$('gaUse').onclick=()=>{if(p.t==='style'){style=p.k;renderTray();drawBoard()}else if(p.t==='put'){sndPut=p.k;for(let i=0;i<4;i++)SFX.put(i*.09)}else if(p.t==='done'){sndDone=p.k;SFX.done()}else if(p.t==='shelf'){shelf=p.k.slice(3);applyTheme()}else if(p.t==='effect'){effect=p.k.slice(3);confetti()}else if(p.t==='secret'){$('gaOv').hidden=true;playSecret(p.i);return}else{theme=p.k;applyTheme()}save();$('gaUse').hidden=true;toast(`${p.n} 장착!`)};
     $('gaRes').hidden=false;bounce($('gaRes'));if(isNew)SFX.win();else SFX.drop();if(p.t==='put')for(let i=0;i<4;i++)SFX.put(.5+i*.09);if(p.t==='done')SFX.done(.6);renderGems()},1500)}
 $('gaPull').onclick=()=>{ac();pull()};$('gaClose').onclick=()=>{$('gaOv').hidden=true;renderGems()};
 $('sGacha').onclick=()=>{ac();SFX.ui();openGacha()};
+
+function playSecret(i){const P=SECRETS[i];if(!P)return;$('doneOv').hidden=true;SFX.magic();if(S&&!S.photo&&!S.finished)stash=S;startLevel({...P,cells:P.cells.slice(),name:'비밀 · '+P.name},5);S.photo=true;S.secret=true;save();hideStart()}
 
 /* ---------- collection: finished photo boards ---------- */
 const COLKEY='cleeze.collection';
@@ -676,11 +704,12 @@ $('sCol').onclick=()=>{ac();SFX.ui();openCollection()};
 
 /* ---------- level picker: every level is open, jump straight to any of them ---------- */
 const picThumb={};
-function openLevels(){const top=Math.max(lv+PICS.length,PICS.length*3);let h='';
+function openLevels(){const top=Math.max(lv,PICS.length);let h='';
   for(let k=1;k<=top;k++){const pi=(k-1)%PICS.length;if(!picThumb[pi]){const P=PICS[pi]();picThumb[pi]=picURL({w:P.w,h:P.h,c:P.cells},110)}
     h+=`<button class="colIt${k===lv&&S&&!S.photo?' on':''}" data-lv="${k}"><img alt="" src="${picThumb[pi]}"><span>레벨 ${k}</span></button>`}
+  if(SECRETS.length){h+=`<p class="secH">비밀 도안 🔮</p>`;SECRETS.forEach((P,i)=>{const own=owned.includes('sec:'+i);h+=own?`<button class="colIt" data-sec="${i}"><img alt="" src="${picURL({w:P.w,h:P.h,c:P.cells},110)}"><span>${P.name}</span></button>`:`<button class="colIt lockIt" disabled><b>?</b><span>뽑기에서</span></button>`})}
   $('lvGrid').innerHTML=h;$('lvOv').hidden=false;const on=$('lvGrid').querySelector('.on');if(on)on.scrollIntoView({block:'center'})}
-$('lvGrid').addEventListener('click',e=>{const b=e.target.closest('.colIt');if(!b)return;const k=+b.dataset.lv;$('lvOv').hidden=true;
+$('lvGrid').addEventListener('click',e=>{const b=e.target.closest('.colIt');if(!b)return;if(b.dataset.sec){$('lvOv').hidden=true;playSecret(+b.dataset.sec);return}const k=+b.dataset.lv;$('lvOv').hidden=true;
   if(!(k===lv&&S&&!S.photo)){if(S&&S.photo)stash=null;lv=k;startLevel(builtin(),fracFor(lv))}hideStart()});
 $('lvClose').onclick=()=>{$('lvOv').hidden=true};
 $('sLv').onclick=()=>{ac();SFX.ui();openLevels()};
@@ -711,6 +740,11 @@ function renderSnds(){
   $('sndPut').innerHTML=PUTS.filter(([k])=>has(k)).map(([k,n])=>`<button data-k="${k}" class="${k===sndPut?'on':''}">${n}</button>`).join('')+hint(lockN(PUTS));
   $('sndDone').innerHTML=DONES.filter(([k])=>has(k)).map(([k,n])=>`<button data-k="${k}" class="${k===sndDone?'on':''}">${n}</button>`).join('')+hint(lockN(DONES));
   $('themes').innerHTML=THEMES.filter(([k])=>has(k)).map(([k,n,c])=>`<button data-k="${k}" class="${k===theme?'on':''}"><i style="background:${c}"></i>${n}</button>`).join('')+hint(lockN(THEMES));
+  const okS=([k])=>k==='base'||owned.includes('sh:'+k),okE=([k])=>k==='base'||owned.includes('fx:'+k);
+  $('shelves').innerHTML=SHELVES.filter(okS).map(([k,n,c])=>`<button data-k="${k}" class="${k===shelf?'on':''}"><i style="background:${c}"></i>${n}</button>`).join('')+hint(SHELVES.filter(x=>!okS(x)).length);
+  $('effects').innerHTML=EFFECTS.filter(okE).map(([k,n])=>`<button data-k="${k}" class="${k===effect?'on':''}">${n}</button>`).join('')+hint(EFFECTS.filter(x=>!okE(x)).length);
+  $('shelves').querySelectorAll('button').forEach(b=>b.onclick=()=>{shelf=b.dataset.k;applyTheme();save();renderSnds();SFX.ui()});
+  $('effects').querySelectorAll('button').forEach(b=>b.onclick=()=>{effect=b.dataset.k;save();renderSnds();confetti()});
   $('themes').querySelectorAll('button').forEach(b=>b.onclick=()=>{theme=b.dataset.k;applyTheme();save();renderSnds();SFX.ui()});
   $('sndPut').querySelectorAll('button').forEach(b=>b.onclick=()=>{ac();sndPut=b.dataset.k;save();renderSnds();for(let i=0;i<4;i++)SFX.put(i*.09)});
   $('sndDone').querySelectorAll('button').forEach(b=>b.onclick=()=>{ac();sndDone=b.dataset.k;save();renderSnds();SFX.done()})}
