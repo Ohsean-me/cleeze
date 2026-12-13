@@ -358,7 +358,7 @@ html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slide
 <script>
 {
 const PAL=[['흰색','#fbfaf7'],['크림','#fff0c2'],['노랑','#ffd23f'],['주황','#ff9a3c'],['빨강','#ee4545'],['딸기우유','#ffa8c0'],['핑크','#ff5f9c'],['라벤더','#c8a8ff'],['보라','#8757d6'],['하늘','#8fd4ff'],['파랑','#3b7ddd'],['남색','#283a7a'],['민트','#8ce8c6'],['초록','#4bbd68'],['진초록','#2b7a4b'],['베이지','#e9c59c'],['갈색','#98613d'],['회색','#b6b6c0'],['진회색','#5d5f70'],['검정','#24242c'],['버건디','#a8283d']];
-const KEY='bizkongkong.v3',BASE=48,SPARE=0,MAX=72;
+const PV=2,KEY='bizkongkong.v3',BASE=48,SPARE=0,MAX=72;
 const $=id=>document.getElementById(id);
 const cv=$('cv'),wrap=$('wrap'),trayEl=$('tray');let peek=false;
 
@@ -398,7 +398,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[
 function makeLevel(P,lvl){
   const W=P.w,H=P.h,act=[],back=new Int32Array(W*H).fill(-1);P.cells.forEach((c,i)=>{if(c>=0){back[i]=act.length;act.push(i)}}); // void cells (-1) are not part of the board
   const n=act.length,tgt=act.map(i=>P.cells[i]);
-  const cMin=4,cMax=cMin+Math.max(2,Math.min(20,(lvl|0)*2)); // clump size: small = fiddly, big = too easy
+  const big=Math.max(1,Math.sqrt(n/220)),cMin=Math.round(4*Math.min(big,1.6)),cMax=Math.round((4+Math.max(2,Math.min(20,(lvl|0)*2)))*big); // big boards get bigger clumps so they never turn into a tapping chore // clump size: small = fiddly, big = too easy
   const N4=[[1,0],[-1,0],[0,1],[0,-1]],N8=[...N4,[1,1],[1,-1],[-1,1],[-1,-1]];
   const nbs=D=>[...Array(n)].map((_,i)=>{const x=act[i]%W,y=act[i]/W|0,o=[];for(const[a,d]of D){const X=x+a,Y=y+d;if(X>=0&&Y>=0&&X<W&&Y<H&&back[Y*W+X]>=0)o.push(back[Y*W+X])}return o});
   const NB4=nbs(N4),NB8=nbs(N8),total={};tgt.forEach(c=>total[c]=(total[c]||0)+1);
@@ -489,14 +489,17 @@ const SFX={
 let shines=[]; // finished colours that glow once: {c, t0}
 let S=null,lv=1,done=0,anims=new Map(),busy=0,hintUntil=0,lastOk=0,combo=0;
 let stash=null; // the level-mode board kept aside while playing a photo board
-function save(){try{localStorage.setItem(KEY,JSON.stringify({S,lv,done,muted,style,stash,sndPut,sndDone,gems,owned,theme,shelf,effect,placedLook,cleared}))}catch(e){}}
-function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.S&&o.S.tgt){S=o.S;lv=o.lv||1;done=o.done||0;muted=!!o.muted;stash=o.stash&&o.stash.tgt?o.stash:null;if(STYLES.some(x=>x[0]===o.style))style=o.style;gems=o.gems|0;owned=Array.isArray(o.owned)?o.owned:[];if(typeof o.theme==='string')theme=o.theme;if(typeof o.shelf==='string')shelf=o.shelf;cleared=Array.isArray(o.cleared)?o.cleared:Array.from({length:Math.max(0,(o.lv||1)-1)},(_,k)=>k+1);if(PLACED.some(x=>x[0]===o.placedLook))placedLook=o.placedLook;if(typeof o.effect==='string')effect=o.effect;if(PUTS.some(x=>x[0]===o.sndPut))sndPut=o.sndPut;if(DONES.some(x=>x[0]===o.sndDone))sndDone=o.sndDone;return true}}catch(e){}return false}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({pv:PV,S,lv,done,muted,style,stash,sndPut,sndDone,gems,owned,theme,shelf,effect,placedLook,cleared}))}catch(e){}}
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.S&&o.S.tgt&&o.pv!==PV){ // level list was rebuilt: start levels again from 1, keep gems, prizes and settings
+    gems=o.gems|0;owned=Array.isArray(o.owned)?o.owned:[];done=o.done||0;muted=!!o.muted;if(STYLES.some(x=>x[0]===o.style))style=o.style;if(typeof o.theme==='string')theme=o.theme;if(typeof o.shelf==='string')shelf=o.shelf;if(PLACED.some(x=>x[0]===o.placedLook))placedLook=o.placedLook;if(typeof o.effect==='string')effect=o.effect;if(PUTS.some(x=>x[0]===o.sndPut))sndPut=o.sndPut;if(DONES.some(x=>x[0]===o.sndDone))sndDone=o.sndDone;
+    lv=1;cleared=[];stash=null;S=null;return false}
+  if(o&&o.S&&o.S.tgt){S=o.S;lv=o.lv||1;done=o.done||0;muted=!!o.muted;stash=o.stash&&o.stash.tgt?o.stash:null;if(STYLES.some(x=>x[0]===o.style))style=o.style;gems=o.gems|0;owned=Array.isArray(o.owned)?o.owned:[];if(typeof o.theme==='string')theme=o.theme;if(typeof o.shelf==='string')shelf=o.shelf;cleared=Array.isArray(o.cleared)?o.cleared:Array.from({length:Math.max(0,(o.lv||1)-1)},(_,k)=>k+1);if(PLACED.some(x=>x[0]===o.placedLook))placedLook=o.placedLook;if(typeof o.effect==='string')effect=o.effect;if(PUTS.some(x=>x[0]===o.sndPut))sndPut=o.sndPut;if(DONES.some(x=>x[0]===o.sndDone))sndDone=o.sndDone;return true}}catch(e){}return false}
 const wrong=i=>S.cur[i]>=0&&S.cur[i]!==S.tgt[i];
 const leftCount=()=>S.cur.reduce((a,c,i)=>a+(c!==S.tgt[i]),0);
 const colorDone=c=>S.tgt.every((t,i)=>t!==c||S.cur[i]===c);
 function startLevel(P,frac){sel=null;view.z=1;view.x=view.y=0;S=makeLevel(P,frac);S.total=leftCount();S.awarded=[...new Set(S.tgt)].filter(c=>c>=0&&colorDone(c));anims.clear();trayVis.clear();busy=0;save();renderAll()}
 function builtin(){const P=PICS[(lv-1)%PICS.length]();P.name=`레벨 ${lv} · ${P.name}`;return P}
-const fracFor=l=>3+(l*5+1)%6; // clump size varies level to level (3..8), it does not just get harder
+const fracFor=l=>l<=1?8:[5,2,8,4,10,3,7,1,9,6][(l*3)%10]; // clump size jumps around level to level (1 = small fiddly clumps, 10 = big easy ones)
 
 /* ---------- board render ---------- */
 const sprites=new Map();
