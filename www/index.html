@@ -106,6 +106,10 @@ html[data-shelf=cloud] .traySec{background:#dff1ff;box-shadow:0 5px 0 #a9d4f5}ht
 html[data-shelf=gingham] .traySec{background:#fff}html[data-shelf=gingham] .tray{background:repeating-linear-gradient(0deg,rgba(255,120,140,.25) 0 8px,transparent 8px 16px),repeating-linear-gradient(90deg,rgba(255,120,140,.25) 0 8px,transparent 8px 16px),#fff}
 .secH{grid-column:1/-1;margin:10px 0 0;font-family:Jua,sans-serif;font-size:18px;text-align:center}
 .lockIt b{font-size:34px;color:var(--soft);line-height:2.2}
+/* finished board: shelf area becomes this panel */
+.winPanel{flex:none;display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px 12px;background:var(--panel);border-radius:20px;box-shadow:0 5px 0 var(--line);text-align:center}
+.winPanel b{font-family:Jua,sans-serif;font-size:20px}
+.winPanel button{min-width:140px;min-height:50px;font-size:19px}
 /* collection */
 .colGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .colGrid[hidden]{display:none}
@@ -198,6 +202,7 @@ html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slide
     <span id="sName">레벨 1</span><span id="sLeft"></span><button id="bZoom" class="zbtn">확대</button>
   </div>
   <div id="wrap" class="wrap"><canvas id="cv" aria-label="비즈판"></canvas></div>
+  <div id="winPanel" class="winPanel" hidden><b id="wTxt"></b><div class="row" style="justify-content:center"><button id="wPhoto">내 사진으로</button><button id="wNext" class="pri">다음 레벨</button></div></div>
   <div class="traySec">
     <div id="tray" class="tray"></div>
     <div class="trayFoot"><span id="trayInfo"></span><div id="selTag" class="selTag" role="status" hidden><i></i><span></span></div><button id="bPlus" class="mint">애교로 +칸</button></div>
@@ -536,6 +541,7 @@ function kick(){if(!looping){looping=true;requestAnimationFrame(loop)}}
 const trayVis=new Map();
 function slotView(k){const c=S.tray[k],v=trayVis.get(k),now=performance.now();if(v&&now>=v.until){trayVis.delete(k)}else if(v){return v.kind==='ghost'?{c:v.c,up:1}:{c:-1}}return{c,up:c>=0&&sel&&sel.src==='tray'&&sel.idx.includes(k)}}
 function updSlot(k,arr){const e=trayEl.querySelector(`[data-k="${k}"]`);if(!e)return;const v=slotView(k);e.className='s'+(v.c>=0?' b':'')+(v.up?' up':'');if(v.c>=0)e.style.setProperty('--img',`url(${beadURL(v.c)})`);else e.style.removeProperty('--img');if(arr&&v.c>=0){void e.offsetWidth;e.classList.add('in')}}
+function boardBusy(){const now=performance.now();for(const a of anims.values())if(a.type==='pop'&&now<a.t0+120)return true;return false}
 function trayBusy(){const now=performance.now();for(const v of trayVis.values())if(now<v.until)return true;return false}
 function renderTray(arrive){
   const tg=$('selTag');if(sel&&sel.idx.length){const txt=`${PAL[sel.color][0]} ${sel.idx.length}개`,chg=tg.hidden||tg.lastChild.textContent!==txt;tg.hidden=false;tg.firstChild.style.setProperty('--img',`url(${beadURL(sel.color)})`);tg.lastChild.textContent=txt;if(chg)bounce(tg)}else tg.hidden=true;
@@ -546,7 +552,7 @@ function renderTray(arrive){
 }
 function bounce(el){if(!el)return;el.classList.remove('boing');void el.offsetWidth;el.classList.add('boing')}
 function renderStat(){const l=leftCount(),t=l?`남은 비즈 ${l}`:'완성!',e=$('sLeft');$('sName').textContent=S.name;if(e.textContent!==t){e.textContent=t;bounce(e)}}
-function renderAll(){renderTray();renderStat();drawBoard();kick();$('bMute').setAttribute('aria-pressed',!muted);$('bMute').textContent=muted?'효과음 꺼짐':'효과음'}
+function renderAll(){if($('winPanel'))renderWin();renderTray();renderStat();drawBoard();kick();$('bMute').setAttribute('aria-pressed',!muted);$('bMute').textContent=muted?'효과음 꺼짐':'효과음'}
 let tT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),2200)}
 
 /* ---------- flying beads ---------- */
@@ -602,7 +608,8 @@ function toTray(){
 function compact(){trayVis.clear();const b=S.tray.filter(c=>c>=0);S.tray=S.tray.map((_,k)=>k<b.length?b[k]:-1);if(sel&&sel.src==='tray'){const n=sel.idx.length;sel.idx=S.tray.map((c,k)=>c===sel.color?k:-1).filter(k=>k>=0).slice(0,n);if(!sel.idx.length)sel=null}}
 function finish(ms){
   busy=1;save();renderStat();kick();
-  const settle=()=>{if(trayBusy())return setTimeout(settle,120);busy=0;compact();save();const gained=checkColors();renderTray(gained);renderStat();kick();if(!leftCount())setTimeout(win,300);else if(stuck())toast('막혔어! 애교로 선반을 늘려봐')};setTimeout(settle,ms);
+  // wait until every bead in flight has visibly landed before judging finished colours / the win
+  const settle=()=>{if(trayBusy()||boardBusy())return setTimeout(settle,80);busy=0;compact();save();const gained=checkColors();renderTray(gained);renderStat();kick();if(!leftCount())setTimeout(win,300);else if(stuck())toast('막혔어! 애교로 선반을 늘려봐')};setTimeout(settle,ms);
 }
 trayEl.addEventListener('click',e=>{
   if(!S)return;ac();
@@ -650,7 +657,10 @@ function win(){
   if(S.photo&&!S.secret)addToCollection(); // every finished photo board is kept in the collection
   gems+=10; // every finished board pays 10 gems for the gacha
   const c=document.createElement('canvas');c.style.cssText='width:320px;position:fixed;left:-9999px';document.body.appendChild(c);drawGrid(c,S.w,S.h,S.tgt,false);$('doneImg').src=c.toDataURL();c.remove();
-  $('dNext').textContent=S.photo?'레벨로 돌아가기':'다음 레벨';$('doneTxt').textContent=`${S.name} 완성! 보석 💎10개 받았어 (지금 ${gems}개)`;$('doneOv').hidden=false;S.finished=true;save();
+  // the whole picture glows once, then stays on screen to admire; the shelf turns into the "next" panel
+  const t0=performance.now();new Set(S.tgt).forEach(c=>{if(c>=0)shines.push({c,t0})});kick();
+  $('wTxt').textContent=`${S.name} 완성! 💎+10 (지금 ${gems}개)`;$('wNext').textContent=S.photo?'레벨로 돌아가기':'다음 레벨';
+  S.finished=true;save();renderWin();
 }
 function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const cols=[...new Set(S.tgt)].filter(c=>c>=0);for(let k=0;k<40;k++){const d=document.createElement('i');d.className='conf'+(effect==='base'?'':' fx-'+effect);if(effect==='beads')d.style.setProperty('--img',`url(${beadURL(cols[k%cols.length])})`);d.style.left=Math.random()*100+'vw';d.style.setProperty('--c',PAL[cols[k%cols.length]][1]);d.style.setProperty('--dx',(Math.random()*120-60)+'px');d.style.animationDuration=(1.6+Math.random()*1.6)+'s';d.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),4000)}}
 
@@ -754,6 +764,8 @@ $('bMenu').onclick=()=>{SFX.ui();renderStyles();$('bBack').hidden=!(S&&S.photo);
 $('menuClose').onclick=()=>{SFX.ui();$('menuOv').hidden=true};
 $('menuOv').addEventListener('click',e=>{if(e.target.id==='menuOv')$('menuOv').hidden=true});
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+function renderWin(){const fin=!!(S&&S.finished);$('winPanel').hidden=!fin;document.querySelector('.traySec').hidden=fin;if(fin)bounce($('winPanel'))}
+$('wNext').onclick=()=>$('dNext').onclick();$('wPhoto').onclick=()=>$('dPhoto').onclick();
 $('dNext').onclick=()=>{$('doneOv').hidden=true;if(S.photo){backToLevels();return}lv++;SFX.magic();startLevel(builtin(),fracFor(lv))};
 $('dPhoto').onclick=()=>{$('doneOv').hidden=true;if(!S.photo){lv++;stash=null}save();openModal()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();agClose()}});
@@ -822,7 +834,8 @@ function showStart(){renderGems();const st=$('startOv');st.hidden=false;st.class
   const started=S&&!S.photo&&leftCount()<S.total;$('sPlay').textContent=S&&S.photo?'사진 도안 이어하기':started?`이어하기 · 레벨 ${lv}`:`레벨 ${lv} 시작`}
 function hideStart(){ac();SFX.magic();const st=$('startOv');st.classList.add('out');setTimeout(()=>{st.hidden=true;drawBoard()},450);if(firstTip){firstTip=0;setTimeout(()=>toast('비즈를 톡 집어서 선반이나 같은 배경색 빈자리에 놓아줘'),600)}}
 $('sPlay').onclick=hideStart;$('sPhoto').onclick=()=>{hideStart();setTimeout(openModal,300)};
-if(load()){compact();renderAll();if(S.finished||!leftCount()){if(S.photo)backToLevels();else{S.finished=false;lv++;startLevel(builtin(),fracFor(lv))}}}else{startLevel(builtin(),fracFor(lv));firstTip=1}
+// a finished board stays up (with its next-level panel) until the player moves on
+if(load()){compact();renderAll();if(!S.finished&&!leftCount())setTimeout(win,300)}else{startLevel(builtin(),fracFor(lv));firstTip=1}
 applyTheme();
 showStart();
 }
