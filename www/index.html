@@ -838,7 +838,7 @@ function gaTap(){if(!ga||ga.stage!=='tap')return;ac();const cap=$('gaCap'),inn=c
   gaBurst(ga.tier,ga.tier==='leg'?46:ga.tier==='rare'?34:24);gaLater(()=>{$('gaCap').hidden=true;gaShowPrize()},260)}
 function pull(){if(ga&&ga.stage!=='done')return;
   if(gems<COST){SFX.wrong();toast(`보석이 ${COST}개 필요해! 판을 깨면 10개씩 받아`);return}
-  gaReset();gems-=COST;const tot=PRIZES.reduce((a,p)=>a+p.w,0);let r=Math.random()*tot,p=PRIZES[0];for(const q of PRIZES){r-=q.w;if(r<0){p=q;break}}
+  gaReset();gems-=COST;const tr=pick(['nor','rare','leg']),p=pick(PRIZES.filter(q=>tierOf(q)===tr)); // every tier (일반/레어/전설) is equally likely, then any prize inside it
   const isNew=!owned.includes(p.k);if(isNew)owned.push(p.k);else gems+=REFUND;save();renderGems();
   const tier=tierOf(p);ga={p,isNew,tier,taps:0,stage:'crank'};
   $('gaPull').disabled=true;$('gaKnob').disabled=true;gaHint('드르륵 드르륵…',false);
