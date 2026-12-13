@@ -214,6 +214,8 @@ html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slide
     <div class="menuCol">
       <p style="margin:0;font-family:Jua,sans-serif;font-size:18px">비즈 디자인</p>
       <div id="styles" class="styles"></div>
+      <p style="margin:6px 0 0;font-family:Jua,sans-serif;font-size:18px">제자리 비즈 표시</p>
+      <div id="placed" class="snds"></div>
       <p style="margin:6px 0 0;font-family:Jua,sans-serif;font-size:18px">배경 테마</p>
       <div id="themes" class="snds"></div>
       <p style="margin:6px 0 0;font-family:Jua,sans-serif;font-size:18px">선반 꾸미기</p>
@@ -431,8 +433,8 @@ const SFX={
 let shines=[]; // finished colours that glow once: {c, t0}
 let S=null,lv=1,done=0,anims=new Map(),busy=0,hintUntil=0,lastOk=0,combo=0;
 let stash=null; // the level-mode board kept aside while playing a photo board
-function save(){try{localStorage.setItem(KEY,JSON.stringify({S,lv,done,muted,style,stash,sndPut,sndDone,gems,owned,theme,shelf,effect}))}catch(e){}}
-function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.S&&o.S.tgt){S=o.S;lv=o.lv||1;done=o.done||0;muted=!!o.muted;stash=o.stash&&o.stash.tgt?o.stash:null;if(STYLES.some(x=>x[0]===o.style))style=o.style;gems=o.gems|0;owned=Array.isArray(o.owned)?o.owned:[];if(typeof o.theme==='string')theme=o.theme;if(typeof o.shelf==='string')shelf=o.shelf;if(typeof o.effect==='string')effect=o.effect;if(PUTS.some(x=>x[0]===o.sndPut))sndPut=o.sndPut;if(DONES.some(x=>x[0]===o.sndDone))sndDone=o.sndDone;return true}}catch(e){}return false}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({S,lv,done,muted,style,stash,sndPut,sndDone,gems,owned,theme,shelf,effect,placedLook}))}catch(e){}}
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.S&&o.S.tgt){S=o.S;lv=o.lv||1;done=o.done||0;muted=!!o.muted;stash=o.stash&&o.stash.tgt?o.stash:null;if(STYLES.some(x=>x[0]===o.style))style=o.style;gems=o.gems|0;owned=Array.isArray(o.owned)?o.owned:[];if(typeof o.theme==='string')theme=o.theme;if(typeof o.shelf==='string')shelf=o.shelf;if(PLACED.some(x=>x[0]===o.placedLook))placedLook=o.placedLook;if(typeof o.effect==='string')effect=o.effect;if(PUTS.some(x=>x[0]===o.sndPut))sndPut=o.sndPut;if(DONES.some(x=>x[0]===o.sndDone))sndDone=o.sndDone;return true}}catch(e){}return false}
 const wrong=i=>S.cur[i]>=0&&S.cur[i]!==S.tgt[i];
 const leftCount=()=>S.cur.reduce((a,c,i)=>a+(c!==S.tgt[i]),0);
 const colorDone=c=>S.tgt.every((t,i)=>t!==c||S.cur[i]===c);
@@ -490,6 +492,15 @@ function paintBead(g,m,r,hex,st){
     const gr=g.createRadialGradient(m-r*.35,m-r*.42,r*.05,m,m,r);gr.addColorStop(0,'rgba(255,255,255,.75)');gr.addColorStop(.35,'rgba(255,255,255,.12)');gr.addColorStop(.8,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.2)');circ(r);g.fillStyle=gr;g.fill();
   }
 }
+// beads already in their right spot are drawn plainer so the ones still to move stand out
+let placedLook='matte';
+const PLACED=[['matte','광택 없이 납작'],['sunk','쏙 들어간'],['soft','반투명'],['rim','테두리만 반짝'],['off','구분 안 함']];
+function placedSprite(ci,r){const k='P'+placedLook+style+ci+'_'+r;if(sprites.has(k))return sprites.get(k);const c=document.createElement('canvas'),s=Math.ceil(r*2.2+2),m=s/2,g=c.getContext('2d'),hex=PAL[ci][1],sh=['gem','heart','star','flower'].includes(style)?style:'gloss';c.width=c.height=s;
+  if(placedLook==='matte'){shapePath(g,sh,m,m,r*.96);g.fillStyle=hex;g.fill()}
+  else if(placedLook==='sunk'){shapePath(g,sh,m,m,r*.88);g.fillStyle=shade(hex,-.06);g.fill();g.save();shapePath(g,sh,m,m,r*.88);g.clip();g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=r*.22;shapePath(g,sh,m,m-r*.06,r*.98);g.stroke();g.restore()}
+  else if(placedLook==='soft'){g.globalAlpha=.55;shapePath(g,sh,m,m,r*.96);g.fillStyle=hex;g.fill();g.globalAlpha=1}
+  else if(placedLook==='rim'){shapePath(g,sh,m,m,r*.96);g.fillStyle=hex;g.fill();g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=Math.max(1,r*.12);shapePath(g,sh,m,m,r*.8);g.stroke()}
+  sprites.set(k,c);return c}
 function sprite(ci,r,st=style){const k=st+ci+'_'+r;if(sprites.has(k))return sprites.get(k);const c=document.createElement('canvas'),s=Math.ceil(r*2.2+2);c.width=c.height=s;paintBead(c.getContext('2d'),s/2,r,PAL[ci][1],st);sprites.set(k,c);return c}
 const urls=new Map();
 function beadURL(ci){const k=style+ci;if(!urls.has(k))urls.set(k,sprite(ci,26).toDataURL());return urls.get(k)}
@@ -522,7 +533,7 @@ function drawGrid(canvas,w,h,cells,live){
       const k=live?S.tgt[i]:ci,X=cx+ox;g.fillStyle=SOCK[k];holePath(g,X,cy,r*1.02);g.fill(); // hole has the same shape as the bead style in use
       g.fillStyle=BGC[k];g.globalAlpha=.55;holePath(g,X,cy+c*.035,r*.86);g.fill();g.globalAlpha=1;continue}
     let oy=0;if(live&&selSet&&selSet.has(i)){const p=Math.min(1,(now-(sel.t0||0))/380),b=1+2.7*(p-1)**3+1.7*(p-1)**2;sc*=1+.16*b;oy=-c*.1*b;g.fillStyle='rgba(60,20,45,.22)';g.beginPath();g.ellipse(cx,cy+c*.2,r*.8,r*.35,0,0,7);g.fill()}
-    const sp=sprite(ci,rs),sz=sp.width/dpr*sc;g.drawImage(sp,cx-sz/2+ox,cy-sz/2+oy,sz,sz);
+    const sp=live&&placedLook!=='off'&&ci===S.tgt[i]&&!(an&&an.type==='pop')?placedSprite(ci,rs):sprite(ci,rs),sz=sp.width/dpr*sc;g.drawImage(sp,cx-sz/2+ox,cy-sz/2+oy,sz,sz);
     if(live&&shines.length)for(const sh of shines){if(S.tgt[i]!==sh.c)continue;const t=(now-sh.t0-(x+y)*22)/520;if(t<=0||t>=1)continue;const a=Math.sin(t*Math.PI);
       const gr=g.createRadialGradient(cx,cy,0,cx,cy,c*.75);gr.addColorStop(0,`rgba(255,255,255,${.85*a})`);gr.addColorStop(.6,`rgba(255,250,220,${.35*a})`);gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(cx-c,cy-c,c*2,c*2);
       if((x*7+y*13)%5===0){const s2=c*.38*a;g.fillStyle=`rgba(255,255,255,${a})`;g.beginPath();g.moveTo(cx,cy-s2);g.lineTo(cx+s2*.22,cy-s2*.22);g.lineTo(cx+s2,cy);g.lineTo(cx+s2*.22,cy+s2*.22);g.lineTo(cx,cy+s2);g.lineTo(cx-s2*.22,cy+s2*.22);g.lineTo(cx-s2,cy);g.lineTo(cx-s2*.22,cy-s2*.22);g.fill()}}
@@ -755,6 +766,8 @@ function renderSnds(){
   $('effects').innerHTML=EFFECTS.filter(okE).map(([k,n])=>`<button data-k="${k}" class="${k===effect?'on':''}">${n}</button>`).join('')+hint(EFFECTS.filter(x=>!okE(x)).length);
   $('shelves').querySelectorAll('button').forEach(b=>b.onclick=()=>{shelf=b.dataset.k;applyTheme();save();renderSnds();SFX.ui()});
   $('effects').querySelectorAll('button').forEach(b=>b.onclick=()=>{effect=b.dataset.k;save();renderSnds();confetti()});
+  $('placed').innerHTML=PLACED.map(([k,n])=>`<button data-k="${k}" class="${k===placedLook?'on':''}">${n}</button>`).join('');
+  $('placed').querySelectorAll('button').forEach(b=>b.onclick=()=>{placedLook=b.dataset.k;save();renderSnds();drawBoard();SFX.ui()});
   $('themes').querySelectorAll('button').forEach(b=>b.onclick=()=>{theme=b.dataset.k;applyTheme();save();renderSnds();SFX.ui()});
   $('sndPut').querySelectorAll('button').forEach(b=>b.onclick=()=>{ac();sndPut=b.dataset.k;save();renderSnds();for(let i=0;i<4;i++)SFX.put(i*.09)});
   $('sndDone').querySelectorAll('button').forEach(b=>b.onclick=()=>{ac();sndDone=b.dataset.k;save();renderSnds();SFX.done()})}
