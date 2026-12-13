@@ -275,6 +275,7 @@ html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slide
       <details class="msec" name="menu"><summary><span>배경 테마</span><small id="cur-themes"></small></summary><div id="themes" class="snds"></div></details>
       <details class="msec" name="menu"><summary><span>선반 꾸미기</span><small id="cur-shelves"></small></summary><div id="shelves" class="snds"></div></details>
       <details class="msec" name="menu"><summary><span>완성 축하 이펙트</span><small id="cur-effects"></small></summary><div id="effects" class="snds"></div></details>
+      <details class="msec" name="menu"><summary><span>비즈 집는 소리</span><small id="cur-sndLift"></small></summary><div id="sndLift" class="snds"></div></details>
       <details class="msec" name="menu"><summary><span>비즈 넣는 소리</span><small id="cur-sndPut"></small></summary><div id="sndPut" class="snds"></div></details>
       <details class="msec" name="menu"><summary><span>색 완성 소리</span><small id="cur-sndDone"></small></summary><div id="sndDone" class="snds"></div></details>
       <button id="bPhoto" class="pri">사진으로 레벨 만들기</button>
@@ -472,7 +473,8 @@ const PENT=[523,587,659,784,880,1047,1175,1319,1568,1760,2093];
 // selectable sound sets (menu): one sound per bead placed, and one for finishing a colour
 const PUTS=[['ppyok','뾱 기본'],['drop','똑 물방울'],['bubble','뽁 버블'],['squeak','삑 장난감'],['marimba','통 마림바'],['coin','띵 8비트'],['meow','냥 고양이'],['spring','뾰잉 스프링'],['bell','딸랑 방울']];
 const DONES=[['ppyorong','뾰로롱'],['chime','반짝 종소리'],['harp','띠리링 하프'],['tada','짜잔'],['powerup','뿅뿅 파워업'],['musicbox','오르골'],['fanfare','팡파레']];
-let sndPut='ppyok',sndDone='ppyorong',gems=0,owned=[],theme='base',shelf='base',effect='base',cleared=[];
+const LIFTS=[['soft','톡 살짝'],['pong','퐁 동글'],['wood','똑 나무'],['blip','뽀글 방울'],['twinkle','띵 반짝'],['orig','또로롱 (예전)'],['off','소리 없음']];
+let sndLift='soft',sndPut='ppyok',sndDone='ppyorong',gems=0,owned=[],theme='base',shelf='base',effect='base',cleared=[];
 const SFX={
   put(t=0,low=0){const f=SFX['p_'+sndPut]||SFX.ppyok;f(t,low)},
   done(t=0){(SFX['d_'+sndDone]||SFX.ppyorong)(t)},
@@ -494,7 +496,15 @@ const SFX={
   d_powerup(t=0){for(let i=0;i<8;i++)tone(440*2**(i/4),{t:t+i*.045,d:.06,type:'square',v:.06,a:.001})},
   shelf(n){for(let k=0;k<Math.min(n,8);k++)tone(1500-k*70,{t:k*.035,d:.07,type:'triangle',v:.08,f2:1100-k*60})},
   drop(){tone(900,{d:.08,f2:600,v:.12,type:'triangle'})},
-  lift(n){for(let k=0;k<Math.min(n,8);k++)tone(900+k*90,{t:k*.035,d:.06,type:'triangle',v:.08,f2:1300+k*90})},
+  lift(n){const f=SFX['l_'+sndLift]||SFX.l_soft;f(n|0)},
+  // pick-up sounds: kept short and soft, the put sound carries the "one per bead" feel
+  l_soft(n){tone(520,{d:.07,f2:700,v:.12,a:.004});if(n>4)tone(780,{t:.05,d:.06,v:.05})},
+  l_pong(n){tone(587,{d:.14,f2:880,v:.1,a:.008});tone(1175,{t:.01,d:.08,v:.025})},
+  l_wood(n){tone(1250,{d:.035,f2:900,type:'triangle',v:.1,a:.002});tone(420,{d:.05,v:.06,a:.002})},
+  l_blip(n){const k=Math.min(3,Math.max(1,Math.ceil(n/3)));for(let i=0;i<k;i++)tone(440+i*110,{t:i*.05,d:.06,f2:700+i*120,v:.08,a:.005})},
+  l_twinkle(n){tone(1568,{d:.22,v:.045,a:.004});tone(2093,{t:.04,d:.18,v:.025})},
+  l_orig(n){for(let k=0;k<Math.min(n,8);k++)tone(900+k*90,{t:k*.035,d:.06,type:'triangle',v:.08,f2:1300+k*90})},
+  l_off(){},
   out(t=0){tone(1400,{t,d:.06,type:'triangle',v:.08,f2:900})},
   // one squeaky 'ppyo/kkyo' per bead as it lands; alternates and wobbles a bit so a run sounds like 뾱꾝뾱꾝뾰꾝
   ppyok(t=0,low=0){const f=(low?1050:1320)*(1+(Math.random()-.5)*.05);tone(f*.55,{t,d:.06,f2:f*1.3,v:.24,a:.002});tone(f*2.1,{t:t+.01,d:.035,type:'triangle',v:.04})},
@@ -516,11 +526,11 @@ const SFX={
 let shines=[]; // finished colours that glow once: {c, t0}
 let S=null,lv=1,done=0,anims=new Map(),busy=0,hintUntil=0,lastOk=0,combo=0;
 let stash=null; // the level-mode board kept aside while playing a photo board
-function save(){try{localStorage.setItem(KEY,JSON.stringify({pv:PV,S,lv,done,muted,style,stash,sndPut,sndDone,gems,owned,theme,shelf,effect,placedLook,cleared}))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({pv:PV,S,lv,done,muted,style,stash,sndLift,sndPut,sndDone,gems,owned,theme,shelf,effect,placedLook,cleared}))}catch(e){}}
 function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.S&&o.S.tgt&&o.pv!==PV){ // level list was rebuilt: start levels again from 1, keep gems, prizes and settings
-    gems=o.gems|0;owned=Array.isArray(o.owned)?o.owned:[];done=o.done||0;muted=!!o.muted;if(STYLES.some(x=>x[0]===o.style))style=o.style;if(typeof o.theme==='string')theme=o.theme;if(typeof o.shelf==='string')shelf=o.shelf;if(PLACED.some(x=>x[0]===o.placedLook))placedLook=o.placedLook;if(typeof o.effect==='string')effect=o.effect;if(PUTS.some(x=>x[0]===o.sndPut))sndPut=o.sndPut;if(DONES.some(x=>x[0]===o.sndDone))sndDone=o.sndDone;
+    gems=o.gems|0;owned=Array.isArray(o.owned)?o.owned:[];done=o.done||0;muted=!!o.muted;if(STYLES.some(x=>x[0]===o.style))style=o.style;if(typeof o.theme==='string')theme=o.theme;if(typeof o.shelf==='string')shelf=o.shelf;if(PLACED.some(x=>x[0]===o.placedLook))placedLook=o.placedLook;if(typeof o.effect==='string')effect=o.effect;if(PUTS.some(x=>x[0]===o.sndPut))sndPut=o.sndPut;if(LIFTS.some(x=>x[0]===o.sndLift))sndLift=o.sndLift;if(DONES.some(x=>x[0]===o.sndDone))sndDone=o.sndDone;
     lv=1;cleared=[];stash=null;S=null;return false}
-  if(o&&o.S&&o.S.tgt){S=o.S;lv=o.lv||1;done=o.done||0;muted=!!o.muted;stash=o.stash&&o.stash.tgt?o.stash:null;if(STYLES.some(x=>x[0]===o.style))style=o.style;gems=o.gems|0;owned=Array.isArray(o.owned)?o.owned:[];if(typeof o.theme==='string')theme=o.theme;if(typeof o.shelf==='string')shelf=o.shelf;cleared=Array.isArray(o.cleared)?o.cleared:Array.from({length:Math.max(0,(o.lv||1)-1)},(_,k)=>k+1);if(PLACED.some(x=>x[0]===o.placedLook))placedLook=o.placedLook;if(typeof o.effect==='string')effect=o.effect;if(PUTS.some(x=>x[0]===o.sndPut))sndPut=o.sndPut;if(DONES.some(x=>x[0]===o.sndDone))sndDone=o.sndDone;return true}}catch(e){}return false}
+  if(o&&o.S&&o.S.tgt){S=o.S;lv=o.lv||1;done=o.done||0;muted=!!o.muted;stash=o.stash&&o.stash.tgt?o.stash:null;if(STYLES.some(x=>x[0]===o.style))style=o.style;gems=o.gems|0;owned=Array.isArray(o.owned)?o.owned:[];if(typeof o.theme==='string')theme=o.theme;if(typeof o.shelf==='string')shelf=o.shelf;cleared=Array.isArray(o.cleared)?o.cleared:Array.from({length:Math.max(0,(o.lv||1)-1)},(_,k)=>k+1);if(PLACED.some(x=>x[0]===o.placedLook))placedLook=o.placedLook;if(typeof o.effect==='string')effect=o.effect;if(PUTS.some(x=>x[0]===o.sndPut))sndPut=o.sndPut;if(LIFTS.some(x=>x[0]===o.sndLift))sndLift=o.sndLift;if(DONES.some(x=>x[0]===o.sndDone))sndDone=o.sndDone;return true}}catch(e){}return false}
 const wrong=i=>S.cur[i]>=0&&S.cur[i]!==S.tgt[i];
 const leftCount=()=>S.cur.reduce((a,c,i)=>a+(c!==S.tgt[i]),0);
 const colorDone=c=>S.tgt.every((t,i)=>t!==c||S.cur[i]===c);
@@ -900,6 +910,8 @@ $('bPhoto').onclick=()=>{$('menuOv').hidden=true;openModal()};
 // sound pickers: tapping one plays it (4 quick beads, or the finish sound) and keeps it
 function renderSnds(){if($('cur-styles'))setTimeout(renderMenuCur);
   const lockN=a=>a.filter(([k])=>!has(k)).length,hint=n=>n?`<span class="lockHint">🔒 ${n}개는 뽑기에서</span>`:'';
+  $('sndLift').innerHTML=LIFTS.map(([k,n])=>`<button data-k="${k}" class="${k===sndLift?'on':''}">${n}</button>`).join('');
+  $('sndLift').querySelectorAll('button').forEach(b=>b.onclick=()=>{ac();sndLift=b.dataset.k;save();renderSnds();SFX.lift(5)});
   $('sndPut').innerHTML=PUTS.filter(([k])=>has(k)).map(([k,n])=>`<button data-k="${k}" class="${k===sndPut?'on':''}">${n}</button>`).join('')+hint(lockN(PUTS));
   $('sndDone').innerHTML=DONES.filter(([k])=>has(k)).map(([k,n])=>`<button data-k="${k}" class="${k===sndDone?'on':''}">${n}</button>`).join('')+hint(lockN(DONES));
   $('themes').innerHTML=THEMES.filter(([k])=>has(k)).map(([k,n,c])=>`<button data-k="${k}" class="${k===theme?'on':''}"><i style="background:${c}"></i>${n}</button>`).join('')+hint(lockN(THEMES));
@@ -915,7 +927,7 @@ function renderSnds(){if($('cur-styles'))setTimeout(renderMenuCur);
   $('sndDone').querySelectorAll('button').forEach(b=>b.onclick=()=>{ac();sndDone=b.dataset.k;save();renderSnds();SFX.done()})}
 function renderMenuCur(){const nm=(L,k)=>(L.find(x=>x[0]===k)||[,''])[1];
   $('cur-styles').textContent=nm(STYLES,style);$('cur-placed').textContent=nm(PLACED,placedLook);$('cur-themes').textContent=nm(THEMES,theme);$('cur-shelves').textContent=nm(SHELVES,shelf);
-  $('cur-effects').textContent=nm(EFFECTS,effect);$('cur-sndPut').textContent=nm(PUTS,sndPut);$('cur-sndDone').textContent=nm(DONES,sndDone)}
+  $('cur-effects').textContent=nm(EFFECTS,effect);$('cur-sndLift').textContent=nm(LIFTS,sndLift);$('cur-sndPut').textContent=nm(PUTS,sndPut);$('cur-sndDone').textContent=nm(DONES,sndDone)}
 function renderStyles(){renderSnds();renderMenuCur();const box=$('styles'),ls=STYLES.filter(([k])=>!has(k)).length;box.innerHTML=STYLES.filter(([k])=>has(k)).map(([k,n])=>`<button data-st="${k}" class="${k===style?'on':''}"><canvas width="144" height="52"></canvas>${n}</button>`).join('')+(ls?`<span class="lockHint">🔒 ${ls}개는 뽑기에서</span>`:'');
   box.querySelectorAll('button[data-st]').forEach(b=>{const g=b.firstChild.getContext('2d');[6,12,2].forEach((ci,j)=>g.drawImage(sprite(ci,20,b.dataset.st),j*48+1,1));b.onclick=()=>{style=b.dataset.st;SFX.ppyok();SFX.ppyok(.09);save();renderStyles();renderTray();drawBoard()}})}
 $('bMenu').onclick=()=>{SFX.ui();renderStyles();$('bBack').hidden=!(S&&S.photo);$('menuOv').hidden=false};
