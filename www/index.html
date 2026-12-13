@@ -36,7 +36,10 @@ html.native .app{padding-top:calc(max(env(safe-area-inset-top),28px) + 14px);pad
 .top{display:flex;align-items:center;gap:10px;font-family:Jua,sans-serif;font-size:20px;flex:none}
 .top #sLeft{margin-left:auto;color:var(--acc);display:inline-block}
 .zbtn{min-height:38px;padding:0 12px;font-size:15px}
-#sName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0;font-size:17px}
+#sLeft,.zbtn{white-space:nowrap;flex:none}
+.top #sLeft{font-size:17px}
+.gear.home{background:#9fd8ff;border-color:#6fbbe8}
 .gear{width:44px;padding:0;display:grid;place-items:center;border-radius:14px;background:#ffb98a;border-color:#f39a63;color:#fff}
 .wrap{flex:1;min-height:0;display:grid;place-items:center;position:relative}
 .selTag{position:static;margin:0 auto;display:flex;align-items:center;gap:6px;padding:4px 12px 4px 6px;border-radius:999px;background:var(--ink);color:var(--panel);font-family:Jua,sans-serif;font-size:15px;pointer-events:none;z-index:3;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.15)}
@@ -105,6 +108,7 @@ html[data-shelf=starry] .traySec{background:#2b2a5c;box-shadow:0 5px 0 #191838}h
 html[data-shelf=cloud] .traySec{background:#dff1ff;box-shadow:0 5px 0 #a9d4f5}html[data-shelf=cloud] .tray{background:radial-gradient(circle at 20% 30%,#fff 0 18px,transparent 19px),radial-gradient(circle at 70% 70%,#fff 0 24px,transparent 25px),#eef8ff}html[data-shelf=cloud] .trayFoot{color:#5b86a8}
 html[data-shelf=gingham] .traySec{background:#fff}html[data-shelf=gingham] .tray{background:repeating-linear-gradient(0deg,rgba(255,120,140,.25) 0 8px,transparent 8px 16px),repeating-linear-gradient(90deg,rgba(255,120,140,.25) 0 8px,transparent 8px 16px),#fff}
 .secH{grid-column:1/-1;margin:10px 0 0;font-family:Jua,sans-serif;font-size:18px;text-align:center}
+.lockIt.open b{color:var(--acc)}
 .lockIt b{font-size:34px;color:var(--soft);line-height:2.2}
 /* finished board: shelf area becomes this panel */
 .winPanel{flex:none;display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px 12px;background:var(--panel);border-radius:20px;box-shadow:0 5px 0 var(--line);text-align:center}
@@ -199,6 +203,7 @@ html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slide
 <div class="app">
   <div class="top">
     <button id="bMenu" class="gear" aria-label="메뉴"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
+    <button id="bHome" class="gear home" aria-label="시작화면"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 3 2 11.5h3V20h5.5v-5.5h3V20H19v-8.5h3z"/></svg></button>
     <span id="sName">레벨 1</span><span id="sLeft"></span><button id="bZoom" class="zbtn">확대</button>
   </div>
   <div id="wrap" class="wrap"><canvas id="cv" aria-label="비즈판"></canvas></div>
@@ -389,7 +394,7 @@ const PENT=[523,587,659,784,880,1047,1175,1319,1568,1760,2093];
 // selectable sound sets (menu): one sound per bead placed, and one for finishing a colour
 const PUTS=[['ppyok','뾱 기본'],['drop','똑 물방울'],['bubble','뽁 버블'],['squeak','삑 장난감'],['marimba','통 마림바'],['coin','띵 8비트'],['meow','냥 고양이'],['spring','뾰잉 스프링'],['bell','딸랑 방울']];
 const DONES=[['ppyorong','뾰로롱'],['chime','반짝 종소리'],['harp','띠리링 하프'],['tada','짜잔'],['powerup','뿅뿅 파워업'],['musicbox','오르골'],['fanfare','팡파레']];
-let sndPut='ppyok',sndDone='ppyorong',gems=0,owned=[],theme='base',shelf='base',effect='base';
+let sndPut='ppyok',sndDone='ppyorong',gems=0,owned=[],theme='base',shelf='base',effect='base',cleared=[];
 const SFX={
   put(t=0,low=0){const f=SFX['p_'+sndPut]||SFX.ppyok;f(t,low)},
   done(t=0){(SFX['d_'+sndDone]||SFX.ppyorong)(t)},
@@ -433,8 +438,8 @@ const SFX={
 let shines=[]; // finished colours that glow once: {c, t0}
 let S=null,lv=1,done=0,anims=new Map(),busy=0,hintUntil=0,lastOk=0,combo=0;
 let stash=null; // the level-mode board kept aside while playing a photo board
-function save(){try{localStorage.setItem(KEY,JSON.stringify({S,lv,done,muted,style,stash,sndPut,sndDone,gems,owned,theme,shelf,effect,placedLook}))}catch(e){}}
-function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.S&&o.S.tgt){S=o.S;lv=o.lv||1;done=o.done||0;muted=!!o.muted;stash=o.stash&&o.stash.tgt?o.stash:null;if(STYLES.some(x=>x[0]===o.style))style=o.style;gems=o.gems|0;owned=Array.isArray(o.owned)?o.owned:[];if(typeof o.theme==='string')theme=o.theme;if(typeof o.shelf==='string')shelf=o.shelf;if(PLACED.some(x=>x[0]===o.placedLook))placedLook=o.placedLook;if(typeof o.effect==='string')effect=o.effect;if(PUTS.some(x=>x[0]===o.sndPut))sndPut=o.sndPut;if(DONES.some(x=>x[0]===o.sndDone))sndDone=o.sndDone;return true}}catch(e){}return false}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({S,lv,done,muted,style,stash,sndPut,sndDone,gems,owned,theme,shelf,effect,placedLook,cleared}))}catch(e){}}
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.S&&o.S.tgt){S=o.S;lv=o.lv||1;done=o.done||0;muted=!!o.muted;stash=o.stash&&o.stash.tgt?o.stash:null;if(STYLES.some(x=>x[0]===o.style))style=o.style;gems=o.gems|0;owned=Array.isArray(o.owned)?o.owned:[];if(typeof o.theme==='string')theme=o.theme;if(typeof o.shelf==='string')shelf=o.shelf;cleared=Array.isArray(o.cleared)?o.cleared:Array.from({length:Math.max(0,(o.lv||1)-1)},(_,k)=>k+1);if(PLACED.some(x=>x[0]===o.placedLook))placedLook=o.placedLook;if(typeof o.effect==='string')effect=o.effect;if(PUTS.some(x=>x[0]===o.sndPut))sndPut=o.sndPut;if(DONES.some(x=>x[0]===o.sndDone))sndDone=o.sndDone;return true}}catch(e){}return false}
 const wrong=i=>S.cur[i]>=0&&S.cur[i]!==S.tgt[i];
 const leftCount=()=>S.cur.reduce((a,c,i)=>a+(c!==S.tgt[i]),0);
 const colorDone=c=>S.tgt.every((t,i)=>t!==c||S.cur[i]===c);
@@ -667,6 +672,7 @@ function win(){
   if(S.finished)return;S.finished=true;SFX.win();confetti();done++;
   if(S.photo&&!S.secret)addToCollection(); // every finished photo board is kept in the collection
   gems+=10; // every finished board pays 10 gems for the gacha
+  if(!S.photo&&!cleared.includes(lv))cleared.push(lv);
   const c=document.createElement('canvas');c.style.cssText='width:320px;position:fixed;left:-9999px';document.body.appendChild(c);drawGrid(c,S.w,S.h,S.tgt,false);$('doneImg').src=c.toDataURL();c.remove();
   // the whole picture glows once, then stays on screen to admire; the shelf turns into the "next" panel
   const t0=performance.now();new Set(S.tgt).forEach(c=>{if(c>=0)shines.push({c,t0})});kick();
@@ -705,6 +711,7 @@ function pull(){if(gems<COST){SFX.wrong();toast(`보석이 ${COST}개 필요해!
     $('gaUse').hidden=!isNew;$('gaUse').textContent=p.t==='secret'?'바로 해보기':'바로 쓰기';$('gaUse').onclick=()=>{if(p.t==='style'){style=p.k;renderTray();drawBoard()}else if(p.t==='put'){sndPut=p.k;for(let i=0;i<4;i++)SFX.put(i*.09)}else if(p.t==='done'){sndDone=p.k;SFX.done()}else if(p.t==='shelf'){shelf=p.k.slice(3);applyTheme()}else if(p.t==='effect'){effect=p.k.slice(3);confetti()}else if(p.t==='secret'){$('gaOv').hidden=true;playSecret(p.i);return}else{theme=p.k;applyTheme()}save();$('gaUse').hidden=true;toast(`${p.n} 장착!`)};
     $('gaRes').hidden=false;bounce($('gaRes'));if(isNew)SFX.win();else SFX.drop();if(p.t==='put')for(let i=0;i<4;i++)SFX.put(.5+i*.09);if(p.t==='done')SFX.done(.6);renderGems()},1500)}
 $('gaPull').onclick=()=>{ac();pull()};$('gaClose').onclick=()=>{$('gaOv').hidden=true;renderGems()};
+$('bHome').onclick=()=>{SFX.ui();showStart()};
 $('sGacha').onclick=()=>{ac();SFX.ui();openGacha()};
 
 function playSecret(i){const P=SECRETS[i];if(!P)return;$('doneOv').hidden=true;SFX.magic();if(S&&!S.photo&&!S.finished)stash=S;startLevel({...P,cells:P.cells.slice(),name:'비밀 · '+P.name},5);S.photo=true;S.secret=true;save();hideStart()}
@@ -725,9 +732,13 @@ $('sCol').onclick=()=>{ac();SFX.ui();openCollection()};
 
 /* ---------- level picker: every level is open, jump straight to any of them ---------- */
 const picThumb={};
-function openLevels(){const top=Math.max(lv,PICS.length);let h='';
-  for(let k=1;k<=top;k++){const pi=(k-1)%PICS.length;if(!picThumb[pi]){const P=PICS[pi]();picThumb[pi]=picURL({w:P.w,h:P.h,c:P.cells},110)}
-    h+=`<button class="colIt${k===lv&&S&&!S.photo?' on':''}" data-lv="${k}"><img alt="" src="${picThumb[pi]}"><span>레벨 ${k}</span></button>`}
+// cleared levels show their picture; the level being played is open but its picture stays a surprise; later ones are locked
+const reachLv=()=>Math.max(lv,cleared.length?Math.max(...cleared)+1:1);
+function openLevels(){const reach=reachLv(),top=Math.max(reach,PICS.length);let h='';
+  for(let k=1;k<=top;k++){const pi=(k-1)%PICS.length,on=k===lv&&S&&!S.photo?' on':'';
+    if(cleared.includes(k)){if(!picThumb[pi]){const P=PICS[pi]();picThumb[pi]=picURL({w:P.w,h:P.h,c:P.cells},110)}h+=`<button class="colIt${on}" data-lv="${k}"><img alt="" src="${picThumb[pi]}"><span>✓ 레벨 ${k}</span></button>`}
+    else if(k<=reach)h+=`<button class="colIt lockIt open${on}" data-lv="${k}"><b>?</b><span>레벨 ${k} · 도전 중</span></button>`;
+    else h+=`<button class="colIt lockIt" disabled><b>🔒</b><span>레벨 ${k}</span></button>`}
   if(SECRETS.length){h+=`<p class="secH">비밀 도안 🔮</p>`;SECRETS.forEach((P,i)=>{const own=owned.includes('sec:'+i);h+=own?`<button class="colIt" data-sec="${i}"><img alt="" src="${picURL({w:P.w,h:P.h,c:P.cells},110)}"><span>${P.name}</span></button>`:`<button class="colIt lockIt" disabled><b>?</b><span>뽑기에서</span></button>`})}
   $('lvGrid').innerHTML=h;$('lvOv').hidden=false;const on=$('lvGrid').querySelector('.on');if(on)on.scrollIntoView({block:'center'})}
 $('lvGrid').addEventListener('click',e=>{const b=e.target.closest('.colIt');if(!b)return;if(b.dataset.sec){$('lvOv').hidden=true;playSecret(+b.dataset.sec);return}const k=+b.dataset.lv;$('lvOv').hidden=true;
