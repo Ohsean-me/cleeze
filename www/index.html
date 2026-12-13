@@ -306,7 +306,7 @@ html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slide
 <div id="gaOv" class="ov" hidden style="z-index:45">
   <div class="card" style="text-align:center">
     <h2>캡슐 뽑기</h2>
-    <p class="gaTop">💎 <span class="gemN">0</span> · 한 번에 30개 · <span id="gaGot"></span></p>
+    <p class="gaTop">💎 <span class="gemN">0</span> · 한 번에 40개 · <span id="gaGot"></span></p>
     <div id="gaStage" class="gaStage">
       <div id="gaMachine" class="gaMachine"><div class="gaDome"><div id="gaBalls"></div><i class="gaShine"></i></div><div class="gaBody"><button id="gaKnob" class="gaKnob" aria-label="손잡이 돌리기"><i></i></button><span class="gaChute"></span></div></div>
       <div id="gaCap" class="gaCap" hidden><div class="capIn"><span class="capT"></span><span class="capB"></span></div></div>
@@ -314,7 +314,7 @@ html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slide
       <div id="gaRes" class="gaRes" hidden><i class="gaRays"></i><div class="gaResIn"><span id="gaTier" class="gaTier"></span><div id="gaArt"></div><small id="gaKind"></small><b id="gaName"></b><span id="gaNew"></span><button id="gaUse" class="mint">바로 쓰기</button></div></div>
     </div>
     <p id="gaHint" class="gaHint"></p>
-    <div class="row" style="justify-content:center;margin-top:12px"><button id="gaPull" class="pri">뽑기 💎30</button><button id="gaClose">닫기</button></div>
+    <div class="row" style="justify-content:center;margin-top:12px"><button id="gaPull" class="pri">뽑기 💎40</button><button id="gaClose">닫기</button></div>
   </div>
 </div>
 <div id="lvOv" class="ov" hidden style="z-index:45">
@@ -801,10 +801,11 @@ const PRIZES=[...STYLES.filter(([k])=>!FREE.has(k)).map(([k,n])=>({k,n,t:'style'
   ...SHELVES.filter(([k])=>k!=='base').map(([k,n,c])=>({k:'sh:'+k,n,c,t:'shelf',w:3,label:'선반 꾸미기'})),
   ...EFFECTS.filter(([k])=>k!=='base').map(([k,n])=>({k:'fx:'+k,n,t:'effect',w:3,label:'완성 축하 이펙트'})),
   ...SECRETS.map((P,i)=>({k:'sec:'+i,n:P.name,t:'secret',w:1,i,label:'비밀 도안'}))];
-const COST=30,REFUND=10;
+const COST=40,REFUND=10;
+const left_=()=>PRIZES.filter(q=>!owned.includes(q.k)); // prizes not collected yet: the capsule only ever gives these
 const has=k=>FREE.has(k)||owned.includes(k);
 function applyTheme(){const d=document.documentElement.dataset;if(theme==='base')delete d.theme;else d.theme=theme;if(shelf==='base')delete d.shelf;else d.shelf=shelf}
-function renderGems(){document.querySelectorAll('.gemN').forEach(e=>e.textContent=gems);$('gaPull').disabled=gems<COST;$('gaGot').textContent=`모은 것 ${PRIZES.filter(p=>owned.includes(p.k)).length} / ${PRIZES.length}`}
+function renderGems(){document.querySelectorAll('.gemN').forEach(e=>e.textContent=gems);$('gaPull').disabled=gems<COST||!left_().length;$('gaGot').textContent=`모은 것 ${PRIZES.filter(p=>owned.includes(p.k)).length} / ${PRIZES.length}`}
 function prizeArt(p){if(p.t==='style'){const c=document.createElement('canvas');c.width=150;c.height=52;const g=c.getContext('2d');[6,12,2].forEach((ci,j)=>g.drawImage(sprite(ci,20,p.k),j*50+1,1));return`<img alt="" src="${c.toDataURL()}" style="width:150px">`}
   if(p.t==='theme'||p.t==='shelf')return`<i class="gaSw" style="background:${p.c}"></i>`;if(p.t==='secret'){const P=SECRETS[p.i];return`<img alt="" src="${picURL({w:P.w,h:P.h,c:P.cells},140)}" style="width:140px">`}if(p.t==='effect')return'<b class="gaNote">✨</b>';return'<b class="gaNote">♪</b>'}
 // Capsule machine: crank the knob -> a capsule (colour = rarity) pops out -> tap it 3 times -> it bursts open.
@@ -842,7 +843,7 @@ function gaShowPrize(){const{p,isNew,tier}=ga;const R=$('gaRes');R.className='ga
   $('gaUse').hidden=!isNew;$('gaUse').textContent=p.t==='secret'?'바로 해보기':'바로 쓰기';$('gaUse').onclick=()=>{if(p.t==='style'){style=p.k;renderTray();drawBoard()}else if(p.t==='put'){sndPut=p.k;for(let i=0;i<4;i++)SFX.put(i*.09)}else if(p.t==='done'){sndDone=p.k;SFX.done()}else if(p.t==='shelf'){shelf=p.k.slice(3);applyTheme()}else if(p.t==='effect'){effect=p.k.slice(3);confetti()}else if(p.t==='secret'){$('gaOv').hidden=true;gaReset();playSecret(p.i);return}else{theme=p.k;applyTheme()}save();$('gaUse').hidden=true;toast(`${p.n} 장착!`)};
   R.hidden=false;if(isNew)GS.reveal(tier);else SFX.drop();if(p.t==='put')for(let i=0;i<4;i++)SFX.put(.9+i*.09);if(p.t==='done')SFX.done(1);
   gaHint(isNew?(tier==='leg'?'우와아 전설이야!!':tier==='rare'?'반짝반짝 레어!':'짜잔!'):'아깝다! 다음엔 새 거 나올 거야',false);
-  $('gaPull').textContent=`한 번 더 💎${COST}`;$('gaPull').disabled=gems<COST;$('gaKnob').disabled=false;ga.stage='done'}
+  $('gaPull').textContent=`한 번 더 💎${COST}`;$('gaPull').disabled=gems<COST||!left_().length;$('gaKnob').disabled=false;ga.stage='done'}
 function gaTap(){if(!ga||ga.stage!=='tap')return;ac();const cap=$('gaCap'),inn=cap.querySelector('.capIn');ga.taps++;
   if(ga.taps<3){GS.tap(ga.taps-1);inn.classList.remove('w1','w2');void inn.offsetWidth;inn.classList.add(ga.taps===1?'w1':'w2');gaBurst(ga.tier,4+ga.taps*3);gaHint('톡! '.repeat(ga.taps)+'●'.repeat(ga.taps)+'○'.repeat(3-ga.taps),false);return}
   ga.stage='open';GS.tap(2);GS.open();
@@ -851,8 +852,9 @@ function gaTap(){if(!ga||ga.stage!=='tap')return;ac();const cap=$('gaCap'),inn=c
   const fl=document.createElement('i');fl.className='gaFlash';if(ga.tier!=='nor')fl.style.background=ga.tier==='leg'?'radial-gradient(#fff,#ffd23f,#ff7ab6)':'radial-gradient(#fff,#ffe680)';$('gaStage').appendChild(fl);gaLater(()=>fl.remove(),600);
   gaBurst(ga.tier,ga.tier==='leg'?46:ga.tier==='rare'?34:24);gaLater(()=>{$('gaCap').hidden=true;gaShowPrize()},260)}
 function pull(){if(ga&&ga.stage!=='done')return;
+  if(!left_().length){SFX.wrong();toast('뽑기 상품을 전부 모았어! 🎉');return}
   if(gems<COST){SFX.wrong();toast(`보석이 ${COST}개 필요해! 판을 깨면 10개씩 받아`);return}
-  gaReset();gems-=COST;const p=pick(PRIZES); // every prize is equally likely
+  gaReset();gems-=COST;const p=pick(left_()); // every prize you don't have yet is equally likely, never a duplicate
   const isNew=!owned.includes(p.k);if(isNew)owned.push(p.k);else gems+=REFUND;save();renderGems();
   const tier=tierOf(p);ga={p,isNew,tier,taps:0,stage:'crank'};
   $('gaPull').disabled=true;$('gaKnob').disabled=true;gaHint('드르륵 드르륵…',false);
