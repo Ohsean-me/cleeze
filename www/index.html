@@ -867,7 +867,8 @@ const PRIZES=[...STYLES.filter(([k])=>!FREE.has(k)).map(([k,n])=>({k,n,t:'style'
   ...SECRETS.map((P,i)=>({k:'sec:'+i,n:P.name,t:'secret',w:1,i,label:'비밀 도안'}))];
 const COST=40,REFUND=10;
 const left_=()=>PRIZES.filter(q=>!owned.includes(q.k)); // prizes not collected yet: the capsule only ever gives these
-const has=k=>FREE.has(k)||owned.includes(k);
+const DEV_UNLOCK=true; // developer build: every design, sound, theme and prize is open (turn off before gacha goes live)
+const has=k=>DEV_UNLOCK||FREE.has(k)||owned.includes(k);
 function applyTheme(){const d=document.documentElement.dataset;if(theme==='base')delete d.theme;else d.theme=theme;if(shelf==='base')delete d.shelf;else d.shelf=shelf}
 function renderGems(){document.querySelectorAll('.gemN').forEach(e=>e.textContent=gems);$('gaPull').disabled=gems<COST||!left_().length;$('gaGot').textContent=`모은 것 ${PRIZES.filter(p=>owned.includes(p.k)).length} / ${PRIZES.length}`}
 function prizeArt(p){if(p.t==='style'){const c=document.createElement('canvas');c.width=150;c.height=52;const g=c.getContext('2d');[6,12,2].forEach((ci,j)=>g.drawImage(sprite(ci,20,p.k),j*50+1,1));return`<img alt="" src="${c.toDataURL()}" style="width:150px">`}
@@ -960,7 +961,7 @@ function openLevels(){const reach=reachLv(),top=Math.max(reach,PICS.length);let 
     if(cleared.includes(k)){if(!picThumb[pi]){const P=PICS[pi]();picThumb[pi]=picURL({w:P.w,h:P.h,c:P.cells},110)}h+=`<button class="colIt${on}" data-lv="${k}"><img alt="" src="${picThumb[pi]}"><span>✓ 레벨 ${k}</span></button>`}
     else if(k<=reach)h+=`<button class="colIt lockIt open${on}" data-lv="${k}"><b>?</b><span>레벨 ${k} · 도전 중</span></button>`;
     else h+=`<button class="colIt lockIt" disabled><b>🔒</b><span>레벨 ${k}</span></button>`}
-  if(SECRETS.length){h+=`<p class="secH">비밀 도안 🔮</p>`;SECRETS.forEach((P,i)=>{const own=owned.includes('sec:'+i);h+=own?`<button class="colIt" data-sec="${i}"><img alt="" src="${picURL({w:P.w,h:P.h,c:P.cells},110)}"><span>${P.name}</span></button>`:`<button class="colIt lockIt" disabled><b>?</b><span>뽑기에서</span></button>`})}
+  if(SECRETS.length){h+=`<p class="secH">비밀 도안 🔮</p>`;SECRETS.forEach((P,i)=>{const own=has('sec:'+i);h+=own?`<button class="colIt" data-sec="${i}"><img alt="" src="${picURL({w:P.w,h:P.h,c:P.cells},110)}"><span>${P.name}</span></button>`:`<button class="colIt lockIt" disabled><b>?</b><span>뽑기에서</span></button>`})}
   $('lvGrid').innerHTML=h;$('lvOv').hidden=false;const on=$('lvGrid').querySelector('.on');if(on)on.scrollIntoView({block:'center'})}
 $('lvGrid').addEventListener('click',e=>{const b=e.target.closest('.colIt');if(!b)return;if(b.dataset.sec){$('lvOv').hidden=true;playSecret(+b.dataset.sec);return}const k=+b.dataset.lv;$('lvOv').hidden=true;
   if(!(k===lv&&S&&!S.photo)){if(S&&S.photo)stash=null;lv=k;startLevel(builtin(),fracFor(lv))}hideStart()});
