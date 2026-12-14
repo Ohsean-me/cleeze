@@ -554,7 +554,9 @@ function balance(g, lim = .43) {
 // two-tone or dotted background on about half of the pictures. Small "breather" pictures stay small and plain.
 const OUTC = { [R]: BU, [PK]: BU, [SP]: PK, [BU]: BK, [Y]: BR, [O]: BR, [CR]: BR, [BE]: BR, [BR]: BU, [GR]: DG, [MI]: DG, [DG]: BK, [SK]: NV, [BL]: NV, [LV]: PU, [PU]: NV, [NV]: BK, [W]: DGY, [GY]: DGY, [DGY]: BK, [BK]: BK };
 const BGS = [[CR, BE], [SP, CR], [LV, W], [SK, W], [MI, CR], [CR, SP], [BE, CR], [W, SK]];
-function stylize(g, no) {
+// outlined pictures count as hard levels (user, 12-15): about one level in ten. Their numbers go to patterns/hard.txt.
+const HARD = new Set([53, 96, 140, 150, 160, 170, 180]);
+function stylize(g, no, outline) {
   const W = g.w, H = g.h, a = g.a;
   // outline: empty cells next to the picture (8 ways) take the darker tone of their most common neighbour
   const add = [];
@@ -564,28 +566,26 @@ function stylize(g, no) {
     const top = Object.keys(cnt).sort((x, y) => cnt[y] - cnt[x])[0];
     if (top != null) add.push([j * W + i, OUTC[top] ?? BK]);
   }
-  add.forEach(([i, c]) => (a[i] = c));
-  if (no < 0 || hash(no, 7, 3) > .55) return; // about half keep a plain (empty) background
+  if (outline) add.forEach(([i, c]) => (a[i] = c));
+  if (no < 0 || (!outline && hash(no, 7, 3) > .55)) return; // about half keep a plain (empty) background
   const used = {}; a.forEach(c => c >= 0 && (used[c] = (used[c] || 0) + 1)); const n = a.filter(c => c >= 0).length;
   const ok = BGS.filter(([x, y]) => (used[x] || 0) < n * .06 && (used[y] || 0) < n * .12);
-  const [A, B] = (ok.length ? ok : BGS)[Math.floor(hash(no, 1, 1) * (ok.length || BGS.length))];
-  const empty = a.filter(c => c < 0).length, total = W * H, kind = hash(no, 2, 2) < .5 ? 'two' : 'dots';
-  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-    if (a[j * W + i] >= 0) continue;
-    if (kind === 'two') a[j * W + i] = j > H * .62 + Math.sin(i * .5) * .8 ? B : A;
-    else a[j * W + i] = ((i % 4 === 1 && j % 4 === 1) || (i % 4 === 3 && j % 4 === 3)) ? B : A;
-  }
-  // keep the background colour under the limit: sprinkle the second colour more if needed
-  let cA = a.filter(c => c === A).length;
-  for (let k = 0; cA > total * .42 && k < 6; k++) for (let j = 0; j < H && cA > total * .42; j++) for (let i = 0; i < W && cA > total * .42; i++)
-    if (a[j * W + i] === A && hash(i, j, k + 11) < .25) { a[j * W + i] = B; cA--; }
+  const [A, B] = (ok.length ? ok : BGS)[Math.floor(hash(Math.abs(no), 1, 1) * (ok.length || BGS.length))];
+  const total = W * H, emptyCells = [];
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (a[j * W + i] < 0) emptyCells.push([j + Math.sin(i * .5) * .8, j * W + i, i, j]);
+  // too much background for one colour (or the coin says so): two tones, split along a soft wave so the top one stays under ~40%
+  if (emptyCells.length > total * .4 || hash(Math.abs(no), 2, 2) < .5) {
+    emptyCells.sort((x, y) => x[0] - y[0]);
+    const cut = Math.min(emptyCells.length * .62, total * .4);
+    emptyCells.forEach(([, k], n) => (a[k] = n < cut ? A : B));
+  } else emptyCells.forEach(([, k, i, j]) => (a[k] = (i % 4 === 1 && j % 4 === 1) || (i % 4 === 3 && j % 4 === 3) ? B : A));
 }
 const scaleOf = p => p.w * p.h < 130 ? 1 : p.w * p.h > 520 ? 1 : 1.3;
 const out = [];
 for (const p of L) {
   const s = scaleOf(p), plain = p.w * p.h < 130, full = (() => { const t = G(p.w, p.h); p.f(t); return t.a.every(c => c >= 0); })();
-  const g = G(p.w, p.h, s, plain || full ? 0 : 1); p.f(g); balance(g);
-  if (!plain && !full) stylize(g, s === 1 ? -1 : p.no);
+  const hard = HARD.has(p.no), g = G(p.w, p.h, s, (plain || full) && !hard ? 0 : 1); p.f(g); balance(g);
+  if (!plain && (!full || hard)) stylize(g, s === 1 && !hard ? -1 : p.no, hard);
   balance(g); p.g = g; p.info = check(p, g);
   out.push(p);
 }
@@ -600,6 +600,7 @@ function toPNG(g, scale = 1, bg = null) {
 }
 const args = process.argv.slice(2);
 if (!args.includes('--dry')) {
+  fs.writeFileSync(path.resolve(__dirname, '..', 'patterns', 'hard.txt'), '# 어려운 판(테두리 있는 그림): 파일 번호, 한 줄에 하나. 시작 비즈 덩어리가 작게 섞여.\n' + [...HARD].sort((a, b) => a - b).join('\n') + '\n');
   const dir = path.resolve(__dirname, '..', 'patterns');
   for (const p of out) {
     const pre = String(p.no).padStart(3, '0') + '-';

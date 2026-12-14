@@ -615,7 +615,9 @@ const leftCount=()=>S.cur.reduce((a,c,i)=>a+(c!==S.tgt[i]),0);
 const colorDone=c=>S.tgt.every((t,i)=>t!==c||S.cur[i]===c);
 function startLevel(P,frac){sel=null;view.z=1;view.x=view.y=0;S=makeLevel(P,frac);S.total=leftCount();S.awarded=[...new Set(S.tgt)].filter(c=>c>=0&&colorDone(c));anims.clear();trayVis.clear();busy=0;save();renderAll()}
 function builtin(){const P=PICS[(lv-1)%PICS.length]();P.name=`레벨 ${lv} · ${P.name}`;return P}
-const fracFor=l=>l<=1?8:[5,2,8,4,10,3,7,1,9,6][(l*3)%10]; // clump size jumps around level to level (1 = small fiddly clumps, 10 = big easy ones)
+// clump size jumps around level to level (1 = small fiddly clumps, 10 = big easy ones).
+// Hard pictures (outlined ones, marked hd in patterns/hard.txt) always get small clumps.
+const fracFor=l=>{const P=window.CLEEZE_PATTERNS||[],p=P.length?P[(l-1)%P.length]:null;if(p&&p.hd)return[1,2,2][l%3];return l<=1?8:[5,2,8,4,10,3,7,1,9,6][(l*3)%10]};
 
 /* ---------- special bead sounds: copied verbatim from the special-bead preview page so they sound the same ---------- */
 const PVS=(()=>{
