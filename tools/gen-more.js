@@ -526,7 +526,8 @@ nd('연꽃 연못', 22, 20, g => {
   g.rect(9, 6, 12, 6, PK, [SP, PK]);
 });
 // keep this list at exactly 50 new pictures
-if (n !== 186) throw new Error('new picture count is ' + (n - 136));
+require('./designs2')(nd);
+if (n !== 301) throw new Error('new picture count is ' + (n - 136));
 
 /* ===== render ===== */
 function check(p, g) {
@@ -547,16 +548,22 @@ function balance(g, lim = .43) {
     if (cnt[top] / t <= lim) return;
     const need = Math.ceil(cnt[top] - lim * t * .97) + 1, cells = [];
     for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) if (g.a[y * g.w + x] === top) cells.push([x / g.w + y / g.h, y * g.w + x]);
-    cells.sort((a, b) => b[0] - a[0]).slice(0, need).forEach(([, i]) => (g.a[i] = SHADE[top] ?? GY));
+    cells.sort((a, b) => b[0] - a[0]);
+    const sh = SHADE[top] ?? GY;
+    if (it < 2 || (cnt[sh] || 0) + need <= lim * t) { cells.slice(0, need).forEach(([, i]) => (g.a[i] = sh)); continue; }
+    // two colours trading places (green <-> dark green): light up the top-left of the top colour with a third tone instead
+    const alt = (HILITE[top] || [W, GY]).find(c => (cnt[c] || 0) + need <= lim * t) ?? GY;
+    cells.reverse().slice(0, need).forEach(([, i]) => (g.a[i] = alt));
   }
 }
+const HILITE = { [GR]: [MI, Y], [DG]: [GR, MI], [PU]: [LV, PK], [LV]: [W, SP], [R]: [SP, O], [BU]: [R, BR], [NV]: [BL, PU], [BL]: [SK, NV], [PK]: [SP, W], [SP]: [W, PK], [O]: [Y, CR], [Y]: [CR, O], [BR]: [BE, O], [BE]: [CR, BR], [GY]: [W, DGY], [DGY]: [GY, BK], [SK]: [W, BL], [MI]: [W, GR], [W]: [CR, GY], [CR]: [W, BE], [BK]: [DGY, NV] };
 // look (user's reference, 12-15): bigger boards, a dark outline in the subject's own darker tone, and a soft
 // two-tone or dotted background on about half of the pictures. Small "breather" pictures stay small and plain.
 const OUTC = { [R]: BU, [PK]: BU, [SP]: PK, [BU]: BK, [Y]: BR, [O]: BR, [CR]: BR, [BE]: BR, [BR]: BU, [GR]: DG, [MI]: DG, [DG]: BK, [SK]: NV, [BL]: NV, [LV]: PU, [PU]: NV, [NV]: BK, [W]: DGY, [GY]: DGY, [DGY]: BK, [BK]: BK };
 const BGS = [[CR, BE], [SP, CR], [LV, W], [SK, W], [MI, CR], [CR, SP], [BE, CR], [W, SK]];
 // outlined pictures count as hard levels (user, 12-15): about one level in ten. Their numbers go to patterns/hard.txt.
-const HARD = new Set([53, 96, 140, 150, 160, 170, 180]);
-function stylize(g, no, outline) {
+const HARD = new Set([53, 96, 140, 150, 160, 170, 180, 190, 200, 210, 220, 230, 240, 250, 260, 270, 280, 290, 300]);
+function stylize(g, no, outline, force) {
   const W = g.w, H = g.h, a = g.a;
   // outline: empty cells next to the picture (8 ways) take the darker tone of their most common neighbour
   const add = [];
@@ -567,7 +574,7 @@ function stylize(g, no, outline) {
     if (top != null) add.push([j * W + i, OUTC[top] ?? BK]);
   }
   if (outline) add.forEach(([i, c]) => (a[i] = c));
-  if (no < 0 || (!outline && hash(no, 7, 3) > .55)) return; // about half keep a plain (empty) background
+  if (no < 0 || (!outline && !force && hash(no, 7, 3) > .55)) return; // about half keep a plain (empty) background
   const used = {}; a.forEach(c => c >= 0 && (used[c] = (used[c] || 0) + 1)); const n = a.filter(c => c >= 0).length;
   const ok = BGS.filter(([x, y]) => (used[x] || 0) < n * .06 && (used[y] || 0) < n * .12);
   const [A, B] = (ok.length ? ok : BGS)[Math.floor(hash(Math.abs(no), 1, 1) * (ok.length || BGS.length))];
@@ -584,8 +591,10 @@ const scaleOf = p => p.w * p.h < 130 ? 1 : p.w * p.h > 520 ? 1 : 1.3;
 const out = [];
 for (const p of L) {
   const s = scaleOf(p), plain = p.w * p.h < 130, full = (() => { const t = G(p.w, p.h); p.f(t); return t.a.every(c => c >= 0); })();
-  const hard = HARD.has(p.no), g = G(p.w, p.h, s, (plain || full) && !hard ? 0 : 1); p.f(g); balance(g);
-  if (!plain && (!full || hard)) stylize(g, s === 1 && !hard ? -1 : p.no, hard);
+  // wide designs (user: no wide boards) get extra rows above and below, filled with background
+  const tallH = p.w / p.h > 1.2 ? Math.round(p.w / 1.08) : p.h, oy = Math.floor((tallH - p.h) / 2), wide = tallH > p.h;
+  const hard = HARD.has(p.no), g = G(p.w, tallH, s, (plain || full) && !hard && !wide ? 0 : 1, oy); p.f(g); balance(g);
+  if (!plain && (!full || hard || wide)) stylize(g, s === 1 && !hard && !wide ? -1 : p.no, hard, wide);
   balance(g); p.g = g; p.info = check(p, g);
   out.push(p);
 }
@@ -611,9 +620,10 @@ if (!args.includes('--dry')) {
 for (const p of out) console.log(p.no, p.name, p.g.w + 'x' + p.g.h, p.info.t, p.info.colors + '색', p.info.warn.join(' '));
 const si = args.indexOf('--sheet');
 if (si >= 0) {
-  const S = 6, cols = 8, cw = 42 * S, ch = 40 * S, rows = Math.ceil(out.length / cols);
+  const fi = args.indexOf('--from'), from = fi >= 0 ? +args[fi + 1] : 0, sh = out.filter(p => p.no >= from);
+  const S = 6, cols = 8, cw = 42 * S, ch = 40 * S, rows = Math.ceil(sh.length / cols);
   const sheet = new PNG({ width: cols * cw, height: rows * ch }); sheet.data.fill(235);
-  out.forEach((p, k) => {
+  sh.forEach((p, k) => {
     const src = toPNG(p.g, S, [214, 210, 220]), ox = (k % cols) * cw + 4, oy = Math.floor(k / cols) * ch + 4;
     PNG.bitblt(src, sheet, 0, 0, src.width, src.height, ox, oy);
   });

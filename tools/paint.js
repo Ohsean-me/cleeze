@@ -19,22 +19,22 @@ function inPoly(x, y, pts) {
 }
 
 // s = scale (design pixel -> s cells), pad = empty cells added round the edge (room for an outline)
-function G(w, h, s = 1, pad = 0) {
+function G(w, h, s = 1, pad = 0, oy = 0) {
   const W = Math.round(w * s) + 2 * pad, H = Math.round(h * s) + 2 * pad;
   const a = new Array(W * H).fill(-1);
-  const dx = i => (i - pad + .5) / s, cell = v => Math.floor(v * s) + pad;
+  const dx = i => (i - pad + .5) / s, cell = v => Math.floor(v * s) + pad, dy = j => dx(j) - oy, celly = v => cell(v + oy);
   const g = {
     w: W, h: H, a, s, pad,
     // get/set use design coordinates (integer design pixels)
-    get: (x, y) => { const i = cell(x + .5), j = cell(y + .5); return i >= 0 && j >= 0 && i < W && j < H ? a[j * W + i] : -1; },
-    set(x, y, c) { for (let j = cell(y); j < Math.max(cell(y + 1), cell(y) + 1); j++) for (let i = cell(x); i < Math.max(cell(x + 1), cell(x) + 1); i++) if (i >= 0 && j >= 0 && i < W && j < H) a[j * W + i] = c; return g; },
+    get: (x, y) => { const i = cell(x + .5), j = celly(y + .5); return i >= 0 && j >= 0 && i < W && j < H ? a[j * W + i] : -1; },
+    set(x, y, c) { for (let j = celly(y); j < Math.max(celly(y + 1), celly(y) + 1); j++) for (let i = cell(x); i < Math.max(cell(x + 1), cell(x) + 1); i++) if (i >= 0 && j >= 0 && i < W && j < H) a[j * W + i] = c; return g; },
     cget: (i, j) => (i >= 0 && j >= 0 && i < W && j < H ? a[j * W + i] : -1),
     // paint every cell whose centre passes test(x, y, designX, designY); `on` limits it to cells holding one of these colours (-1 = empty)
     fill(test, c, on) {
       for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
         const cur = a[j * W + i];
         if (on && !on.includes(cur)) continue;
-        const x = dx(i), y = dx(j);
+        const x = dx(i), y = dy(j);
         if (test(x, y, Math.floor(x), Math.floor(y))) a[j * W + i] = typeof c === 'function' ? c(x, y, cur, Math.floor(x), Math.floor(y)) : c;
       }
       return g;

@@ -164,6 +164,9 @@ html[data-theme=night]{--bg:#1d1838;--panel:#2c2550;--ink:#fdf2ff;--soft:#b9a9e0
 .pkVal::after{content:'♪';color:var(--acc);font-size:13px;opacity:.7}
 .pkVal:active{transform:scale(.97)}
 .pkBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}.pkBtns button{min-height:50px;font-size:18px}
+.volRow{display:flex;align-items:center;gap:10px;padding:6px 16px;border-radius:999px;background:var(--panel);color:var(--ink);border:2px solid var(--line);font-size:17px}
+.volRow span{min-width:52px;font-family:Jua,sans-serif}.volRow b{min-width:38px;text-align:right;font-weight:normal;color:var(--soft)}
+.volRow input{flex:1;accent-color:var(--acc);height:28px}
 .muteBtn{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px}
 .tgl{position:relative;display:inline-flex;align-items:center;width:64px;height:30px;border-radius:99px;background:var(--line);font-style:normal;transition:background .2s}
 .tgl b{position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s}
@@ -303,7 +306,7 @@ html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slide
 <div id="menuOv" class="ov" hidden>
   <div class="card done">
     <h2>Cleeze</h2>
-    <div class="mtabs" role="tablist"><button data-tab="bead" class="on" role="tab">비즈</button><button data-tab="deco" role="tab">꾸미기</button></div>
+    <div class="mtabs" role="tablist"><button data-tab="bead" class="on" role="tab">비즈</button><button data-tab="deco" role="tab">꾸미기</button><button data-tab="etc" role="tab">기타</button></div>
     <div class="menuCol" data-pane="bead">
       <div class="picker" id="picker">
         <p class="pkH">비즈 디자인</p>
@@ -330,12 +333,16 @@ html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slide
       <details class="msec" name="menu"><summary><span>선반 꾸미기</span><small id="cur-shelves"></small></summary><div id="shelves" class="snds"></div></details>
       <details class="msec" name="menu"><summary><span>완성 축하 이펙트</span><small id="cur-effects"></small></summary><div id="effects" class="snds"></div></details>
     </div>
+    <div class="menuCol" data-pane="etc" hidden>
+      <button id="bMute" class="muteBtn" aria-pressed="true"><span>소리</span><i class="tgl"><b></b><em>ON</em></i></button>
+      <label class="volRow"><span>효과음</span><input id="volS" type="range" min="0" max="100" step="5"><b id="volSv"></b></label>
+      <label class="volRow"><span>버튼음</span><input id="volB" type="range" min="0" max="100" step="5"><b id="volBv"></b></label>
+      <button id="bCode">저장 코드 (다른 폰으로 옮기기)</button>
+    </div>
     <div class="menuCol">
       <button id="bPhoto" class="pri" hidden style="display:none">사진으로 레벨 만들기</button>
       <button id="bBack" class="mint" hidden>레벨 도안으로 돌아가기</button>
       <button id="bInstall" hidden>PC 앱으로 설치</button>
-      <button id="bCode">저장 코드 (다른 폰으로 옮기기)</button>
-      <button id="bMute" class="muteBtn" aria-pressed="true"><span>효과음</span><i class="tgl"><b></b><em>ON</em></i></button>
       <button id="menuClose" hidden style="display:none">닫기</button>
     </div>
   </div>
@@ -425,7 +432,7 @@ html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slide
 <script>
 {
 const PAL=[['흰색','#fbfaf7'],['크림','#fff0c2'],['노랑','#ffd23f'],['주황','#ff9a3c'],['빨강','#ee4545'],['딸기우유','#ffa8c0'],['핑크','#ff5f9c'],['라벤더','#c8a8ff'],['보라','#8757d6'],['하늘','#8fd4ff'],['파랑','#3b7ddd'],['남색','#283a7a'],['민트','#8ce8c6'],['초록','#4bbd68'],['진초록','#2b7a4b'],['베이지','#e9c59c'],['갈색','#98613d'],['회색','#b6b6c0'],['진회색','#5d5f70'],['검정','#24242c'],['버건디','#a8283d']];
-const PV=2,KEY='bizkongkong.v3',BASE=48,SPARE=0,MAX=72;
+const PV=3,KEY='bizkongkong.v3',BASE=48,SPARE=0,MAX=72;
 const $=id=>document.getElementById(id);
 const cv=$('cv'),wrap=$('wrap'),trayEl=$('tray');let peek=false;
 
@@ -549,11 +556,12 @@ function ac(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)
 let combo2=0;
 let NZ=null;const KV=3.4; // keycap sounds sit at about the same loudness as the other bead sounds
 const jit=()=>1+(Math.random()-.5)*.16,vj=()=>.8+Math.random()*.35; // tiny pitch wobble so repeats don't sound copy-pasted
-let SG=1,SGon=false; // loudness trim of the sound being played (see LOUD)
-function nz(f,o={}){if(muted)return;const c=ac();if(!c)return;o={...o,v:(o.v??.3)*SG};if(!NZ){NZ=c.createBuffer(1,c.sampleRate*.5,c.sampleRate);const d=NZ.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+let SG=1,SGon=false,VS=1,VB=1; // VS = sound effect volume, VB = button/start sound volume (menu 기타 tab)
+const BTNK=new Set(['ui','magic']);const catV=k=>BTNK.has(k)?VB:VS; // loudness trim of the sound being played (see LOUD)
+function nz(f,o={}){if(muted)return;const c=ac();if(!c)return;o={...o,v:(o.v??.3)*SG*(SGon?1:VS)};if(!NZ){NZ=c.createBuffer(1,c.sampleRate*.5,c.sampleRate);const d=NZ.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
   const{t=0,q=1,d=.04,v=.3,type='bandpass',a=.001}=o,s=c.currentTime+t,src=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();src.buffer=NZ;fl.type=type;fl.frequency.value=f;fl.Q.value=q;
   g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+a);g.gain.exponentialRampToValueAtTime(.0001,s+d);src.connect(fl);fl.connect(g);g.connect(master);src.start(s,Math.random()*.4);src.stop(s+d+.02)}
-function tone(f,o={}){if(muted)return;const c=ac();if(!c)return;o={...o,v:(o.v??.25)*SG};const{t=0,d=.12,type='sine',v=.25,f2=0,a=.006}=o,s=c.currentTime+t,os=c.createOscillator(),g=c.createGain();os.type=type;os.frequency.setValueAtTime(f,s);if(f2)os.frequency.exponentialRampToValueAtTime(f2,s+d*.8);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+a);g.gain.exponentialRampToValueAtTime(.0001,s+d);os.connect(g);g.connect(master);os.start(s);os.stop(s+d+.03)}
+function tone(f,o={}){if(muted)return;const c=ac();if(!c)return;o={...o,v:(o.v??.25)*SG*(SGon?1:VS)};const{t=0,d=.12,type='sine',v=.25,f2=0,a=.006}=o,s=c.currentTime+t,os=c.createOscillator(),g=c.createGain();os.type=type;os.frequency.setValueAtTime(f,s);if(f2)os.frequency.exponentialRampToValueAtTime(f2,s+d*.8);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+a);g.gain.exponentialRampToValueAtTime(.0001,s+d);os.connect(g);g.connect(master);os.start(s);os.stop(s+d+.03)}
 const PENT=[523,587,659,784,880,1047,1175,1319,1568,1760,2093];
 // selectable sound sets (menu): one sound per bead placed, and one for finishing a colour
 const PUTS=[['mm_chew','몰캉 쫀득'],['k_cream','크림 도각'],['k_blue','청축'],['k_silent','저소음'],['k_brown','갈축'],['k_pebble','자갈 또각'],['k_pebble2','자갈 또각 + 딸깍'],['g_ssok','보석함 쏙'],['g_ttak','수정 딱'],['gl_jjal','유리구슬 짤랑'],['gl_ttok','맑은 똑'],['s_sand','모래 서걱'],['ppyok','뾱'],['bubble','뽁 버블'],['bell','딸랑 방울'],['marimba','통 마림바']];
@@ -622,8 +630,8 @@ const SFX={
 let shines=[]; // finished colours that glow once: {c, t0}
 let S=null,lv=1,done=0,anims=new Map(),busy=0,hintUntil=0,lastOk=0,combo=0;
 let stash=null; // the level-mode board kept aside while playing a photo board
-function save(){try{localStorage.setItem(KEY,JSON.stringify({pv:PV,S,lv,done,muted,style,stash,sndLift,sndPut,sndDone,gems,owned,theme,shelf,effect,placedLook,cleared}))}catch(e){}}
-function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.S&&o.S.tgt&&o.pv!==PV){ // level list was rebuilt: start levels again from 1, keep gems, prizes and settings
+function save(){try{localStorage.setItem(KEY,JSON.stringify({pv:PV,S,lv,done,muted,style,stash,sndLift,sndPut,sndDone,gems,owned,theme,shelf,effect,placedLook,cleared,vs:VS,vb:VB}))}catch(e){}}
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o){if(typeof o.vs==='number')VS=Math.min(1,Math.max(0,o.vs));if(typeof o.vb==='number')VB=Math.min(1,Math.max(0,o.vb))}if(o&&o.S&&o.S.tgt&&o.pv!==PV){ // level list was rebuilt: start levels again from 1, keep gems, prizes and settings
     gems=o.gems|0;owned=Array.isArray(o.owned)?o.owned:[];done=o.done||0;muted=!!o.muted;if(STYLES.some(x=>x[0]===o.style))style=o.style;if(typeof o.theme==='string')theme=o.theme;if(typeof o.shelf==='string')shelf=o.shelf;if(PLACED.some(x=>x[0]===o.placedLook))placedLook=o.placedLook;if(typeof o.effect==='string')effect=o.effect;if(PUTS.some(x=>x[0]===o.sndPut))sndPut=o.sndPut;if(LIFTS.some(x=>x[0]===o.sndLift))sndLift=o.sndLift;if(DONES.some(x=>x[0]===o.sndDone))sndDone=o.sndDone;
     lv=1;cleared=[];stash=null;S=null;return false}
   if(o&&o.S&&o.S.tgt){S=o.S;lv=o.lv||1;done=o.done||0;muted=!!o.muted;stash=o.stash&&o.stash.tgt?o.stash:null;if(STYLES.some(x=>x[0]===o.style))style=o.style;gems=o.gems|0;owned=Array.isArray(o.owned)?o.owned:[];if(typeof o.theme==='string')theme=o.theme;if(typeof o.shelf==='string')shelf=o.shelf;cleared=Array.isArray(o.cleared)?o.cleared:Array.from({length:Math.max(0,(o.lv||1)-1)},(_,k)=>k+1);if(PLACED.some(x=>x[0]===o.placedLook))placedLook=o.placedLook;if(typeof o.effect==='string')effect=o.effect;if(PUTS.some(x=>x[0]===o.sndPut))sndPut=o.sndPut;if(LIFTS.some(x=>x[0]===o.sndLift))sndLift=o.sndLift;if(DONES.some(x=>x[0]===o.sndDone))sndDone=o.sndDone;return true}}catch(e){}return false}
@@ -633,12 +641,12 @@ const wrong=i=>S.cur[i]>=0&&S.cur[i]!==S.tgt[i];
 const ckSum=t=>{let h=7;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return h.toString(36).slice(-4).padStart(4,'0')};
 const ranges=a=>{const s=[...new Set(a)].sort((x,y)=>x-y),o=[];for(const n of s){const L=o[o.length-1];if(L&&L[1]===n-1)L[1]=n;else o.push([n,n])}return o.map(([a,b])=>a===b?a:a+'~'+b).join(',')};
 const unranges=t=>(t||'').split(',').filter(Boolean).flatMap(p=>{const[a,b]=p.split('~').map(Number);return b?Array.from({length:b-a+1},(_,k)=>a+k):[a]}).filter(n=>n>0);
-function makeCode(){const o={v:1,c:ranges(cleared),lv,done,gems,owned,style,sndLift,sndPut,sndDone,theme,shelf,effect,placedLook};const b=btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o))));return'CLZ1-'+b+'-'+ckSum(b)}
+function makeCode(){const o={v:1,c:ranges(cleared),lv,done,gems,owned,style,sndLift,sndPut,sndDone,theme,shelf,effect,placedLook,vs:VS,vb:VB};const b=btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o))));return'CLZ1-'+b+'-'+ckSum(b)}
 function readCode(t){const m=/CLZ1-([A-Za-z0-9+/=]+)-([0-9a-z]{4})/.exec((t||'').replace(/\s+/g,''));if(!m||ckSum(m[1])!==m[2])return null;
   try{const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1]),c=>c.charCodeAt(0))));return o&&o.v===1?o:null}catch(e){return null}}
 function applyCode(o){lv=Math.max(1,o.lv|0);done=o.done|0;gems=Math.max(0,o.gems|0);owned=Array.isArray(o.owned)?o.owned.filter(k=>typeof k==='string'):[];cleared=unranges(o.c);
   if(STYLES.some(x=>x[0]===o.style))style=o.style;if(PUTS.some(x=>x[0]===o.sndPut))sndPut=o.sndPut;if(LIFTS.some(x=>x[0]===o.sndLift))sndLift=o.sndLift;if(DONES.some(x=>x[0]===o.sndDone))sndDone=o.sndDone;
-  if(typeof o.theme==='string')theme=o.theme;if(typeof o.shelf==='string')shelf=o.shelf;if(typeof o.effect==='string')effect=o.effect;if(PLACED.some(x=>x[0]===o.placedLook))placedLook=o.placedLook;
+  if(typeof o.theme==='string')theme=o.theme;if(typeof o.shelf==='string')shelf=o.shelf;if(typeof o.effect==='string')effect=o.effect;if(PLACED.some(x=>x[0]===o.placedLook))placedLook=o.placedLook;if(typeof o.vs==='number')VS=Math.min(1,Math.max(0,o.vs));if(typeof o.vb==='number')VB=Math.min(1,Math.max(0,o.vb));
   stash=null;applyTheme();startLevel(builtin(),fracFor(lv));renderGems();renderStyles()}
 const leftCount=()=>S.cur.reduce((a,c,i)=>a+(c!==S.tgt[i]),0);
 const colorDone=c=>S.tgt.every((t,i)=>t!==c||S.cur[i]===c);
@@ -646,12 +654,14 @@ function startLevel(P,frac){sel=null;view.z=1;view.x=view.y=0;S=makeLevel(P,frac
 function builtin(){const P=PICS[(lv-1)%PICS.length]();P.name=`레벨 ${lv} · ${P.name}`;return P}
 // clump size jumps around level to level (1 = small fiddly clumps, 10 = big easy ones).
 // Hard pictures (outlined ones, marked hd in patterns/hard.txt) always get small clumps.
-const fracFor=l=>{const P=window.CLEEZE_PATTERNS||[],p=P.length?P[(l-1)%P.length]:null;if(p&&p.hd)return[1,2,2][l%3];return l<=1?8:[5,2,8,4,10,3,7,1,9,6][(l*3)%10]};
+// difficulty (user 12-15): levels 1-10 get one step harder each level (frac 10 = big easy clumps ... 1 = small mixed bits), then fully random.
+// outlined (hd) pictures stay hard. frac is rolled when a level starts; the started board is saved, so reloading keeps it.
+const fracFor=l=>{if(l<=10)return 11-l;const P=window.CLEEZE_PATTERNS||[],p=P.length?P[(l-1)%P.length]:null;if(p&&p.hd)return 1+(Math.random()<.6);return 1+Math.floor(Math.random()*10)};
 
 /* ---------- special bead sounds: copied verbatim from the special-bead preview page so they sound the same ---------- */
 const PVS=(()=>{
-function nz(f,{t=0,q=1,d=.04,v=.3,type='bandpass',a=.001}={}){if(muted)return;const c=ac();if(!c)return;v*=1.125*SG;if(!NZ){NZ=c.createBuffer(1,c.sampleRate*.5,c.sampleRate);const dd=NZ.getChannelData(0);for(let i=0;i<dd.length;i++)dd[i]=Math.random()*2-1}const s=c.currentTime+t,src=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();src.buffer=NZ;fl.type=type;fl.frequency.value=f;fl.Q.value=q;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+a);g.gain.exponentialRampToValueAtTime(.0001,s+d);src.connect(fl);fl.connect(g);g.connect(master);src.start(s,Math.random()*.4);src.stop(s+d+.02)}
-function tn(f,{t=0,d=.1,v=.1,type='sine',f2=0,a=.002}={}){if(muted)return;const c=ac();if(!c)return;v*=1.125*SG;const s=c.currentTime+t,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,s);if(f2)o.frequency.exponentialRampToValueAtTime(f2,s+d);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+a);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g);g.connect(master);o.start(s);o.stop(s+d+.02)}
+function nz(f,{t=0,q=1,d=.04,v=.3,type='bandpass',a=.001}={}){if(muted)return;const c=ac();if(!c)return;v*=1.125*SG*(SGon?1:VS);if(!NZ){NZ=c.createBuffer(1,c.sampleRate*.5,c.sampleRate);const dd=NZ.getChannelData(0);for(let i=0;i<dd.length;i++)dd[i]=Math.random()*2-1}const s=c.currentTime+t,src=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();src.buffer=NZ;fl.type=type;fl.frequency.value=f;fl.Q.value=q;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+a);g.gain.exponentialRampToValueAtTime(.0001,s+d);src.connect(fl);fl.connect(g);g.connect(master);src.start(s,Math.random()*.4);src.stop(s+d+.02)}
+function tn(f,{t=0,d=.1,v=.1,type='sine',f2=0,a=.002}={}){if(muted)return;const c=ac();if(!c)return;v*=1.125*SG*(SGon?1:VS);const s=c.currentTime+t,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,s);if(f2)o.frequency.exponentialRampToValueAtTime(f2,s+d);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+a);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g);g.connect(master);o.start(s);o.stop(s+d+.02)}
 const J=()=>1+(Math.random()-.5)*.14,V=()=>.8+Math.random()*.35;
 const KV=3.4;
 const pebble=t=>{const k=J(),v=V();nz(1500*k,{t,q:2,d:.028,v:.4*v});tn(1700*k,{t,d:.04,v:.06*v});nz(2300*k,{t:t+.034,q:2,d:.02,v:.22*v});tn(2100*k,{t:t+.034,d:.03,v:.035*v})};
@@ -685,7 +695,7 @@ return{
 for(const k in PVS)SFX[k]=k[0]==='l'?()=>PVS[k](0):(t=0)=>PVS[k](t);
 // loudness trims, measured so every put / pick-up / finish / UI sound plays at about the same loudness
 const LOUD=/*LOUD*/{p_ppyok:0.9,p_k_red:2.55,p_k_type:1.33,d_k_roll:0.36,l_kpull:3.73,p_drop:0.52,p_bubble:0.64,p_squeak:0.99,p_marimba:0.41,p_coin:1.11,p_meow:0.98,p_spring:1.13,p_bell:0.6,d_musicbox:0.34,d_fanfare:0.54,d_ppyorong:0.53,d_chime:0.31,d_harp:0.38,d_tada:0.36,d_powerup:1.33,l_soft:1.61,l_pong:1.3,l_wood:2.35,l_blip:2.07,l_twinkle:1.75,l_orig:1.57,wrong:0.71,boop:1.14,ui:1.65,magic:0.76,win:0.37,p_mm_chew:5.8,l_mm_pok:3.13,d_mm_chewy:2.25,p_k_cream:2.18,p_k_blue:2.23,p_k_silent:1.19,p_k_brown:2.41,p_k_pebble:1.97,p_k_pebble2:1.91,p_g_ssok:1.51,p_g_ttak:0.81,p_gl_jjal:0.63,p_gl_ttok:0.7,p_s_sand:1.7,l_g_rattle:2.73,l_g_shine:1.63,l_gl_jjal:1.72,l_s_swish:2.64,d_g_set:0.54,d_gl_wind:0.44,d_s_stones:0.71,gs_tick:1.51,gs_rattle:2.31,gs_plop:0.56,gs_tap:0.9,gs_open:0.37,gs_tease:0.73,gs_reveal_nor:0.37,gs_reveal_rare:0.37,gs_reveal_leg:0.34}/*/LOUD*/;
-for(const k of Object.keys(SFX)){const f=SFX[k];if(typeof f!=='function')continue;SFX[k]=function(...a){if(SGon||!LOUD[k])return f.apply(this,a);SG=LOUD[k];SGon=true;try{return f.apply(this,a)}finally{SG=1;SGon=false}}}
+for(const k of Object.keys(SFX)){const f=SFX[k];if(typeof f!=='function')continue;SFX[k]=function(...a){if(SGon)return f.apply(this,a);SG=(LOUD[k]||1)*catV(k);SGon=true;try{return f.apply(this,a)}finally{SG=1;SGon=false}}}
 /* ---------- board render ---------- */
 const sprites=new Map();
 /* ---------- bead designs ---------- */
@@ -919,7 +929,7 @@ function renderTray(arrive){
 }
 function bounce(el){if(!el)return;el.classList.remove('boing');void el.offsetWidth;el.classList.add('boing')}
 function renderStat(){const l=leftCount(),t=l?`남은 비즈 ${l}`:'완성!',e=$('sLeft');$('sName').textContent=S.name;if(e.textContent!==t){e.textContent=t;bounce(e)}}
-function renderAll(){if($('winPanel'))renderWin();renderTray();renderStat();drawBoard();kick();$('bMute').setAttribute('aria-pressed',!muted);$('bMute').querySelector('em').textContent=muted?'OFF':'ON'}
+function renderAll(){renderVol();if($("winPanel"))renderWin();renderTray();renderStat();drawBoard();kick();$('bMute').setAttribute('aria-pressed',!muted);$('bMute').querySelector('em').textContent=muted?'OFF':'ON'}
 let tT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),2200)}
 
 /* ---------- flying beads ---------- */
@@ -1074,7 +1084,7 @@ const GS={tick(t=0){tone(1500,{t,d:.025,type:'square',v:.05});tone(520,{t:t+.015
     [[523,659,784],[587,740,880],[659,831,988],[784,988,1175,1568]].forEach((ch,k)=>ch.forEach(f=>tone(f,{t:k*.18,d:k===3?.9:.2,type:'triangle',v:.1})));
     for(let i=0;i<18;i++)tone(1600+Math.random()*2200,{t:.75+i*.06,d:.14,v:.045})}};
 // capsule machine sounds use the same loudness trims (reveal is trimmed per rarity)
-for(const k of Object.keys(GS)){const f=GS[k];GS[k]=function(...a){const key=k==='reveal'?'gs_reveal_'+a[0]:'gs_'+k;if(SGon||!LOUD[key])return f.apply(this,a);SG=LOUD[key];SGon=true;try{return f.apply(this,a)}finally{SG=1;SGon=false}}}
+for(const k of Object.keys(GS)){const f=GS[k];GS[k]=function(...a){const key=k==='reveal'?'gs_reveal_'+a[0]:'gs_'+k;if(SGon)return f.apply(this,a);SG=(LOUD[key]||1)*VS;SGon=true;try{return f.apply(this,a)}finally{SG=1;SGon=false}}}
 function gaHint(t,pulse){const h=$('gaHint');h.textContent=t;h.classList.toggle('pulse',!!pulse)}
 function gaBalls(scatter){$('gaBalls').querySelectorAll('i').forEach(b=>{b.style.transform=scatter?`translate(${(Math.random()*40-20)|0}px,${(Math.random()*-46)|0}px) rotate(${(Math.random()*360)|0}deg)`:`rotate(${b.dataset.r}deg)`})}
 function gaReset(){gaT.forEach(clearTimeout);gaT=[];ga=null;$('gaRes').hidden=true;$('gaCap').hidden=true;$('gaCap').getAnimations().forEach(a=>a.cancel());$('gaFx').innerHTML='';
@@ -1158,6 +1168,10 @@ $('sLv').onclick=()=>{ac();SFX.ui();openLevels()};
 $('bPlus').onclick=()=>{if(S.tray.length>=MAX)return;SFX.ui();agOpen()};
 const pk=v=>{peek=v;drawBoard()};
 $('bMute').onclick=()=>{muted=!muted;save();renderAll();SFX.ui()};
+function renderVol(){$('volS').value=Math.round(VS*100);$('volB').value=Math.round(VB*100);$('volSv').textContent=Math.round(VS*100)+'%';$('volBv').textContent=Math.round(VB*100)+'%'}
+let volT=0;const volTry=f=>{clearTimeout(volT);volT=setTimeout(f,120)};
+$('volS').oninput=e=>{VS=e.target.value/100;renderVol();save();volTry(()=>SFX.put())};
+$('volB').oninput=e=>{VB=e.target.value/100;renderVol();save();volTry(()=>SFX.ui())};
 new ResizeObserver(()=>drawBoard()).observe(wrap);
 
 /* ---------- photo modal ---------- */
