@@ -152,16 +152,23 @@ html[data-theme=night]{--bg:#1d1838;--panel:#2c2550;--ink:#fdf2ff;--soft:#b9a9e0
 .gaNote{font-size:40px;color:var(--acc)}
 #gaArt img{max-height:84px;width:auto!important;max-width:150px}
 .gaResIn button{margin-top:2px}
-.picker{background:var(--slot);border-radius:18px;padding:10px 10px 12px}
-.pkH{margin:10px 2px 4px;font-family:Jua,sans-serif;font-size:17px}.pkH:first-child{margin-top:0}
-.pkRow{display:flex;align-items:center;gap:6px}
-.pkA{flex:none;width:40px;min-width:40px;min-height:44px;padding:0;border-radius:12px;font-size:14px}
-.pkA:disabled{opacity:.25}
-.pkBox{flex:1;background:rgba(255,255,255,.65);border-radius:14px;padding:8px 6px 6px;text-align:center}
-.pkBox canvas{width:100%;height:auto;display:block}
-.pkName{display:flex;flex-direction:column;align-items:center;line-height:1.2;margin-top:2px}.pkName b{font-family:Jua,sans-serif;font-weight:400;font-size:17px}.pkName small{color:var(--soft);font-size:12px;min-height:14px}
-.pkVal{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.65);border-radius:12px;font-family:Jua,sans-serif;font-size:16px;text-align:center}
-.pkBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.pkBtns button{min-height:50px;font-size:18px}
+.picker{background:var(--slot);border-radius:20px;padding:14px 12px}
+.pkH{margin:12px 4px 6px;font-family:Jua,sans-serif;font-size:14px;color:var(--soft);text-align:left}.pkH:first-child{margin-top:0}
+.pkRow{display:flex;align-items:center;gap:8px}
+.pkA{flex:none;width:36px;min-width:36px;min-height:44px;padding:0;border:0;border-radius:12px;background:transparent;color:var(--acc);font-size:16px;box-shadow:none}
+.pkA:disabled{opacity:.2}
+.pkBox{flex:1;background:var(--panel);border-radius:16px;padding:8px;text-align:center}
+.pkBox canvas{width:100%;height:auto;display:block;border-radius:10px}
+.pkName{display:flex;align-items:baseline;justify-content:center;gap:6px;line-height:1.2;margin-top:8px}.pkName b{font-family:Jua,sans-serif;font-weight:400;font-size:17px;color:var(--ink)}.pkName small{color:var(--soft);font-size:12px}
+.pkVal{flex:1;min-height:46px;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--panel);color:var(--ink);border:0;border-radius:14px;box-shadow:none;font-family:Jua,sans-serif;font-size:16px;text-align:center;cursor:pointer}
+.pkVal::after{content:'♪';color:var(--acc);font-size:13px;opacity:.7}
+.pkVal:active{transform:scale(.97)}
+.pkBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}.pkBtns button{min-height:50px;font-size:18px}
+.muteBtn{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px}
+.tgl{position:relative;display:inline-flex;align-items:center;width:64px;height:30px;border-radius:99px;background:var(--line);font-style:normal;transition:background .2s}
+.tgl b{position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s}
+.tgl em{font-style:normal;font-family:Jua,sans-serif;font-size:13px;margin-left:auto;margin-right:9px;color:var(--soft)}
+.muteBtn[aria-pressed=true] .tgl{background:#4fd1a1}.muteBtn[aria-pressed=true] .tgl b{left:37px}.muteBtn[aria-pressed=true] .tgl em{margin-left:9px;margin-right:auto;color:#fff}
 .famH{grid-column:1/-1;margin:8px 0 0;font-family:Jua,sans-serif;font-size:15px}.famH:first-child{margin-top:0}.famH small{font-size:11px;opacity:.6}
 .lockHint{display:block;grid-column:1/-1;width:100%;text-align:center;color:var(--soft);font-size:13px}
 #themes i,#shelves i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:4px;vertical-align:-2px;border:1px solid rgba(0,0,0,.15)}
@@ -208,6 +215,8 @@ html[data-shelf=gingham] .traySec{background:#fff}html[data-shelf=gingham] .tray
 @keyframes boing{0%{transform:scale(1)}30%{transform:scale(1.25,.85)}55%{transform:scale(.9,1.12)}75%{transform:scale(1.05,.96)}100%{transform:scale(1)}}
 @keyframes jelly{0%,86%,100%{transform:scale(1)}90%{transform:scale(1.12,.9)}94%{transform:scale(.94,1.08)}97%{transform:scale(1.03,.98)}}
 .ov:not([hidden]) .card{animation:popIn .5s both}
+#menuOv:not([hidden]) .card{animation:fadeIn .16s ease-out both}#menuOv .msec[open]>div{animation:none}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .boing{animation:boing .45s}
 #bPlus{animation:jelly 4s infinite}
 .done h2{animation:boing .6s .3s both}
@@ -295,11 +304,11 @@ html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slide
         <p class="pkH">비즈 디자인</p>
         <div class="pkRow"><button class="pkA" data-s="style" data-d="-1" aria-label="이전 디자인">◀</button><div class="pkBox"><canvas id="pkCv" width="600" height="170"></canvas><div class="pkName"><small id="pkFam"></small><b id="pkNm"></b></div></div><button class="pkA" data-s="style" data-d="1" aria-label="다음 디자인">▶</button></div>
         <p class="pkH">집는 소리</p>
-        <div class="pkRow"><button class="pkA" data-s="lift" data-d="-1" aria-label="이전 집는 소리">◀</button><div class="pkVal" id="pkLift"></div><button class="pkA" data-s="lift" data-d="1" aria-label="다음 집는 소리">▶</button></div>
+        <div class="pkRow"><button class="pkA" data-s="lift" data-d="-1" aria-label="이전 집는 소리">◀</button><button class="pkVal" id="pkLift" aria-label="집는 소리 들어보기"></button><button class="pkA" data-s="lift" data-d="1" aria-label="다음 집는 소리">▶</button></div>
         <p class="pkH">넣는 소리</p>
-        <div class="pkRow"><button class="pkA" data-s="put" data-d="-1" aria-label="이전 넣는 소리">◀</button><div class="pkVal" id="pkPut"></div><button class="pkA" data-s="put" data-d="1" aria-label="다음 넣는 소리">▶</button></div>
+        <div class="pkRow"><button class="pkA" data-s="put" data-d="-1" aria-label="이전 넣는 소리">◀</button><button class="pkVal" id="pkPut" aria-label="넣는 소리 들어보기"></button><button class="pkA" data-s="put" data-d="1" aria-label="다음 넣는 소리">▶</button></div>
         <p class="pkH">완성 소리</p>
-        <div class="pkRow"><button class="pkA" data-s="done" data-d="-1" aria-label="이전 완성 소리">◀</button><div class="pkVal" id="pkDone"></div><button class="pkA" data-s="done" data-d="1" aria-label="다음 완성 소리">▶</button></div>
+        <div class="pkRow"><button class="pkA" data-s="done" data-d="-1" aria-label="이전 완성 소리">◀</button><button class="pkVal" id="pkDone" aria-label="완성 소리 들어보기"></button><button class="pkA" data-s="done" data-d="1" aria-label="다음 완성 소리">▶</button></div>
         <div class="pkBtns"><button id="pkPlay">들어보기</button><button id="pkOk" class="pri">확인</button></div>
       </div>
       <div hidden style="display:none"><!-- old pickers, kept so the older menu code still has its targets -->
@@ -320,8 +329,8 @@ html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slide
       <button id="bPhoto" class="pri" hidden style="display:none">사진으로 레벨 만들기</button>
       <button id="bBack" class="mint" hidden>레벨 도안으로 돌아가기</button>
       <button id="bInstall" hidden>PC 앱으로 설치</button>
-      <button id="bMute" aria-pressed="true">효과음</button>
-      <button id="menuClose">닫기</button>
+      <button id="bMute" class="muteBtn" aria-pressed="true"><span>효과음</span><i class="tgl"><b></b><em>ON</em></i></button>
+      <button id="menuClose" hidden style="display:none">닫기</button>
     </div>
   </div>
 </div>
@@ -879,7 +888,7 @@ function renderTray(arrive){
 }
 function bounce(el){if(!el)return;el.classList.remove('boing');void el.offsetWidth;el.classList.add('boing')}
 function renderStat(){const l=leftCount(),t=l?`남은 비즈 ${l}`:'완성!',e=$('sLeft');$('sName').textContent=S.name;if(e.textContent!==t){e.textContent=t;bounce(e)}}
-function renderAll(){if($('winPanel'))renderWin();renderTray();renderStat();drawBoard();kick();$('bMute').setAttribute('aria-pressed',!muted);$('bMute').textContent=muted?'효과음 꺼짐':'효과음'}
+function renderAll(){if($('winPanel'))renderWin();renderTray();renderStat();drawBoard();kick();$('bMute').setAttribute('aria-pressed',!muted);$('bMute').querySelector('em').textContent=muted?'OFF':'ON'}
 let tT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),2200)}
 
 /* ---------- flying beads ---------- */
@@ -991,12 +1000,12 @@ function win(){
   $('wTxt').textContent=`${S.name} 완성! 💎+10 (지금 ${gems}개)`;$('wNext').textContent=S.photo?'레벨로 돌아가기':'다음 레벨';
   S.finished=true;save();renderWin();
 }
-function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const cols=[...new Set(S.tgt)].filter(c=>c>=0);for(let k=0;k<40;k++){const d=document.createElement('i');d.className='conf'+(effect==='base'?'':' fx-'+effect);if(effect==='beads')d.style.setProperty('--img',`url(${beadURL(cols[k%cols.length])})`);d.style.left=Math.random()*100+'vw';d.style.setProperty('--c',PAL[cols[k%cols.length]][1]);d.style.setProperty('--dx',(Math.random()*120-60)+'px');d.style.animationDuration=(1.6+Math.random()*1.6)+'s';d.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),4000)}}
+function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;if(!EFFECTS.some(x=>x[0]===effect))effect='base';const cols=[...new Set(S.tgt)].filter(c=>c>=0);for(let k=0;k<40;k++){const d=document.createElement('i');d.className='conf'+(effect==='base'?'':' fx-'+effect);if(effect==='beads')d.style.setProperty('--img',`url(${beadURL(cols[k%cols.length])})`);d.style.left=Math.random()*100+'vw';d.style.setProperty('--c',PAL[cols[k%cols.length]][1]);d.style.setProperty('--dx',(Math.random()*120-60)+'px');d.style.animationDuration=(1.6+Math.random()*1.6)+'s';d.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),4000)}}
 
 /* ---------- gems & gacha ---------- */
 // The first items of each list are free; the rest come out of the capsule machine (30 gems a pull).
 const SHELVES=[['base','기본 선반','#f6e6d6'],['wood','원목 선반','#c98f5e'],['candy','캔디 줄무늬','#ffc4da'],['starry','별밤 선반','#2b2a5c'],['cloud','구름 선반','#dff1ff'],['gingham','체크무늬','#ffd9d9']];
-const EFFECTS=[['base','알록달록 구슬'],['hearts','하트 비'],['stars','별똥별'],['bubbles','비눗방울'],['petals','꽃잎 눈'],['beads','비즈 폭죽']];
+const EFFECTS=[['base','알록달록 구슬'],['hearts','하트 비'],['stars','별똥별'],['bubbles','비눗방울'],['petals','꽃잎 눈']];
 const FREE=new Set(['kc','kcc','kcj','kcl','k_cream','k_red','k_brown','k_blue','k_silent','k_type','k_roll','keyboard','gloss','jelly','gem','flat','pearl','ppyok','drop','bubble','squeak','marimba','coin','ppyorong','chime','harp','tada','powerup','base']);
 const THEMES=[['base','딸기우유','#ffe1ec'],['mint','민트 초코','#d6f5ea'],['lav','라벤더','#ebe0ff'],['sky','하늘 구름','#dcefff'],['lemon','레몬 소다','#fff6c9'],['keyboard','키보드','#e4e0ea'],['night','밤하늘','#1d1838']];
 const PRIZES=[...STYLES.filter(([k])=>!FREE.has(k)).map(([k,n])=>({k,n,t:'style',w:2,label:'비즈 디자인'})),
@@ -1167,21 +1176,22 @@ function pkDraw(){const cv=$('pkCv'),g=cv.getContext('2d'),now=performance.now()
   const cols=[...Array(6)].map((_,i)=>Math.floor((i+.5)*PAL.length/6)),bead=(ci,x,y,r,sx=1,sy=1)=>{const sp=sprite(ci,r,st),s=r*2.2+2;g.save();g.translate(x,y);g.scale(sx,sy);g.drawImage(sp,-s/2,-s/2,s,s);g.restore()};
   cols.forEach((ci,i)=>{const x=50+i*100;g.fillStyle=BGC[ci];g.fillRect(x-50,0,100,96);bead(ci,x,48,R)});
   const ci=cols[1],t0=pkT0+250;
-  for(let i=0;i<4;i++){const x=150+i*100,y=133;g.fillStyle=BGC[ci];g.fillRect(x-50,96,100,74);
-    const t=pkT0?(now-t0-i*170)/(kc?320:260):-1;
+  for(let i=0;i<6;i++){const x=50+i*100,y=133;g.fillStyle=BGC[ci];g.fillRect(x-50,96,100,74);
+    const t=pkT0?(now-t0-i*130)/(kc?320:260):-1;
     if(t<0||!pkT0){if(kc)drawSwitch(g,x,y,R*.82,ci);else{shapePath(g,st,x,y,R*.84);g.fillStyle=SOCK[ci];g.fill()}continue}
     if(kc){let dy=0,sx=1,sy=1,p=0;if(t<.4)dy=-30*(1-(t/.4)**2);else if(t<.72){const e=(t-.4)/.32;sy=1-.13*Math.sin(e*Math.PI);sx=1+.05*Math.sin(e*Math.PI);p=Math.sin(e*Math.PI)}
       if(t<.75)drawSwitch(g,x,y,R*.82,ci,p);bead(ci,x,y+dy,Math.round(R*.82),sx,sy)}
     else{const p=Math.min(1,t),b=p<.6?1.25*p/.6:1.25-.25*(p-.6)/.4;bead(ci,x,y,Math.round(R*.82),b,b)}}
-  const gt=(now-t0-4*170-200)/700;if(pkT0&&gt>0&&gt<1){g.fillStyle=`rgba(255,255,255,${.6*Math.sin(Math.PI*gt)})`;g.fillRect(100,96,400,74)}
-  if(pkT0&&now-pkT0<2600)requestAnimationFrame(pkDraw)}
+  const gt=(now-t0-6*130-200)/700;if(pkT0&&gt>0&&gt<1){g.fillStyle=`rgba(255,255,255,${.6*Math.sin(Math.PI*gt)})`;g.fillRect(0,96,600,74)}
+  if(pkT0&&now-pkT0<2800)requestAnimationFrame(pkDraw)}
 function pkRender(){const L=pkLists(),nm=(A,k)=>(A.find(x=>x[0]===k)||[,k])[1],f=famOf(PK.style);
   $('pkNm').textContent=nm(STYLES,PK.style);$('pkFam').textContent=f==='n'||f==='mm'?'일반 비즈':FAM[f]+' 특수비즈';
   $('pkLift').textContent=LIFTNAME[PK.lift]||nm(LIFTS,PK.lift);$('pkPut').textContent=nm(PUTS,PK.put);$('pkDone').textContent=nm(DONES,PK.done);
   document.querySelectorAll('#picker .pkA').forEach(b=>b.disabled=L[b.dataset.s].length<2);pkDraw()}
 document.querySelectorAll('#picker .pkA').forEach(b=>b.onclick=()=>{ac();const s=b.dataset.s,L=pkLists()[s],i=L.indexOf(PK[s]);PK[s]=L[(i+ +b.dataset.d+L.length)%L.length];pkFix();pkRender();
   if(s==='style'){pkT0=0;for(let i=0;i<2;i++)(SFX['p_'+PK.put]||SFX.ppyok)(i*.09)}else if(s==='lift')(SFX['l_'+PK.lift]||SFX.l_soft)(4);else if(s==='put')for(let i=0;i<3;i++)(SFX['p_'+PK.put]||SFX.ppyok)(i*.1);else (SFX['d_'+PK.done]||SFX.d_chime)()});
-$('pkPlay').onclick=()=>{ac();pkT0=performance.now();(SFX['l_'+PK.lift]||SFX.l_soft)(4);const kc=isKC(PK.style);for(let i=0;i<4;i++)(SFX['p_'+PK.put]||SFX.ppyok)(.25+i*.17+(kc?-.07:0)+(kc?.13:.03),i%2);(SFX['d_'+PK.done]||SFX.d_chime)(.25+4*.17+.2);pkDraw()};
+$('pkLift').onclick=()=>{ac();(SFX['l_'+PK.lift]||SFX.l_soft)(4)};$('pkPut').onclick=()=>{ac();for(let i=0;i<3;i++)(SFX['p_'+PK.put]||SFX.ppyok)(i*.12)};$('pkDone').onclick=()=>{ac();(SFX['d_'+PK.done]||SFX.d_chime)()};
+$('pkPlay').onclick=()=>{ac();pkT0=performance.now();(SFX['l_'+PK.lift]||SFX.l_soft)(4);const kc=isKC(PK.style);for(let i=0;i<6;i++)(SFX['p_'+PK.put]||SFX.ppyok)(.25+i*.13+(kc?.06:.03),i%2);(SFX['d_'+PK.done]||SFX.d_chime)(.25+6*.13+.2);pkDraw()};
 $('pkOk').onclick=()=>{style=PK.style;sndPut=PK.put;sndDone=PK.done;if(!BUNDLE[famOf(style)].lift)sndLift=PK.lift;save();renderStyles();renderTray();drawBoard();SFX.ui();$('menuOv').hidden=true;toast(`${(STYLES.find(x=>x[0]===style)||[,''])[1]}(으)로 바꿨어!`)};
 $('bMenu').onclick=()=>{SFX.ui();renderStyles();pkInit();$('bBack').hidden=!(S&&S.photo);$('menuOv').hidden=false};
 $('menuClose').onclick=()=>{SFX.ui();$('menuOv').hidden=true};
@@ -1253,7 +1263,7 @@ function drawIcon(){const c=document.createElement('canvas'),S2=256;c.width=c.he
     if(open||st==='available'){b.hidden=false;b.textContent=open?'Cleeze 앱 열기':'PC 앱으로 설치';b.onclick=()=>d.install[open?'open':'request']().then(offer,()=>{})}else b.hidden=true};
   try{offer(await d.install.state())}catch(e){}})();
 
-document.addEventListener('click',e=>{const b=e.target.closest('button,.s.b');if(b)bounce(b)},true);
+document.addEventListener('click',e=>{const b=e.target.closest('button,.s.b');if(b&&!b.closest('#menuOv'))bounce(b)},true);
 /* ---------- boot ---------- */
 // start screen: bouncing beads, play / continue, or make one from a photo
 let firstTip=0;
