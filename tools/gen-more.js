@@ -545,6 +545,9 @@ nd('연꽃 연못', 22, 20, g => {
 // keep this list at exactly 50 new pictures
 require('./designs2')(nd);
 for (const p of L) if (p.no === '회전목마') p.no = MOVED['회전목마'];
+// look-alike pictures replaced by new subjects (same numbers)
+{ const R3 = []; require('./designs3')((no, name, w, h, f) => R3.push({ no, name, w, h, f })); const nos = new Set(R3.map(p => p.no));
+  for (let i = L.length - 1; i >= 0; i--) if (nos.has(L[i].no)) L.splice(i, 1); L.push(...R3); L.sort((a, b) => a.no - b.no); }
 if (n !== 301) throw new Error('new picture count is ' + (n - 136));
 
 /* ===== render ===== */
@@ -643,7 +646,7 @@ if (!args.includes('--dry')) {
 for (const p of out) console.log(p.no, p.name, p.g.w + 'x' + p.g.h, p.info.t, p.info.colors + '색', p.info.warn.join(' '));
 const si = args.indexOf('--sheet');
 if (si >= 0) {
-  const fi = args.indexOf('--from'), from = fi >= 0 ? +args[fi + 1] : 0, sh = out.filter(p => p.no >= from);
+  const fi = args.indexOf('--from'), from = fi >= 0 ? +args[fi + 1] : 0, oi = args.indexOf('--only'), only = oi >= 0 ? args[oi + 1].split(',').map(Number) : null, sh = out.filter(p => p.no >= from && (!only || only.includes(p.no)));
   const S = 6, cols = 8, cw = 42 * S, ch = 40 * S, rows = Math.ceil(sh.length / cols);
   const sheet = new PNG({ width: cols * cw, height: rows * ch }); sheet.data.fill(235);
   sh.forEach((p, k) => {

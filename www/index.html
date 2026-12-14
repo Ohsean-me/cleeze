@@ -651,7 +651,7 @@ function applyCode(o){lv=Math.max(1,o.lv|0);done=o.done|0;gems=Math.max(0,o.gems
   stash=null;applyTheme();startLevel(builtin(),fracFor(lv));renderGems();renderStyles()}
 const leftCount=()=>S.cur.reduce((a,c,i)=>a+(c!==S.tgt[i]),0);
 const colorDone=c=>S.tgt.every((t,i)=>t!==c||S.cur[i]===c);
-function startLevel(P,frac){sel=null;view.z=1;view.x=view.y=0;S=makeLevel(P,frac);S.total=leftCount();S.awarded=[...new Set(S.tgt)].filter(c=>c>=0&&colorDone(c));anims.clear();trayVis.clear();busy=0;save();renderAll()}
+function startLevel(P,frac){sel=null;autoNext=false;view.z=1;view.x=view.y=0;S=makeLevel(P,frac);S.total=leftCount();S.awarded=[...new Set(S.tgt)].filter(c=>c>=0&&colorDone(c));anims.clear();trayVis.clear();busy=0;save();renderAll()}
 function builtin(){const P=PICS[(lv-1)%PICS.length]();P.name=`레벨 ${lv} · ${P.name}`;return P}
 // clump size jumps around level to level (1 = small fiddly clumps, 10 = big easy ones).
 // Hard pictures (outlined ones, marked hd in patterns/hard.txt) always get small clumps.
@@ -949,7 +949,7 @@ function fly(color,A,B,delay){if(matchMedia('(prefers-reduced-motion:reduce)').m
 // 2) then tap the shelf to park them, or tap an empty spot whose background colour matches to drop them in.
 // Shelf beads work the same way: tap one to lift all of that colour, then tap a matching empty spot.
 const NB=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]; // diagonals count as connected
-let sel=null; // {src:'board'|'tray', idx:[cells or slots], color}
+let sel=null,autoNext=false; // {src:'board'|'tray', idx:[cells or slots], color}
 function region(i,ok){const out=[],seen=new Set([i]),q=[i];while(q.length){const p=q.shift();out.push(p);const x=p%S.w,y=p/S.w|0;for(const[a,b]of NB){const X=x+a,Y=y+b;if(X<0||Y<0||X>=S.w||Y>=S.h)continue;const j=Y*S.w+X;if(!seen.has(j)&&ok(j)){seen.add(j);q.push(j)}}}return out}
 function deselect(){sel=null;renderTray();kick()}
 function tap(i){
@@ -969,7 +969,7 @@ function tap(i){
   const src=sel.idx.splice(0,n),gap=stepMs(n);
   holes.slice(0,n).forEach((p,k)=>{const sk=src[k],from=sel.src==='board'?()=>cellRect(sk):slotRect(sk),dl=k*gap;fly(sel.color,from,()=>cellRect(p),dl);
     if(sel.src==='board'){S.cur[sk]=-1;if(dl>0)anims.set(sk,{type:'ghost',c:sel.color,t0:now,d:dl})}else{S.tray[sk]=-1;if(dl>0)trayVis.set(sk,{kind:'ghost',c:sel.color,until:now+dl});setTimeout(()=>updSlot(sk),dl)}S.cur[p]=sel.color;anims.set(p,{type:'pop',t0:now+dl+300,d:300});SFX.put((dl+320)/1000)});
-  if(!sel.idx.length)sel=null;
+  if(!sel.idx.length){autoNext=sel.src==='tray';sel=null} // a shelf colour used up: pick the next shelf colour once the beads land (user 12-15)
   finish(n*gap+340);
 }
 const stepMs=n=>Math.max(60,Math.min(90,1800/n)); // far enough apart that every bead gets its own 뾱
@@ -989,7 +989,7 @@ function compact(){trayVis.clear();const b=S.tray.filter(c=>c>=0);S.tray=S.tray.
 function finish(ms){
   busy=1;save();renderStat();kick();
   // wait until every bead in flight has visibly landed before judging finished colours / the win
-  const settle=()=>{if(trayBusy()||boardBusy())return setTimeout(settle,80);busy=0;compact();save();const gained=checkColors();renderTray(gained);renderStat();kick();if(!leftCount())setTimeout(win,300);else if(stuck())toast('막혔어! 애교로 선반을 늘려봐')};setTimeout(settle,ms);
+  const settle=()=>{if(trayBusy()||boardBusy())return setTimeout(settle,80);busy=0;compact();save();const gained=checkColors();if(autoNext){autoNext=false;const c=S.tray.find(c=>c>=0);if(!sel&&c!=null&&leftCount()){sel={src:'tray',color:c,idx:S.tray.map((t,k)=>t===c?k:-1).filter(k=>k>=0)};SFX.lift(sel.idx.length)}}renderTray(gained);renderStat();kick();if(!leftCount())setTimeout(win,300);else if(stuck())toast('막혔어! 애교로 선반을 늘려봐')};setTimeout(settle,ms);
 }
 trayEl.addEventListener('click',e=>{
   if(!S)return;ac();

@@ -30,29 +30,29 @@ addG('조개껍데기',20,18,g=>{g.fill((x,y)=>{const r=Math.hypot(x-10,y-16),a=
 // 10 checker blanket
 add('체크 담요',20,20,(x,y)=>{const i=Math.floor(x/4),j=Math.floor(y/4);return[C.sm,C.cr,C.mi][(i+j*2)%3]});
 // 11 rainbow arch
-addG('소용돌이 사탕',18,24,g=>{g.circ(9,8.6,8.4,K.R);g.fill((x,y)=>{const a=Math.atan2(y-8.6,x-9),r=Math.hypot(x-9,y-8.6);return((r-a*1.3)%4.1+4.1)%4.1<2},(x,y)=>Math.hypot(x-9,y-8.6)>4.6?K.Y:K.W,[K.R]);g.ring(9,8.6,4.6,5.6,K.PK,[K.R]);g.rect(8,17,9,23,K.W);g.rect(8,19,9,19,K.SP);g.rect(7,15,10,16,K.LV)});
+addG('꽃병',16,22,g=>{g.ell(8,15,6.6,6.4,K.BL);g.rect(5,3,10,9,K.BL);g.ell(8,3,3.6,1.2,K.NV);g.fill((x,y)=>y>12.5&&y<15,K.W,[K.BL]);g.fill((x,y)=>y>16.5&&y<18,K.Y,[K.BL]);g.fill((x,y)=>x<6&&y>9,K.SK,[K.BL]);g.fill((x,y)=>y<9&&y>5,K.LV,[K.BL]);g.fill((x,y)=>y>18.5,K.PK,[K.BL]);g.rect(5,21,10,21,K.NV)});
 // 12 lemon slice
 add('레몬 조각',20,20,(x,y)=>{const r=d(x,y,10,10);if(r>9.2)return;if(r>8.2)return C.ye;if(r>7.2)return C.wh;if(r<1.3)return C.wh;const a=(Math.atan2(y-10,x-10)+Math.PI)/(2*Math.PI)*8;if(Math.abs(a-Math.round(a))<.12)return C.wh;return Math.floor(a)%2?C.ye:C.cr});
 // 13 penguin
-add('아기 펭귄',16,20,(x,y)=>{if(E(x,y,8,11,7,8.4)||E(x,y,8,5,5.4,4.6)){if((d(x,y,6,5)<1||d(x,y,10,5)<1))return C.bk;if(E(x,y,8,7.2,1.6,1)&&y>6.4)return C.or;if(E(x,y,8,12,4.6,6.4)||E(x,y,8,5.6,3.8,3.4))return y>15.6?C.cr:C.wh;if(y>12&&(x<3.2||x>12.8))return C.bl;return C.nv}if(y>18.8&&(Math.abs(x-5)<2||Math.abs(x-11)<2))return C.or});
+addG('마트료시카',16,22,g=>{g.circ(8,6,5.4,K.R);g.ell(8,15,6.6,6.6,K.R);g.circ(8,6.4,3.6,K.BE);g.ell(8,15,4.4,4.6,K.Y);g.heart(8,15,2.6,K.PK);g.set(6,6,K.BK).set(9,6,K.BK);g.set(5,8,K.SP).set(10,8,K.SP);g.fill((x,y)=>y<4,K.R,[K.BE]);g.fill((x,y)=>y>10&&y<12,K.Y,[K.R]);g.fill((x,y)=>y>19,K.GR,[K.R])});
 // 14 mushroom
-add('물방울 버섯',18,18,(x,y)=>{if(y<10&&E(x,y,9,10,8.6,8.4)){const dot=d(x,y,5,5)<1.6||d(x,y,11,3.5)<1.5||d(x,y,13.5,7.5)<1.4||d(x,y,8,8)<1.2;if(y>8.9)return C.bu;return dot?C.wh:C.re}if(y>=10&&Math.abs(x-9)<3.4+(y-10)*.15&&y<17.2)return Math.abs(x-9)<1.6?C.cr:C.be});
+addG('파티 모자',16,22,g=>{g.poly([[8,1.5],[1,20],[15,20]],K.PK);g.fill((x,y)=>Math.floor((y+x*.4)/3)%3===0,K.Y,[K.PK]);g.fill((x,y)=>Math.floor((y+x*.4)/3)%3===1,K.LV,[K.PK]);g.circ(8,1.8,1.8,K.W);g.rect(0,20,15,21,K.SK)});
 // 15 ice cream cone
-add('두 스쿱 콘',16,24,(x,y)=>{if(d(x,y,8,5)<4.8)return C.pk;if(d(x,y,8,10.5)<5.2)return y>13.3&&(Math.floor(x)%3===0)?C.pk:C.mi;if(y>13&&Math.abs(x-8)<(23.5-y)*.5)return(Math.floor(x+y)%4===0)?C.br:C.be});
+addG('파라솔',22,22,g=>{g.fill((x,y)=>y<10&&Math.hypot(x-11,(y-10)*1.5)<10.6,(x,y)=>[K.R,K.W,K.Y,K.W,K.R,K.W,K.Y,K.W][Math.floor((Math.atan2(y-10,x-11)+Math.PI)/(Math.PI/8))%8]);g.rect(10.5,9,11.4,20,K.BR);g.rect(4,20,18,21,K.BE)});
 // 16 balloons
 add('풍선 셋',22,22,(x,y)=>{if(E(x,y,6,6.5,4.2,5))return d(x,y,4.6,4.6)<1.2?C.wh:C.re;if(E(x,y,16,6,4.2,5))return d(x,y,14.6,4.2)<1.2?C.wh:C.sk;if(E(x,y,11,10.5,4.2,5))return d(x,y,9.6,8.6)<1.2?C.wh:C.ye;if(y>15&&(Math.abs(x-11+(y-15)*.05)<.5))return C.gy});
 // 17 cat face
-add('회색 냥이',20,18,(x,y)=>{const ear=(y<8&&((x>2&&x<8&&y>(2+(x<5?(5-x)*-1:(x-5))*1.2))||(x>12&&x<18&&y>(2+(x<15?(15-x)*-1:(x-15))*1.2))));const head=E(x,y,10,10.5,8.6,7);if(!head&&!ear)return;if(ear&&!head)return(Math.abs(x-5)<1.4||Math.abs(x-15)<1.4)&&y>4.5?C.sm:C.gy;if(d(x,y,6.5,9.5)<1.2||d(x,y,13.5,9.5)<1.2)return C.bk;if(E(x,y,10,13.6,5.6,3.6))return d(x,y,10,12.2)<.9?C.pk:C.wh;if(y<8.4&&Math.floor(x)%3===0)return C.dgy;if(y>14.2)return C.wh;if(E(x,y,10,4.6,2.6,2.2))return C.wh;if(y>8&&(x<4.2||x>15.8)&&Math.floor(y)%2===0)return C.dgy;return C.gy});
+addG('실타래',20,20,g=>{g.circ(10,10,8.8,K.PK);g.fill((x,y)=>Math.hypot(x-10,y-10)<8.8,(x,y)=>[K.PK,K.SP,K.LV][Math.floor((y-(x-10)*.7+30)/3.2)%3]);g.ring(10,10,8,8.8,K.PU);g.line(17,15,19.5,19.5,.8,K.PK)});
 // 18 sun
-add('해님 얼굴',22,22,(x,y)=>{const r=d(x,y,11,11),a=Math.atan2(y-11,x-11);if(r<6.9){if(r>5.9)return C.or;if(d(x,y,8.8,10)<.9||d(x,y,13.2,10)<.9)return C.br;if(d(x,y,7.6,12.6)<1||d(x,y,14.4,12.6)<1)return C.sm;if(Math.abs(d(x,y,11,11.4)-2.4)<.5&&y>12)return C.br;return C.ye}if(r<8)return r>6.9?C.re:C.or;if(r<10.6&&Math.cos(a*8)>.35)return r>9?C.re:C.or;if(r<9.6&&Math.cos(a*8+Math.PI)>.6)return C.ye});
+addG('꽃무늬 접시',22,22,g=>{g.circ(11,11,10.4,K.W);g.ring(11,11,9,10.4,K.BL);g.circ(11,11,6.4,K.SK);for(let k=0;k<6;k++){const a=k*Math.PI/3;g.circ(11+Math.cos(a)*3.4,11+Math.sin(a)*3.4,1.6,K.W)}g.ring(11,11,7.2,8.8,K.LV,[K.W]);g.circ(11,11,1.6,K.Y);for(let k=0;k<12;k++){const a=k*Math.PI/6;g.set(Math.floor(11+Math.cos(a)*7.8),Math.floor(11+Math.sin(a)*7.8),K.PK)}});
 // 19 planet
 add('고리 행성',24,18,(x,y)=>{const ring=E(x,y,12,9,11.6,3.2)&&!E(x,y,12,9,8.6,1.8);const pl=d(x,y,12,9)<6.6;const front=y>9;if(ring&&(front||!pl))return C.cr;if(pl){const b=Math.floor((y-2.4)/2.2);return[C.lv,C.pu,C.lv,C.sm,C.pu,C.lv][b]??C.lv}});
 // 20 cupcake
-add('딸기 컵케이크',18,22,(x,y)=>{if(y>12.5&&y<21&&Math.abs(x-9)<6.6-(y-12.5)*.22)return Math.floor(x)%3===0?C.pk:C.sm;if(d(x,y,9,2.4)<1.8)return C.re;if(E(x,y,9,9.6,7.8,3.6))return C.cr;if(E(x,y,9,6.6,5.8,2.8))return C.pk;if(E(x,y,9,4.4,3.4,1.8))return C.cr});
+addG('층층 젤리',18,20,g=>{g.rrect(1,4,17,18,2,K.R);g.fill((x,y)=>y>8.4,K.O,[K.R]);g.fill((x,y)=>y>13,K.Y,[K.O]);g.fill((x,y)=>x<4&&y<16,K.SP,[K.R,K.O,K.Y]);g.ell(9,4,7,1.6,K.W);g.circ(9,2,1.6,K.R);g.rect(0,18,17,19,K.MI)});
 // 21 gift box
-add('리본 선물',20,20,(x,y)=>{if(y<6&&(E(x,y,6.6,4,3.4,2.2)||E(x,y,13.4,4,3.4,2.2)))return E(x,y,6.6,4,1.6,.9)||E(x,y,13.4,4,1.6,.9)?C.pu:C.lv;if(y<6||x<1.5||x>18.5)return;if(Math.abs(x-10)<1.6||(y>6&&y<9.2))return Math.abs(x-10)<1.6&&y>6&&y<9.2?C.pu:C.lv;if(y<9.2)return C.mi;return(Math.floor(x)%4===1&&Math.floor(y)%4===1)||(Math.floor(x)%4===3&&Math.floor(y)%4===3)?C.wh:(y>14.5?C.bl:C.sk)});
+addG('서핑보드',14,24,g=>{g.ell(7,12,5.6,11.4,K.SK);g.fill((x,y)=>Math.abs(x-7)<1.4,K.Y,[K.SK]);g.fill((x,y)=>y>15&&y<18,K.O,[K.SK,K.Y]);g.fill((x,y)=>y>18&&y<20,K.R,[K.SK,K.Y]);g.fill((x,y)=>y>9&&y<15,K.MI,[K.SK]);g.star(7,6,2.2,1,K.W)});
 // 22 leaf
-add('초록 잎사귀',18,22,(x,y)=>{const u=(x-9),v=y;if(v>19.5&&Math.abs(u)<.8)return C.br;const half=Math.sin(Math.min(Math.PI,Math.max(0,(v-1)/18.5*Math.PI)))*7.6;if(Math.abs(u)>half)return;if(Math.abs(u)<.7)return C.mi;if(Math.abs(Math.abs(u)-(v-6)*.5)<.6&&v>6&&Math.abs(u)<5)return C.mi;return u<0?C.gr:C.dg});
+addG('깃털',16,24,g=>{g.fill((x,y)=>{const t=y/24,w=Math.sin(t*Math.PI)*6.4;return Math.abs(x-8-(t-.5)*2)<w&&y>1&&y<21},(x,y)=>x<8+(y/24-.5)*2?K.LV:K.SK);g.fill((x,y)=>Math.abs(x-8-(y/24-.5)*2)<.6&&y<23,K.W);g.fill((x,y)=>y>15,K.PU,[K.LV]);g.fill((x,y)=>y>15,K.BL,[K.SK])});
 // 23 striped fish
 addG('줄무늬 양말',14,22,g=>{g.rect(1,0,8,15,K.W);g.ell(8,17,5.8,4,K.W);g.rect(1,15,8,18,K.W);g.fill((x,y,i,j)=>Math.floor(j/2)%3===0,K.R,[K.W]);g.fill((x,y,i,j)=>Math.floor(j/2)%3===1,K.SK,[K.W]);g.rect(1,0,8,1,K.CR);g.fill((x,y)=>x>10.5&&y>13,K.PK,[K.W,K.R,K.SK]);g.fill((x,y)=>x<3.5&&y>17,K.PK,[K.W,K.R,K.SK])});
 // 24 sheep
@@ -64,9 +64,9 @@ add('별 헤는 밤',22,18,(x,y)=>{if(d(x,y,16,6)<4.2&&d(x,y,17.8,4.8)>3.4)retur
 // 27 pinwheel
 add('바람개비',20,20,(x,y)=>{const u=x-10,v=y-10;if(Math.abs(u)>9.4||Math.abs(v)>9.4)return;if(d(x,y,10,10)<1.3)return C.ye;const q=(u>=0?(v>=0?0:3):(v>=0?1:2));const tri=[v>=0&&u>=0&&u>=v,u<0&&v>=0&&v>=-u,u<0&&v<0&&-u>=-v,u>=0&&v<0&&-v>=u][q];if(!tri)return;return[C.re,C.ye,C.bl,C.gr][q]});
 // 28 panda face
-add('판다 얼굴',20,18,(x,y)=>{if(d(x,y,3.6,4)<2.8||d(x,y,16.4,4)<2.8)return C.bk;if(!E(x,y,10,10,8.6,7.4))return;if(E(x,y,6.6,9.2,2,2.6)||E(x,y,13.4,9.2,2,2.6))return d(x,y,6.9,8.6)<.8||d(x,y,13.1,8.6)<.8?C.wh:C.bk;if(E(x,y,10,13,1.4,.9))return C.bk;if(E(x,y,10,13.6,4.8,3.2))return C.cr;if(d(x,y,4.6,13)<1.8||d(x,y,15.4,13)<1.8)return C.sm;if(y>14.6)return C.cr;return C.wh});
+addG('방패 문장',18,22,g=>{g.poly([[1,1],[17,1],[17,11],[9,21],[1,11]],K.NV);g.fill((x,y)=>(x<9)!==(y<9),K.R,[K.NV]);g.ring(9,9,0,0,K.W);g.fill((x,y)=>Math.abs(x-9)<.8||Math.abs(y-9)<.8,K.Y,[K.NV,K.R]);g.star(9,9,2.6,1.1,K.W)});
 // 29 strawberry cake slice
-add('딸기 조각케이크',24,18,(x,y)=>{if(y<3&&[5,10,15].some(c=>d(x,y,c,2)<1.8))return C.re;if(y<3.4||x<1||x>23||x>3+(y-3.4)*-.2+20)return;const L=[C.cr,C.wh,C.pk,C.be,C.wh,C.pk,C.be,C.br];return L[Math.floor((y-3.4)/1.85)]??C.br});
+addG('모래 아트 병',16,22,g=>{g.rrect(2,5,14,21,2.4,K.W);g.rect(5,1,11,5,K.W);g.rect(5,0,11,1,K.BR);[[K.PK,7],[K.Y,10],[K.MI,13],[K.LV,16],[K.SK,21]].reduce((y0,[c,y1])=>{g.fill((x,y)=>y>=y0+Math.sin(x*.9)*.8&&y<y1+Math.sin(x*.9)*.8,c,[K.W]);return y1},5.6);g.fill((x,y)=>x<4.2,K.W,[K.PK,K.Y,K.MI,K.LV,K.SK])});
 // 30 bow
 add('나비 리본',22,16,(x,y)=>{const L=Math.abs(y-8)<(11-x)*.7+1&&x<11,R=Math.abs(y-8)<(x-11)*.7+1&&x>11;if(Math.abs(x-11)<1.8&&Math.abs(y-8)<2.4)return C.bu;if(!(L||R)||x<1||x>21)return;const e=Math.min(Math.abs(x-11),11);const inner=Math.abs(y-8)<(e)*.7-.6&&e>2.6&&e<9.6;if(inner)return d(x,y,x<11?5:17,8)<1.6?C.wh:C.sm;return e>9||Math.abs(y-8)>5.4?C.bu:C.re});
 const enc=p=>({n:p.n,w:p.w,h:p.h,d:p.cells.map(c=>c<0?'.':String.fromCharCode(97+c)).join(''),cy:1});
