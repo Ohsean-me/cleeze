@@ -1,5 +1,5 @@
 // Draws level pictures in code and saves them as patterns/NNN-name.png (1 pixel = 1 bead).
-// node tools/gen-more.js            -> writes the PNGs
+// node tools/gen-more.js            -> writes the PNGs (every new picture also needs a line in patterns/messages.txt)
 // node tools/gen-more.js --sheet x  -> also writes a contact sheet PNG for checking
 // Pictures are kept square or taller than wide (wide boards are tiring to play on a phone).
 const fs = require('fs'), path = require('path');
