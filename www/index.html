@@ -540,29 +540,10 @@ const SFX={
   // keycap sounds, tuned to stay easy on the ears when they repeat fast: soft attacks, no low boom, no piercing highs,
   // and every hit varies a little in pitch and loudness so a run of beads never sounds like one copy-pasted clip
   snap(t,v=1){const k=jit();nz(2400*k,{t,q:2.5,d:.012,v:KV*.07*v,a:.002});nz(1400*k,{t:t+.004,q:2,d:.016,v:KV*.05*v,a:.002})},
-  p_k_cream(t,low){t+=.07;const v=vj()*(low?.8:1);SFX.snap(t,v);const k=jit();nz(1000*k,{t:t+.05,q:1.6,d:.04,v:KV*.13*v,a:.003});nz(620*k,{t:t+.052,q:1,d:.035,v:KV*.08*v,a:.003})},
   p_k_red(t,low){t+=.07;const v=vj()*(low?.8:1);SFX.snap(t,v*.7);const k=jit();nz(850*k,{t:t+.05,q:1.3,d:.04,v:KV*.15*v,a:.003})},
-  p_k_brown(t,low){t+=.07;const v=vj()*(low?.8:1);SFX.snap(t,v*.8);const k=jit();tone(1800*k,{t:t+.035,d:.016,v:KV*.03*v,type:'triangle',a:.001});nz(760*k,{t:t+.065,q:1.2,d:.04,v:KV*.14*v,a:.003})},
-  p_k_blue(t,low){t+=.07;const v=vj()*(low?.8:1);SFX.snap(t,v*.6);const k=jit();tone(3100*k,{t:t+.045,d:.014,v:KV*.03*v,type:'triangle',a:.001});nz(900*k,{t:t+.062,q:1.2,d:.035,v:KV*.12*v,a:.003});tone(2900*k,{t:t+.11,d:.012,v:KV*.014*v,type:'triangle',a:.001})}, // hissy clicks swapped for clean ticks
-  p_k_silent(t,low){t+=.07;const v=vj()*(low?.8:1);const k=jit();nz(520*k,{t:t+.05,q:.7,d:.035,v:KV*.07*v,type:'lowpass',a:.004});tone(330*k,{t:t+.05,d:.05,v:KV*.05*v,f2:250*k,a:.003})},
-  pebble(t,v=1){const k=jit();nz(1500*k,{t,q:2,d:.028,v:.4*v});tone(1700*k,{t,d:.04,v:.06*v,a:.002});nz(2300*k,{t:t+.034,q:2,d:.02,v:.22*v});tone(2100*k,{t:t+.034,d:.03,v:.035*v,a:.002})},
-  p_k_pebble(t,low){SFX.pebble(t+.07,vj()*(low?.8:1))},
-  p_k_pebble2(t,low){t+=.07;const v=vj()*(low?.8:1);SFX.snap(t,v*.6);SFX.pebble(t+.045,v)},
   // gem beads: dull mineral knocks
-  p_g_ssok(t,low){const k=jit(),v=vj()*(low?.8:1);nz(800*k,{t,q:.8,d:.035,v:.3*v,type:'lowpass',a:.003});tone(1180*k,{t,d:.05,v:.09*v,f2:950*k,a:.002});tone(3500*k,{t:t+.028,d:.2,v:.026*v,a:.002})},
-  p_g_ttak(t,low){const k=jit(),v=vj()*(low?.8:1);nz(4000*k,{t,q:3,d:.014,v:.3*v});[2640,4170,6210].forEach((f,i)=>tone(f*k,{t,d:[.16,.11,.07][i],v:[.08,.045,.025][i]*v,a:.002}))},
-  l_g_rattle(n){const k=jit();[0,.032,.058].forEach((dt,i)=>{nz((2100+i*260)*k,{t:dt,q:2.2,d:.016,v:.2-.04*i});tone((2300+i*300)*k,{t:dt,d:.035,v:.03,a:.002})})},
-  l_g_shine(n){const k=jit();tone(1900*k,{d:.1,v:.05,f2:3000*k,a:.01});tone(4200*k,{t:.05,d:.16,v:.03,a:.002});tone(5600*k,{t:.08,d:.1,v:.015,a:.002})},
-  d_g_set(t=0){[1319,1568,1976,2637].forEach((f,i)=>{nz(4500,{t:t+i*.09,q:3,d:.01,v:.12});[[1,1],[2.32,.45],[3.86,.2]].forEach(([m,a])=>tone(f*m,{t:t+i*.09,d:.5-i*.05,v:.06*a,a:.002}))})},
   // glass beads: clear little rings
-  p_gl_jjal(t,low){const k=jit(),v=vj()*(low?.8:1);nz(6000*k,{t,q:4,d:.008,v:.2*v});tone(3100*k,{t,d:.24,v:.1*v,a:.002});tone(5300*k,{t,d:.14,v:.05*v,a:.002});tone(7900*k,{t,d:.07,v:.02*v,a:.002})},
-  p_gl_ttok(t,low){const k=jit(),v=vj()*(low?.8:1);tone(1850*k,{t,d:.09,v:.16*v,a:.002});tone(2950*k,{t,d:.05,v:.06*v,a:.002});nz(2500*k,{t,q:2,d:.012,v:.12*v})},
-  l_gl_jjal(n){const k=jit();nz(6200*k,{q:4,d:.007,v:.14});tone(3300*k,{d:.09,v:.05,a:.002});nz(6800*k,{t:.03,q:4,d:.006,v:.08});tone(3700*k,{t:.03,d:.07,v:.03,a:.002})},
-  d_gl_wind(t=0){const N=[2093,2349,2637,3136,3520,4186];for(let i=0;i<6;i++){const f=N[Math.random()*6|0],dt=i*.075+Math.random()*.03;nz(6000,{t:t+dt,q:4,d:.006,v:.08});tone(f,{t:t+dt,d:.55,v:.06,a:.002});tone(f*2.7,{t:t+dt,d:.2,v:.015,a:.002})}},
   // sea glass: sandy and dull
-  p_s_sand(t,low){const k=jit(),v=vj()*(low?.8:1);nz(3600*k,{t,q:.7,d:.08,v:.09*v,a:.025});nz(620*k,{t:t+.05,q:.8,d:.045,v:.32*v,type:'lowpass',a:.003});tone(700*k,{t:t+.05,d:.05,v:.07*v,f2:560*k,a:.002})},
-  l_s_swish(n){const k=jit();nz(1800*k,{q:.9,d:.1,v:.09,a:.04});nz(600*k,{t:.07,q:.8,d:.04,v:.12,type:'lowpass'})},
-  d_s_stones(t=0){[0,.14,.28].forEach((dt,i)=>{nz(550+i*120,{t:t+dt,q:.8,d:.05,v:.28,type:'lowpass'});tone(620+i*140,{t:t+dt,d:.06,v:.08,f2:520+i*120,a:.002})});tone(1760,{t:t+.44,d:.7,v:.06,a:.002});tone(2637,{t:t+.44,d:.4,v:.025,a:.002})},
   p_k_type(t,low){t+=.07;const v=vj()*(low?.8:1);SFX.snap(t,v*.7);const k=jit();nz(2200*k,{t:t+.045,q:2,d:.018,v:KV*.12*v,a:.002});nz(850*k,{t:t+.05,q:1,d:.045,v:KV*.12*v,a:.003});tone(1760*k,{t:t+.07,d:.12,v:KV*.018})},
   d_k_roll(t=0){for(let i=0;i<6;i++){const k=jit(),v=vj();nz(1000*k,{t:t+i*.06,q:1.6,d:.035,v:KV*.12*v,a:.003});nz(2400*k,{t:t+i*.06,q:2.5,d:.01,v:KV*.04*v})}[1568,2093,2637].forEach((f,i)=>tone(f,{t:t+.42+i*.06,d:.3,v:KV*.04}))},
   l_kpull(n){const k=jit();nz(1200*k,{q:1.4,d:.03,v:KV*.09,a:.003});nz(2200*k,{t:.028,q:2.5,d:.01,v:KV*.035})},
@@ -625,6 +606,36 @@ function startLevel(P,frac){sel=null;view.z=1;view.x=view.y=0;S=makeLevel(P,frac
 function builtin(){const P=PICS[(lv-1)%PICS.length]();P.name=`레벨 ${lv} · ${P.name}`;return P}
 const fracFor=l=>l<=1?8:[5,2,8,4,10,3,7,1,9,6][(l*3)%10]; // clump size jumps around level to level (1 = small fiddly clumps, 10 = big easy ones)
 
+/* ---------- special bead sounds: copied verbatim from the special-bead preview page so they sound the same ---------- */
+const PVS=(()=>{
+function nz(f,{t=0,q=1,d=.04,v=.3,type='bandpass',a=.001}={}){if(muted)return;const c=ac();if(!c)return;v*=1.125;if(!NZ){NZ=c.createBuffer(1,c.sampleRate*.5,c.sampleRate);const dd=NZ.getChannelData(0);for(let i=0;i<dd.length;i++)dd[i]=Math.random()*2-1}const s=c.currentTime+t,src=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();src.buffer=NZ;fl.type=type;fl.frequency.value=f;fl.Q.value=q;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+a);g.gain.exponentialRampToValueAtTime(.0001,s+d);src.connect(fl);fl.connect(g);g.connect(master);src.start(s,Math.random()*.4);src.stop(s+d+.02)}
+function tn(f,{t=0,d=.1,v=.1,type='sine',f2=0,a=.002}={}){if(muted)return;const c=ac();if(!c)return;v*=1.125;const s=c.currentTime+t,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,s);if(f2)o.frequency.exponentialRampToValueAtTime(f2,s+d);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+a);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g);g.connect(master);o.start(s);o.stop(s+d+.02)}
+const J=()=>1+(Math.random()-.5)*.14,V=()=>.8+Math.random()*.35;
+const KV=3.4;
+const pebble=t=>{const k=J(),v=V();nz(1500*k,{t,q:2,d:.028,v:.4*v});tn(1700*k,{t,d:.04,v:.06*v});nz(2300*k,{t:t+.034,q:2,d:.02,v:.22*v});tn(2100*k,{t:t+.034,d:.03,v:.035*v})};
+const snap=(t,v=1)=>{const k=J();nz(2400*k,{t,q:2.5,d:.012,v:KV*.07*v,a:.002});nz(1400*k,{t:t+.004,q:2,d:.016,v:KV*.05*v,a:.002})};
+const ip=f=>[1,2.32,3.86].map((m,i)=>[f*m,[1,.45,.2][i]]);  // inharmonic crystal partials
+return{
+  p_k_cream:t=>{t+=.07;const v=V();snap(t,v);const k=J();nz(1000*k,{t:t+.05,q:1.6,d:.04,v:KV*.13*v,a:.003});nz(620*k,{t:t+.052,q:1,d:.035,v:KV*.08*v,a:.003})},
+  p_k_blue:t=>{t+=.07;const v=V();snap(t,v*.6);const k=J();nz(3000*k,{t:t+.045,q:3.5,d:.012,v:KV*.14*v,a:.002});nz(900*k,{t:t+.062,q:1.2,d:.035,v:KV*.12*v,a:.003});nz(2800*k,{t:t+.11,q:3.5,d:.01,v:KV*.05*v,a:.002})},
+  p_k_silent:t=>{t+=.07;const v=V();const k=J();nz(520*k,{t:t+.05,q:.7,d:.035,v:KV*.07*v,type:'lowpass',a:.004});tn(330*k,{t:t+.05,d:.05,v:KV*.05*v,f2:250*k,a:.003})},
+  p_k_brown:t=>{t+=.07;const v=V();snap(t,v*.8);const k=J();nz(1700*k,{t:t+.035,q:2.5,d:.012,v:KV*.07*v,a:.002});nz(760*k,{t:t+.065,q:1.2,d:.04,v:KV*.14*v,a:.003})},
+  p_k_pebble:t=>{t+=.07;pebble(t)},
+  p_k_pebble2:t=>{t+=.07;pebble(t)},
+  p_g_ssok:t=>{const k=J(),v=V();nz(800*k,{t,q:.8,d:.035,v:.3*v,type:'lowpass',a:.003});tn(1180*k,{t,d:.05,v:.09*v,f2:950*k});tn(3500*k,{t:t+.028,d:.2,v:.026*v})},
+  p_g_ttak:t=>{const k=J(),v=V();nz(4000*k,{t,q:3,d:.014,v:.3*v});[2640,4170,6210].forEach((f,i)=>tn(f*k,{t,d:[.16,.11,.07][i],v:[.08,.045,.025][i]*v}))},
+  p_gl_jjal:t=>{const k=J(),v=V();nz(6000*k,{t,q:4,d:.008,v:.2*v});tn(3100*k,{t,d:.24,v:.1*v});tn(5300*k,{t,d:.14,v:.05*v});tn(7900*k,{t,d:.07,v:.02*v})},
+  p_gl_ttok:t=>{const k=J(),v=V();tn(1850*k,{t,d:.09,v:.16*v});tn(2950*k,{t,d:.05,v:.06*v});nz(2500*k,{t,q:2,d:.012,v:.12*v})},
+  p_s_sand:t=>{const k=J(),v=V();nz(3600*k,{t,q:.7,d:.08,v:.09*v,a:.025});nz(620*k,{t:t+.05,q:.8,d:.045,v:.32*v,type:'lowpass',a:.003});tn(700*k,{t:t+.05,d:.05,v:.07*v,f2:560*k})},
+  l_g_rattle:t=>{const k=J();[0,.032,.058].forEach((dt,i)=>{nz((2100+i*260)*k,{t:t+dt,q:2.2,d:.016,v:.2-.04*i});tn((2300+i*300)*k,{t:t+dt,d:.035,v:.03})})},
+  l_g_shine:t=>{const k=J();tn(1900*k,{t,d:.1,v:.05,f2:3000*k,a:.01});tn(4200*k,{t:t+.05,d:.16,v:.03});tn(5600*k,{t:t+.08,d:.1,v:.015})},
+  l_gl_jjal:t=>{const k=J();nz(6200*k,{t,q:4,d:.007,v:.14});tn(3300*k,{t,d:.09,v:.05});nz(6800*k,{t:t+.03,q:4,d:.006,v:.08});tn(3700*k,{t:t+.03,d:.07,v:.03})},
+  l_s_swish:t=>{const k=J();nz(1800*k,{t,q:.9,d:.1,v:.09,a:.04});nz(600*k,{t:t+.07,q:.8,d:.04,v:.12,type:'lowpass'})},
+  d_g_set:t=>{[1319,1568,1976,2637].forEach((f,i)=>{nz(4500,{t:t+i*.09,q:3,d:.01,v:.12});ip(f).forEach(([p,a])=>tn(p,{t:t+i*.09,d:.5-i*.05,v:.06*a}))})},
+  d_gl_wind:t=>{const N=[2093,2349,2637,3136,3520,4186];for(let i=0;i<6;i++){const f=N[Math.floor(Math.random()*6)],dt=i*.075+Math.random()*.03;nz(6000,{t:t+dt,q:4,d:.006,v:.08});tn(f,{t:t+dt,d:.55,v:.06});tn(f*2.7,{t:t+dt,d:.2,v:.015})}},
+  d_s_stones:t=>{[0,.14,.28].forEach((dt,i)=>{nz((550+i*120),{t:t+dt,q:.8,d:.05,v:.28,type:'lowpass'});tn(620+i*140,{t:t+dt,d:.06,v:.08,f2:(520+i*120)})});tn(1760,{t:t+.44,d:.7,v:.06});tn(2637,{t:t+.44,d:.4,v:.025})},
+};})();
+for(const k in PVS)SFX[k]=k[0]==='l'?()=>PVS[k](0):(t=0)=>PVS[k](t);
 /* ---------- board render ---------- */
 const sprites=new Map();
 /* ---------- bead designs ---------- */
