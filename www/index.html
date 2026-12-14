@@ -151,6 +151,16 @@ html[data-theme=night]{--bg:#1d1838;--panel:#2c2550;--ink:#fdf2ff;--soft:#b9a9e0
 .gaNote{font-size:40px;color:var(--acc)}
 #gaArt img{max-height:84px;width:auto!important;max-width:150px}
 .gaResIn button{margin-top:2px}
+.picker{background:var(--slot);border-radius:18px;padding:10px 10px 12px}
+.pkH{margin:10px 2px 4px;font-family:Jua,sans-serif;font-size:17px}.pkH:first-child{margin-top:0}
+.pkRow{display:flex;align-items:center;gap:6px}
+.pkA{flex:none;width:40px;min-width:40px;min-height:44px;padding:0;border-radius:12px;font-size:14px}
+.pkA:disabled{opacity:.25}
+.pkBox{flex:1;background:rgba(255,255,255,.65);border-radius:14px;padding:8px 6px 6px;text-align:center}
+.pkBox canvas{width:100%;height:auto;display:block}
+.pkName{display:flex;flex-direction:column;align-items:center;line-height:1.2;margin-top:2px}.pkName b{font-family:Jua,sans-serif;font-weight:400;font-size:17px}.pkName small{color:var(--soft);font-size:12px;min-height:14px}
+.pkVal{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.65);border-radius:12px;font-family:Jua,sans-serif;font-size:16px;text-align:center}
+.pkBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.pkBtns button{min-height:50px;font-size:18px}
 .famH{grid-column:1/-1;margin:8px 0 0;font-family:Jua,sans-serif;font-size:15px}.famH:first-child{margin-top:0}.famH small{font-size:11px;opacity:.6}
 .lockHint{display:block;grid-column:1/-1;width:100%;text-align:center;color:var(--soft);font-size:13px}
 #themes i,#shelves i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:4px;vertical-align:-2px;border:1px solid rgba(0,0,0,.15)}
@@ -280,11 +290,24 @@ html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slide
     <h2>Cleeze</h2>
     <div class="mtabs" role="tablist"><button data-tab="bead" class="on" role="tab">비즈</button><button data-tab="deco" role="tab">꾸미기</button></div>
     <div class="menuCol" data-pane="bead">
+      <div class="picker" id="picker">
+        <p class="pkH">비즈 디자인</p>
+        <div class="pkRow"><button class="pkA" data-s="style" data-d="-1" aria-label="이전 디자인">◀</button><div class="pkBox"><canvas id="pkCv" width="600" height="170"></canvas><div class="pkName"><small id="pkFam"></small><b id="pkNm"></b></div></div><button class="pkA" data-s="style" data-d="1" aria-label="다음 디자인">▶</button></div>
+        <p class="pkH">집는 소리</p>
+        <div class="pkRow"><button class="pkA" data-s="lift" data-d="-1" aria-label="이전 집는 소리">◀</button><div class="pkVal" id="pkLift"></div><button class="pkA" data-s="lift" data-d="1" aria-label="다음 집는 소리">▶</button></div>
+        <p class="pkH">넣는 소리</p>
+        <div class="pkRow"><button class="pkA" data-s="put" data-d="-1" aria-label="이전 넣는 소리">◀</button><div class="pkVal" id="pkPut"></div><button class="pkA" data-s="put" data-d="1" aria-label="다음 넣는 소리">▶</button></div>
+        <p class="pkH">완성 소리</p>
+        <div class="pkRow"><button class="pkA" data-s="done" data-d="-1" aria-label="이전 완성 소리">◀</button><div class="pkVal" id="pkDone"></div><button class="pkA" data-s="done" data-d="1" aria-label="다음 완성 소리">▶</button></div>
+        <div class="pkBtns"><button id="pkPlay">들어보기</button><button id="pkOk" class="pri">확인</button></div>
+      </div>
+      <div hidden style="display:none"><!-- old pickers, kept so the older menu code still has its targets -->
       <div class="row" style="justify-content:center;gap:8px"><button id="bKbd" class="mint">키보드 ASMR 모드</button><button id="bOrig">비즈 기본</button></div>
       <details class="msec" name="menu"><summary><span>비즈 디자인</span><small id="cur-styles"></small></summary><div id="styles" class="styles"></div></details>
       <details class="msec" name="menu" id="liftSec"><summary><span>비즈 집는 소리</span><small id="cur-sndLift"></small></summary><div id="sndLift" class="snds"></div></details>
       <details class="msec" name="menu"><summary><span>비즈 넣는 소리</span><small id="cur-sndPut"></small></summary><div id="sndPut" class="snds"></div></details>
       <details class="msec" name="menu"><summary><span>색 완성 소리</span><small id="cur-sndDone"></small></summary><div id="sndDone" class="snds"></div></details>
+      </div>
     </div>
     <div class="menuCol" data-pane="deco" hidden>
       <details class="msec" name="menu"><summary><span>제자리 비즈 표시</span><small id="cur-placed"></small></summary><div id="placed" class="snds"></div></details>
@@ -1108,7 +1131,35 @@ function renderMenuCur(){const nm=(L,k)=>(L.find(x=>x[0]===k)||[,''])[1];
 function renderStyles(){renderSnds();renderMenuCur();const box=$('styles'),ls=STYLES.filter(([k])=>!has(k)).length;
   box.innerHTML=Object.keys(FAM).map(f=>{const L=STYLES.filter(x=>x[2]===f&&has(x[0]));return L.length?`<p class="famH">${FAM[f]}${f==='n'?'':' <small>특수비즈</small>'}</p>`+L.map(([k,n])=>`<button data-st="${k}" class="${k===style?'on':''}"><canvas width="144" height="52"></canvas>${n}</button>`).join(''):''}).join('')+(ls?`<span class="lockHint">🔒 ${ls}개는 뽑기에서</span>`:'');
   box.querySelectorAll('button[data-st]').forEach(b=>{const g=b.firstChild.getContext('2d');[6,12,2].forEach((ci,j)=>g.drawImage(sprite(ci,20,b.dataset.st),j*48+1,1));b.onclick=()=>{ac();style=b.dataset.st;for(let i=0;i<2;i++)SFX.put(i*.09);save();renderStyles();renderTray();drawBoard()}})}
-$('bMenu').onclick=()=>{SFX.ui();renderStyles();$('bBack').hidden=!(S&&S.photo);$('menuOv').hidden=false};
+
+/* ---------- bead picker (menu, bead tab): browse with arrows, hear it, then 확인 to use it ---------- */
+const LIFTNAME={kpull:'키캡 뽑기',g_rattle:'달그락',g_shine:'반짝 들기',gl_jjal:'유리 짤',s_swish:'물기 스윽'};
+let PK=null,pkT0=0;
+const pkLists=()=>{const f=famOf(PK.style),B=BUNDLE[f];return{style:STYLES.filter(([k])=>has(k)).map(x=>x[0]),
+  lift:B.lift?[B.lift(PK.put)]:LIFTS.map(x=>x[0]).filter(k=>k!=='kpull'&&has(k)),put:B.puts.filter(k=>has(k)),done:B.done.filter(k=>has(k))}};
+function pkFix(){const L=pkLists();if(!L.put.includes(PK.put))PK.put=L.put[0];if(!L.done.includes(PK.done))PK.done=L.done[0];const L2=pkLists();if(!L2.lift.includes(PK.lift))PK.lift=BUNDLE[famOf(PK.style)].lift?L2.lift[0]:(L2.lift.includes(sndLift)?sndLift:L2.lift[0])}
+function pkInit(){pkT0=0;PK={style,put:effPut(),done:effDone(),lift:effLift()};pkFix();pkRender()}
+function pkDraw(){const cv=$('pkCv'),g=cv.getContext('2d'),now=performance.now(),R=34,st=PK.style,kc=isKC(st);g.clearRect(0,0,cv.width,cv.height);
+  const cols=[...Array(6)].map((_,i)=>Math.floor((i+.5)*PAL.length/6)),bead=(ci,x,y,r,sx=1,sy=1)=>{const sp=sprite(ci,r,st),s=r*2.2+2;g.save();g.translate(x,y);g.scale(sx,sy);g.drawImage(sp,-s/2,-s/2,s,s);g.restore()};
+  cols.forEach((ci,i)=>{const x=50+i*100;g.fillStyle=BGC[ci];g.fillRect(x-50,0,100,96);bead(ci,x,48,R)});
+  const ci=cols[1],t0=pkT0+250;
+  for(let i=0;i<4;i++){const x=150+i*100,y=133;g.fillStyle=BGC[ci];g.fillRect(x-50,96,100,74);
+    const t=pkT0?(now-t0-i*170)/(kc?320:260):-1;
+    if(t<0||!pkT0){if(kc)drawSwitch(g,x,y,R*.82,ci);else{shapePath(g,st,x,y,R*.84);g.fillStyle=SOCK[ci];g.fill()}continue}
+    if(kc){let dy=0,sx=1,sy=1,p=0;if(t<.4)dy=-30*(1-(t/.4)**2);else if(t<.72){const e=(t-.4)/.32;sy=1-.13*Math.sin(e*Math.PI);sx=1+.05*Math.sin(e*Math.PI);p=Math.sin(e*Math.PI)}
+      if(t<.75)drawSwitch(g,x,y,R*.82,ci,p);bead(ci,x,y+dy,Math.round(R*.82),sx,sy)}
+    else{const p=Math.min(1,t),b=p<.6?1.25*p/.6:1.25-.25*(p-.6)/.4;bead(ci,x,y,Math.round(R*.82),b,b)}}
+  const gt=(now-t0-4*170-200)/700;if(pkT0&&gt>0&&gt<1){g.fillStyle=`rgba(255,255,255,${.6*Math.sin(Math.PI*gt)})`;g.fillRect(100,96,400,74)}
+  if(pkT0&&now-pkT0<2600)requestAnimationFrame(pkDraw)}
+function pkRender(){const L=pkLists(),nm=(A,k)=>(A.find(x=>x[0]===k)||[,k])[1],f=famOf(PK.style);
+  $('pkNm').textContent=nm(STYLES,PK.style);$('pkFam').textContent=f==='n'?'일반 비즈':FAM[f]+' 특수비즈';
+  $('pkLift').textContent=LIFTNAME[PK.lift]||nm(LIFTS,PK.lift);$('pkPut').textContent=nm(PUTS,PK.put);$('pkDone').textContent=nm(DONES,PK.done);
+  document.querySelectorAll('#picker .pkA').forEach(b=>b.disabled=L[b.dataset.s].length<2);pkDraw()}
+document.querySelectorAll('#picker .pkA').forEach(b=>b.onclick=()=>{ac();const s=b.dataset.s,L=pkLists()[s],i=L.indexOf(PK[s]);PK[s]=L[(i+ +b.dataset.d+L.length)%L.length];pkFix();pkRender();
+  if(s==='style'){pkT0=0;for(let i=0;i<2;i++)(SFX['p_'+PK.put]||SFX.ppyok)(i*.09)}else if(s==='lift')(SFX['l_'+PK.lift]||SFX.l_soft)(4);else if(s==='put')for(let i=0;i<3;i++)(SFX['p_'+PK.put]||SFX.ppyok)(i*.1);else (SFX['d_'+PK.done]||SFX.d_chime)()});
+$('pkPlay').onclick=()=>{ac();pkT0=performance.now();(SFX['l_'+PK.lift]||SFX.l_soft)(4);const kc=isKC(PK.style);for(let i=0;i<4;i++)(SFX['p_'+PK.put]||SFX.ppyok)(.25+i*.17+(kc?-.07:0)+(kc?.13:.03),i%2);(SFX['d_'+PK.done]||SFX.d_chime)(.25+4*.17+.2);pkDraw()};
+$('pkOk').onclick=()=>{style=PK.style;sndPut=PK.put;sndDone=PK.done;if(!BUNDLE[famOf(style)].lift)sndLift=PK.lift;save();renderStyles();renderTray();drawBoard();SFX.ui();$('menuOv').hidden=true;toast(`${(STYLES.find(x=>x[0]===style)||[,''])[1]}(으)로 바꿨어!`)};
+$('bMenu').onclick=()=>{SFX.ui();renderStyles();pkInit();$('bBack').hidden=!(S&&S.photo);$('menuOv').hidden=false};
 $('menuClose').onclick=()=>{SFX.ui();$('menuOv').hidden=true};
 document.querySelectorAll('.mtabs button').forEach(b=>b.onclick=()=>{SFX.ui();document.querySelectorAll('.mtabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==b.dataset.tab)});
 // one tap sets: keyboard ASMR (keycaps, switch sounds, keyboard theme) or back to the original beads. Each piece can still be changed on its own below.
