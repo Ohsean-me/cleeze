@@ -53,6 +53,10 @@ canvas#cv{display:block;border-radius:0;cursor:pointer}
 .tray{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;background:var(--slot);border-radius:14px;padding:5px;width:100%;margin:auto}
 .card{touch-action:pan-y}
 .menuCol{display:grid;gap:8px}
+.menuCol+.menuCol{margin-top:8px}
+.mtabs{display:flex;gap:6px;justify-content:center;margin:0 0 10px}
+.mtabs button{flex:1;max-width:160px}
+.mtabs button.on{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
 .styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;align-content:start;flex:none}
 .styles button{height:78px;min-height:0;align-content:center;padding:8px 4px;border-radius:16px;display:grid;gap:4px;justify-items:center;font-size:14px}
 .snds{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
@@ -273,17 +277,22 @@ html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slide
 <div id="menuOv" class="ov" hidden>
   <div class="card done">
     <h2>Cleeze</h2>
-    <div class="menuCol">
+    <div class="mtabs" role="tablist"><button data-tab="bead" class="on" role="tab">비즈</button><button data-tab="deco" role="tab">꾸미기</button></div>
+    <div class="menuCol" data-pane="bead">
       <div class="row" style="justify-content:center;gap:8px"><button id="bKbd" class="mint">키보드 ASMR 모드</button><button id="bOrig">비즈 기본</button></div>
       <details class="msec" name="menu"><summary><span>비즈 디자인</span><small id="cur-styles"></small></summary><div id="styles" class="styles"></div></details>
+      <details class="msec" name="menu" id="liftSec"><summary><span>비즈 집는 소리</span><small id="cur-sndLift"></small></summary><div id="sndLift" class="snds"></div></details>
+      <details class="msec" name="menu"><summary><span>비즈 넣는 소리</span><small id="cur-sndPut"></small></summary><div id="sndPut" class="snds"></div></details>
+      <details class="msec" name="menu"><summary><span>색 완성 소리</span><small id="cur-sndDone"></small></summary><div id="sndDone" class="snds"></div></details>
+    </div>
+    <div class="menuCol" data-pane="deco" hidden>
       <details class="msec" name="menu"><summary><span>제자리 비즈 표시</span><small id="cur-placed"></small></summary><div id="placed" class="snds"></div></details>
       <details class="msec" name="menu"><summary><span>배경 테마</span><small id="cur-themes"></small></summary><div id="themes" class="snds"></div></details>
       <details class="msec" name="menu"><summary><span>선반 꾸미기</span><small id="cur-shelves"></small></summary><div id="shelves" class="snds"></div></details>
       <details class="msec" name="menu"><summary><span>완성 축하 이펙트</span><small id="cur-effects"></small></summary><div id="effects" class="snds"></div></details>
-      <details class="msec" name="menu"><summary><span>비즈 집는 소리</span><small id="cur-sndLift"></small></summary><div id="sndLift" class="snds"></div></details>
-      <details class="msec" name="menu"><summary><span>비즈 넣는 소리</span><small id="cur-sndPut"></small></summary><div id="sndPut" class="snds"></div></details>
-      <details class="msec" name="menu"><summary><span>색 완성 소리</span><small id="cur-sndDone"></small></summary><div id="sndDone" class="snds"></div></details>
-      <button id="bPhoto" class="pri">사진으로 레벨 만들기</button>
+    </div>
+    <div class="menuCol">
+      <button id="bPhoto" class="pri" hidden style="display:none">사진으로 레벨 만들기</button>
       <button id="bBack" class="mint" hidden>레벨 도안으로 돌아가기</button>
       <button id="bInstall" hidden>PC 앱으로 설치</button>
       <button id="bMute" aria-pressed="true">효과음</button>
@@ -487,33 +496,34 @@ function makeLevel(P,lvl){
 let AC,master,muted=false;
 function ac(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.8;master.connect(AC.destination)}if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
 let combo2=0;
-let NZ=null;const jit=()=>1+(Math.random()-.5)*.16,vj=()=>.8+Math.random()*.35; // tiny pitch wobble so repeats don't sound copy-pasted
+let NZ=null;const KV=3.4; // keycap sounds sit at about the same loudness as the other bead sounds
+const jit=()=>1+(Math.random()-.5)*.16,vj=()=>.8+Math.random()*.35; // tiny pitch wobble so repeats don't sound copy-pasted
 function nz(f,o={}){if(muted)return;const c=ac();if(!c)return;if(!NZ){NZ=c.createBuffer(1,c.sampleRate*.5,c.sampleRate);const d=NZ.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
   const{t=0,q=1,d=.04,v=.3,type='bandpass',a=.001}=o,s=c.currentTime+t,src=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();src.buffer=NZ;fl.type=type;fl.frequency.value=f;fl.Q.value=q;
   g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+a);g.gain.exponentialRampToValueAtTime(.0001,s+d);src.connect(fl);fl.connect(g);g.connect(master);src.start(s,Math.random()*.4);src.stop(s+d+.02)}
 function tone(f,o={}){if(muted)return;const c=ac();if(!c)return;const{t=0,d=.12,type='sine',v=.25,f2=0,a=.006}=o,s=c.currentTime+t,os=c.createOscillator(),g=c.createGain();os.type=type;os.frequency.setValueAtTime(f,s);if(f2)os.frequency.exponentialRampToValueAtTime(f2,s+d*.8);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+a);g.gain.exponentialRampToValueAtTime(.0001,s+d);os.connect(g);g.connect(master);os.start(s);os.stop(s+d+.03)}
 const PENT=[523,587,659,784,880,1047,1175,1319,1568,1760,2093];
 // selectable sound sets (menu): one sound per bead placed, and one for finishing a colour
-const PUTS=[['k_cream','키캡 크림 도각'],['k_red','적축'],['k_brown','갈축'],['k_blue','청축'],['k_silent','저소음'],['k_type','타자기'],['ppyok','뾱 기본'],['drop','똑 물방울'],['bubble','뽁 버블'],['squeak','삑 장난감'],['marimba','통 마림바'],['coin','띵 8비트'],['meow','냥 고양이'],['spring','뾰잉 스프링'],['bell','딸랑 방울']];
-const DONES=[['k_roll','키캡 다다닥 띵'],['ppyorong','뾰로롱'],['chime','반짝 종소리'],['harp','띠리링 하프'],['tada','짜잔'],['powerup','뿅뿅 파워업'],['musicbox','오르골'],['fanfare','팡파레']];
+const PUTS=[['k_cream','크림 도각'],['k_blue','청축'],['k_silent','저소음'],['ppyok','뾱'],['bubble','뽁 버블'],['bell','딸랑 방울'],['marimba','통 마림바']];
+const DONES=[['k_roll','다다닥 띵'],['chime','반짝 종소리'],['musicbox','오르골']];
 const LIFTS=[['kpull','키캡 뽑기'],['soft','톡 살짝'],['pong','퐁 동글'],['wood','똑 나무'],['blip','뽀글 방울'],['twinkle','띵 반짝'],['orig','또로롱 (예전)'],['off','소리 없음']];
-let sndLift='soft',sndPut='ppyok',sndDone='ppyorong',gems=0,owned=[],theme='base',shelf='base',effect='base',cleared=[];
+let sndLift='soft',sndPut='ppyok',sndDone='chime',gems=0,owned=[],theme='base',shelf='base',effect='base',cleared=[];
 const SFX={
-  put(t=0,low=0){const f=SFX['p_'+sndPut]||SFX.ppyok;f(t,low)},
-  done(t=0){(SFX['d_'+sndDone]||SFX.ppyorong)(t)},
+  put(t=0,low=0){const f=SFX['p_'+effPut()]||SFX.ppyok;f(t,low)},
+  done(t=0){(SFX['d_'+effDone()]||SFX.ppyorong)(t)},
   p_ppyok(t,low){SFX.ppyok(t,low)},
   // keycap sounds: a tiny plastic snap as the cap seats on the stem, then the switch itself
   // keycap sounds, tuned to stay easy on the ears when they repeat fast: soft attacks, no low boom, no piercing highs,
   // and every hit varies a little in pitch and loudness so a run of beads never sounds like one copy-pasted clip
-  snap(t,v=1){const k=jit();nz(2400*k,{t,q:2.5,d:.012,v:.07*v,a:.002});nz(1400*k,{t:t+.004,q:2,d:.016,v:.05*v,a:.002})},
-  p_k_cream(t,low){t+=.07;const v=vj()*(low?.8:1);SFX.snap(t,v);const k=jit();nz(1000*k,{t:t+.05,q:1.6,d:.04,v:.13*v,a:.003});nz(620*k,{t:t+.052,q:1,d:.035,v:.08*v,a:.003})},
-  p_k_red(t,low){t+=.07;const v=vj()*(low?.8:1);SFX.snap(t,v*.7);const k=jit();nz(850*k,{t:t+.05,q:1.3,d:.04,v:.15*v,a:.003})},
-  p_k_brown(t,low){t+=.07;const v=vj()*(low?.8:1);SFX.snap(t,v*.8);const k=jit();nz(1700*k,{t:t+.04,q:2.5,d:.012,v:.06*v,a:.002});nz(760*k,{t:t+.062,q:1.2,d:.04,v:.14*v,a:.003})},
-  p_k_blue(t,low){t+=.07;const v=vj()*(low?.8:1);SFX.snap(t,v*.6);const k=jit();nz(3000*k,{t:t+.045,q:3.5,d:.012,v:.14*v,a:.002});nz(900*k,{t:t+.062,q:1.2,d:.035,v:.12*v,a:.003});nz(2800*k,{t:t+.11,q:3.5,d:.01,v:.05*v,a:.002})},
-  p_k_silent(t,low){t+=.07;const v=vj()*(low?.8:1);const k=jit();nz(1800*k,{t,q:2,d:.01,v:.03*v});nz(650*k,{t:t+.05,q:.9,d:.04,v:.1*v,a:.004})},
-  p_k_type(t,low){t+=.07;const v=vj()*(low?.8:1);SFX.snap(t,v*.7);const k=jit();nz(2200*k,{t:t+.045,q:2,d:.018,v:.12*v,a:.002});nz(850*k,{t:t+.05,q:1,d:.045,v:.12*v,a:.003});tone(1760*k,{t:t+.07,d:.12,v:.018})},
-  d_k_roll(t=0){for(let i=0;i<6;i++){const k=jit(),v=vj();nz(1000*k,{t:t+i*.06,q:1.6,d:.035,v:.12*v,a:.003});nz(2400*k,{t:t+i*.06,q:2.5,d:.01,v:.04*v})}[1568,2093,2637].forEach((f,i)=>tone(f,{t:t+.42+i*.06,d:.3,v:.04}))},
-  l_kpull(n){const k=jit();nz(1200*k,{q:1.4,d:.03,v:.09,a:.003});nz(2200*k,{t:.028,q:2.5,d:.01,v:.035})},
+  snap(t,v=1){const k=jit();nz(2400*k,{t,q:2.5,d:.012,v:KV*.07*v,a:.002});nz(1400*k,{t:t+.004,q:2,d:.016,v:KV*.05*v,a:.002})},
+  p_k_cream(t,low){t+=.07;const v=vj()*(low?.8:1);SFX.snap(t,v);const k=jit();nz(1000*k,{t:t+.05,q:1.6,d:.04,v:KV*.13*v,a:.003});nz(620*k,{t:t+.052,q:1,d:.035,v:KV*.08*v,a:.003})},
+  p_k_red(t,low){t+=.07;const v=vj()*(low?.8:1);SFX.snap(t,v*.7);const k=jit();nz(850*k,{t:t+.05,q:1.3,d:.04,v:KV*.15*v,a:.003})},
+  p_k_brown(t,low){t+=.07;const v=vj()*(low?.8:1);SFX.snap(t,v*.8);const k=jit();nz(1700*k,{t:t+.04,q:2.5,d:.012,v:KV*.06*v,a:.002});nz(760*k,{t:t+.062,q:1.2,d:.04,v:KV*.14*v,a:.003})},
+  p_k_blue(t,low){t+=.07;const v=vj()*(low?.8:1);SFX.snap(t,v*.6);const k=jit();nz(3000*k,{t:t+.045,q:3.5,d:.012,v:KV*.14*v,a:.002});nz(900*k,{t:t+.062,q:1.2,d:.035,v:KV*.12*v,a:.003});nz(2800*k,{t:t+.11,q:3.5,d:.01,v:KV*.05*v,a:.002})},
+  p_k_silent(t,low){t+=.07;const v=vj()*(low?.8:1);const k=jit();nz(1800*k,{t,q:2,d:.01,v:KV*.03*v});nz(650*k,{t:t+.05,q:.9,d:.04,v:KV*.1*v,a:.004})},
+  p_k_type(t,low){t+=.07;const v=vj()*(low?.8:1);SFX.snap(t,v*.7);const k=jit();nz(2200*k,{t:t+.045,q:2,d:.018,v:KV*.12*v,a:.002});nz(850*k,{t:t+.05,q:1,d:.045,v:KV*.12*v,a:.003});tone(1760*k,{t:t+.07,d:.12,v:KV*.018})},
+  d_k_roll(t=0){for(let i=0;i<6;i++){const k=jit(),v=vj();nz(1000*k,{t:t+i*.06,q:1.6,d:.035,v:KV*.12*v,a:.003});nz(2400*k,{t:t+i*.06,q:2.5,d:.01,v:KV*.04*v})}[1568,2093,2637].forEach((f,i)=>tone(f,{t:t+.42+i*.06,d:.3,v:KV*.04}))},
+  l_kpull(n){const k=jit();nz(1200*k,{q:1.4,d:.03,v:KV*.09,a:.003});nz(2200*k,{t:.028,q:2.5,d:.01,v:KV*.035})},
   p_drop(t,low){const f=(low?1500:1900)*(1+(Math.random()-.5)*.06);tone(f,{t,d:.09,f2:f*.35,v:.26,a:.002});tone(f*.5,{t:t+.03,d:.05,v:.05,type:'triangle'})},
   p_bubble(t,low){const f=(low?320:420)*(1+(Math.random()-.5)*.1);tone(f,{t,d:.08,f2:f*3.2,v:.3,a:.002})},
   p_squeak(t,low){const f=(low?1400:1750)*(1+(Math.random()-.5)*.06);tone(f,{t,d:.05,f2:f*1.5,v:.12,type:'square',a:.002});tone(f*1.5,{t:t+.045,d:.06,f2:f*1.1,v:.08,type:'square'})},
@@ -531,7 +541,7 @@ const SFX={
   d_powerup(t=0){for(let i=0;i<8;i++)tone(440*2**(i/4),{t:t+i*.045,d:.06,type:'square',v:.06,a:.001})},
   shelf(n){for(let k=0;k<Math.min(n,8);k++)tone(1500-k*70,{t:k*.035,d:.07,type:'triangle',v:.08,f2:1100-k*60})},
   drop(){tone(900,{d:.08,f2:600,v:.12,type:'triangle'})},
-  lift(n){const f=SFX['l_'+sndLift]||SFX.l_soft;f(n|0)},
+  lift(n){const f=SFX['l_'+effLift()]||SFX.l_soft;f(n|0)},
   // pick-up sounds: kept short and soft, the put sound carries the "one per bead" feel
   l_soft(n){tone(520,{d:.07,f2:700,v:.12,a:.004});if(n>4)tone(780,{t:.05,d:.06,v:.05})},
   l_pong(n){tone(587,{d:.14,f2:880,v:.1,a:.008});tone(1175,{t:.01,d:.08,v:.025})},
@@ -542,13 +552,13 @@ const SFX={
   l_off(){},
   out(t=0){tone(1400,{t,d:.06,type:'triangle',v:.08,f2:900})},
   // one squeaky 'ppyo/kkyo' per bead as it lands; alternates and wobbles a bit so a run sounds like 뾱꾝뾱꾝뾰꾝
-  ppyok(t=0,low=0){const f=(low?1050:1320)*(1+(Math.random()-.5)*.05);tone(f*.55,{t,d:.06,f2:f*1.3,v:.24,a:.002});tone(f*2.1,{t:t+.01,d:.035,type:'triangle',v:.04})},
+  ppyok(t=0,low=0){const f=(low?1050:1320)*(1+(Math.random()-.5)*.05);tone(f*.55,{t,d:.06,f2:f*1.3,v:.24,a:.002})},
   bbyo(k,t=0,low=0){const base=(k%2?1180:1480)*(1+(Math.random()-.5)*.12)*(low?.8:1)*(1+Math.min(k,24)*.006);tone(base*.6,{t,d:.055,f2:base*1.35,v:.2,a:.003});tone(base*2.2,{t:t+.012,d:.04,type:'triangle',v:.035})},
   pop(n,t=0){const f=PENT[Math.min(n,PENT.length-1)];tone(f*.55,{t,d:.09,f2:f*1.7,v:.3});tone(f*2,{t:t+.035,d:.14,type:'triangle',v:.06})},
   wrong(){tone(392,{d:.16,type:'triangle',v:.18,f2:330});tone(330,{t:.13,d:.24,type:'triangle',v:.16,f2:247})},
   boop(){tone(660,{d:.1,f2:480,v:.14})},
   hole(){tone(520,{d:.12,f2:300,v:.15,type:'triangle'})},
-  ui(){if(theme==='keyboard'){nz(1100*jit(),{q:1.4,d:.025,v:.09,a:.003});return}tone(950,{d:.05,v:.1,f2:1150})},
+  ui(){if(theme==='keyboard'){nz(1100*jit(),{q:1.4,d:.025,v:.2,a:.003});return}tone(950,{d:.05,v:.1,f2:1150})},
   // 뾰로롱~ : three quick rising chirps and a sparkly tail, played when a colour is finished
   ppyorong(t=0){[[880,1320],[1175,1760],[1568,2350]].forEach(([a,b],i)=>{tone(a,{t:t+i*.075,d:.11,f2:b,v:.16,a:.004});tone(b*1.5,{t:t+i*.075+.02,d:.08,type:'triangle',v:.04})});tone(2093,{t:t+.24,d:.45,type:'triangle',v:.09,f2:2349});for(let i=0;i<5;i++)tone(2600+Math.random()*1400,{t:t+.28+i*.06,d:.12,v:.035})},
   plus(){[784,988,1175,1568].forEach((f,i)=>tone(f,{t:i*.06,d:.14,type:'triangle',v:.13}))},
@@ -576,7 +586,12 @@ const fracFor=l=>l<=1?8:[5,2,8,4,10,3,7,1,9,6][(l*3)%10]; // clump size jumps ar
 /* ---------- board render ---------- */
 const sprites=new Map();
 /* ---------- bead designs ---------- */
-const STYLES=[['gloss','동글 광택'],['jelly','말랑 젤리'],['gem','보석 컷'],['flat','납작 펄러'],['pearl','진주'],['heart','하트 비즈'],['star','별 비즈'],['flower','꽃 비즈'],['candy','캔디 줄무늬'],['glitter','반짝이 펄'],['kc','동글 키캡'],['kcc','체리 키캡'],['kcj','젤리 키캡'],['kcl','납작 키캡']];
+const STYLES=[['gloss','동글 광택'],['jelly','말랑 젤리'],['gem','보석 컷'],['heart','하트 비즈'],['star','별 비즈'],['flower','꽃 비즈'],['kc','동글 키캡'],['kcj','젤리 키캡']];
+// "special beads" (keycap now; gem cut and glass later) are a bundle: design + pick-up + put + finish sounds.
+// Ordinary beads pick their put / finish sounds from the ordinary lists.
+const KEYPUTS=['k_cream','k_blue','k_silent'],NORMPUTS=['ppyok','bubble','bell','marimba'];
+const putGroup=()=>isKC(style)?KEYPUTS:NORMPUTS,doneGroup=()=>isKC(style)?['k_roll']:['chime','musicbox'];
+const effPut=()=>{const G=putGroup().filter(k=>has(k));return G.includes(sndPut)?sndPut:G[0]},effDone=()=>{const G=doneGroup().filter(k=>has(k));return G.includes(sndDone)?sndDone:G[0]},effLift=()=>isKC(style)?'kpull':sndLift;
 const isKC=st=>st==='kc'||st==='kcc'||st==='kcj'||st==='kcl';
 function rrect(g,x,y,w,h,q){g.moveTo(x+q,y);g.arcTo(x+w,y,x+w,y+h,q);g.arcTo(x+w,y+h,x,y+h,q);g.arcTo(x,y+h,x,y,q);g.arcTo(x,y,x+w,y,q);g.closePath()}
 let style='gloss';
@@ -640,7 +655,7 @@ function paintBead(g,m,r,hex,st){
 }
 // beads already in their right spot are drawn plainer so the ones still to move stand out
 let placedLook='noshadow';
-const PLACED=[['noshadow','그림자만 없앰'],['matte','광택 없이 납작'],['sunk','쏙 들어간'],['soft','반투명'],['rim','테두리만 반짝'],['off','구분 안 함']];
+const PLACED=[['noshadow','그림자만 없앰'],['matte','광택 없이 납작'],['soft','반투명'],['off','구분 안 함']];
 function placedSprite(ci,r){const k='P'+placedLook+style+ci+'_'+r;if(sprites.has(k))return sprites.get(k);const c=document.createElement('canvas'),s=Math.ceil(r*2.2+2),m=s/2,g=c.getContext('2d'),hex=PAL[ci][1],sh=['gem','heart','star','flower'].includes(style)||isKC(style)?style:'gloss';c.width=c.height=s;
   if(placedLook==='noshadow'){NS=true;try{paintBead(g,m,r,hex,style)}finally{NS=false}}
   else if(placedLook==='matte'){shapePath(g,sh,m,m,r*.96);g.fillStyle=hex;g.fill()}
@@ -681,6 +696,7 @@ function drawGrid(canvas,w,h,cells,live){
       const k=live?S.tgt[i]:ci,X=cx+ox;
       if(isKC(style)){drawSwitch(g,X,cy,r,k);continue}g.fillStyle=SOCK[k];holePath(g,X,cy,r*1.02);g.fill(); // hole has the same shape as the bead style in use
       g.fillStyle=BGC[k];g.globalAlpha=.55;holePath(g,X,cy+c*.035,r*.86);g.fill();g.globalAlpha=1;continue}
+    if(an&&an.type==='pop'&&isKC(style)){const t=(now-an.t0)/(an.d||300);if(t>=0&&t<.75)drawSwitch(g,cx,cy,r,live?S.tgt[i]:ci,t<.3?0:t<.55?(t-.3)/.25:Math.max(0,1-(t-.55)/.2))}
     let oy=0;if(live&&selSet&&selSet.has(i)){const p=Math.min(1,(now-(sel.t0||0))/380),b=1+2.7*(p-1)**3+1.7*(p-1)**2;sc*=1+.16*b;oy=-c*.1*b;g.fillStyle='rgba(60,20,45,.22)';g.beginPath();g.ellipse(cx,cy+c*.2,r*.8,r*.35,0,0,7);g.fill()}
     const sp=live&&placedLook!=='off'&&ci===S.tgt[i]&&!(an&&an.type==='pop')?placedSprite(ci,rs):sprite(ci,rs),sz=sp.width/dpr*sc,dw=sz*kx,dh=sz*ky;g.drawImage(sp,cx-dw/2+ox,cy+sz/2-dh+oy+kd,dw,dh);
     if(live&&shines.length)for(const sh of shines){if(S.tgt[i]!==sh.c)continue;const t=(now-sh.t0-(x+y)*22)/520;if(t<=0||t>=1)continue;const a=Math.sin(t*Math.PI);
@@ -692,11 +708,14 @@ function drawGrid(canvas,w,h,cells,live){
 }
 // the board canvas fills the whole play area (top bar to shelf), so zooming in uses the full screen, not just the picture's box
 let baseC=10;
-function drawSwitch(g,x,y,r,k){const a=r*.8,q=a*.2;
-  g.save();g.beginPath();rrect(g,x-a,y-a,a*2,a*2,q);g.clip();g.fillStyle='rgba(255,255,255,.72)';g.fillRect(x-a,y-a,a*2,a*1.04);g.fillStyle='rgba(40,30,50,.5)';g.fillRect(x-a,y+a*.04,a*2,a);g.restore();
-  g.strokeStyle='rgba(0,0,0,.18)';g.lineWidth=Math.max(1,r*.06);g.beginPath();rrect(g,x-a,y-a,a*2,a*2,q);g.stroke();
-  g.fillStyle='rgba(255,255,255,.32)';g.beginPath();rrect(g,x-a*.68,y-a*.72,a*1.36,a*1.36,q*.8);g.fill();
-  const L=a*.58,T=a*.2;g.fillStyle=SOCK[k];g.fillRect(x-T/2,y-a*.08-L/2,T,L);g.fillRect(x-L/2,y-a*.08-T/2,L,T)}
+function drawSwitch(g,x,y,r,k,p=0){const a=r*.8,q=a*.2,dy=a*.14*p,sy=1-.1*p; // p: 0 = up, 1 = pushed down by a keycap
+  g.save();g.translate(x,y+dy);g.scale(1,sy);
+  g.fillStyle='rgba(40,30,50,.34)';g.beginPath();rrect(g,-a,-a,a*2,a*2,q);g.fill();
+  g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=Math.max(1,r*.06);g.beginPath();rrect(g,-a,-a,a*2,a*2,q);g.stroke();
+  g.fillStyle='rgba(0,0,0,.14)';g.beginPath();rrect(g,-a*.66,-a*.66,a*1.32,a*1.32,q*.8);g.fill();
+  const L=a*.62*(1-.25*p),T=a*.22;g.fillStyle=PAL[k][1];g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=Math.max(1,r*.04);
+  g.fillRect(-T/2,-L/2,T,L);g.fillRect(-L/2,-T/2,L,T);g.strokeRect(-T/2,-L/2,T,L);g.strokeRect(-L/2,-T/2,L,T);g.fillRect(-T/2+.5,-T/2,T-1,T);
+  g.restore()}
 function fit(){const W=Math.floor(wrap.clientWidth),H=Math.floor(wrap.clientHeight);if(!W||!H)return;baseC=Math.min(W/S.w,H/S.h);if(cv.style.width!==W+'px'){cv.style.width=W+'px';cv.style.height=H+'px'}clampView()}
 function drawBoard(){if(S)fit();if(S)drawGrid(cv,S.w,S.h,peek?S.tgt:S.cur,!peek)}
 let looping=false;
@@ -973,8 +992,10 @@ function renderSnds(){if($('cur-styles'))setTimeout(renderMenuCur);
   const lockN=a=>a.filter(([k])=>!has(k)).length,hint=n=>n?`<span class="lockHint">🔒 ${n}개는 뽑기에서</span>`:'';
   $('sndLift').innerHTML=LIFTS.map(([k,n])=>`<button data-k="${k}" class="${k===sndLift?'on':''}">${n}</button>`).join('');
   $('sndLift').querySelectorAll('button').forEach(b=>b.onclick=()=>{ac();sndLift=b.dataset.k;save();renderSnds();SFX.lift(5)});
-  $('sndPut').innerHTML=PUTS.filter(([k])=>has(k)).map(([k,n])=>`<button data-k="${k}" class="${k===sndPut?'on':''}">${n}</button>`).join('')+hint(lockN(PUTS));
-  $('sndDone').innerHTML=DONES.filter(([k])=>has(k)).map(([k,n])=>`<button data-k="${k}" class="${k===sndDone?'on':''}">${n}</button>`).join('')+hint(lockN(DONES));
+  const kc=isKC(style),pg=PUTS.filter(([k])=>putGroup().includes(k)),dg=DONES.filter(([k])=>doneGroup().includes(k)),tip=kc?'<span class="lockHint">키캡 특수비즈 전용 소리</span>':'';
+  $('sndPut').innerHTML=tip+pg.filter(([k])=>has(k)).map(([k,n])=>`<button data-k="${k}" class="${k===effPut()?'on':''}">${n}</button>`).join('')+hint(lockN(pg));
+  $('sndDone').innerHTML=tip+dg.filter(([k])=>has(k)).map(([k,n])=>`<button data-k="${k}" class="${k===effDone()?'on':''}">${n}</button>`).join('')+hint(lockN(dg));
+  $('liftSec').hidden=kc;
   $('themes').innerHTML=THEMES.filter(([k])=>has(k)).map(([k,n,c])=>`<button data-k="${k}" class="${k===theme?'on':''}"><i style="background:${c}"></i>${n}</button>`).join('')+hint(lockN(THEMES));
   const okS=([k])=>k==='base'||owned.includes('sh:'+k),okE=([k])=>k==='base'||owned.includes('fx:'+k);
   $('shelves').innerHTML=SHELVES.filter(okS).map(([k,n,c])=>`<button data-k="${k}" class="${k===shelf?'on':''}"><i style="background:${c}"></i>${n}</button>`).join('')+hint(SHELVES.filter(x=>!okS(x)).length);
@@ -988,15 +1009,16 @@ function renderSnds(){if($('cur-styles'))setTimeout(renderMenuCur);
   $('sndDone').querySelectorAll('button').forEach(b=>b.onclick=()=>{ac();sndDone=b.dataset.k;save();renderSnds();SFX.done()})}
 function renderMenuCur(){const nm=(L,k)=>(L.find(x=>x[0]===k)||[,''])[1];
   $('cur-styles').textContent=nm(STYLES,style);$('cur-placed').textContent=nm(PLACED,placedLook);$('cur-themes').textContent=nm(THEMES,theme);$('cur-shelves').textContent=nm(SHELVES,shelf);
-  $('cur-effects').textContent=nm(EFFECTS,effect);$('cur-sndLift').textContent=nm(LIFTS,sndLift);$('cur-sndPut').textContent=nm(PUTS,sndPut);$('cur-sndDone').textContent=nm(DONES,sndDone)}
+  $('cur-effects').textContent=nm(EFFECTS,effect);$('cur-sndLift').textContent=nm(LIFTS,sndLift);$('cur-sndPut').textContent=nm(PUTS,effPut());$('cur-sndDone').textContent=nm(DONES,effDone())}
 function renderStyles(){renderSnds();renderMenuCur();const box=$('styles'),ls=STYLES.filter(([k])=>!has(k)).length;box.innerHTML=STYLES.filter(([k])=>has(k)).map(([k,n])=>`<button data-st="${k}" class="${k===style?'on':''}"><canvas width="144" height="52"></canvas>${n}</button>`).join('')+(ls?`<span class="lockHint">🔒 ${ls}개는 뽑기에서</span>`:'');
   box.querySelectorAll('button[data-st]').forEach(b=>{const g=b.firstChild.getContext('2d');[6,12,2].forEach((ci,j)=>g.drawImage(sprite(ci,20,b.dataset.st),j*48+1,1));b.onclick=()=>{style=b.dataset.st;SFX.ppyok();SFX.ppyok(.09);save();renderStyles();renderTray();drawBoard()}})}
 $('bMenu').onclick=()=>{SFX.ui();renderStyles();$('bBack').hidden=!(S&&S.photo);$('menuOv').hidden=false};
 $('menuClose').onclick=()=>{SFX.ui();$('menuOv').hidden=true};
+document.querySelectorAll('.mtabs button').forEach(b=>b.onclick=()=>{SFX.ui();document.querySelectorAll('.mtabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==b.dataset.tab)});
 // one tap sets: keyboard ASMR (keycaps, switch sounds, keyboard theme) or back to the original beads. Each piece can still be changed on its own below.
 const setPack=(st,put,lift,dn,th,msg)=>{ac();style=st;sndPut=put;sndLift=lift;sndDone=dn;theme=th;applyTheme();save();renderStyles();renderTray();drawBoard();for(let i=0;i<3;i++)SFX.put(i*.13);toast(msg)};
 $('bKbd').onclick=()=>setPack('kc','k_cream','kpull','k_roll','keyboard','키보드 ASMR 모드!');
-$('bOrig').onclick=()=>setPack('gloss','ppyok','soft','ppyorong','base','기본 비즈로 돌아왔어');
+$('bOrig').onclick=()=>setPack('gloss','ppyok','soft','chime','base','기본 비즈로 돌아왔어');
 $('menuOv').addEventListener('click',e=>{if(e.target.id==='menuOv')$('menuOv').hidden=true});
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
 function renderWin(){const fin=!!(S&&S.finished);$('winPanel').hidden=!fin;document.querySelector('.traySec').hidden=fin;if(fin)bounce($('winPanel'))}
