@@ -539,7 +539,7 @@ function nz(f,o={}){if(muted)return;const c=ac();if(!c)return;o={...o,v:(o.v??.3
 function tone(f,o={}){if(muted)return;const c=ac();if(!c)return;o={...o,v:(o.v??.25)*SG};const{t=0,d=.12,type='sine',v=.25,f2=0,a=.006}=o,s=c.currentTime+t,os=c.createOscillator(),g=c.createGain();os.type=type;os.frequency.setValueAtTime(f,s);if(f2)os.frequency.exponentialRampToValueAtTime(f2,s+d*.8);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+a);g.gain.exponentialRampToValueAtTime(.0001,s+d);os.connect(g);g.connect(master);os.start(s);os.stop(s+d+.03)}
 const PENT=[523,587,659,784,880,1047,1175,1319,1568,1760,2093];
 // selectable sound sets (menu): one sound per bead placed, and one for finishing a colour
-const PUTS=[['mm_chew','몰캉 쫀득'],['mm_peel','쫀득 떼기'],['k_cream','크림 도각'],['k_blue','청축'],['k_silent','저소음'],['k_brown','갈축'],['k_pebble','자갈 또각'],['k_pebble2','자갈 또각 + 딸깍'],['g_ssok','보석함 쏙'],['g_ttak','수정 딱'],['gl_jjal','유리구슬 짤랑'],['gl_ttok','맑은 똑'],['s_sand','모래 서걱'],['ppyok','뾱'],['bubble','뽁 버블'],['bell','딸랑 방울'],['marimba','통 마림바']];
+const PUTS=[['mm_chew','몰캉 쫀득'],['k_cream','크림 도각'],['k_blue','청축'],['k_silent','저소음'],['k_brown','갈축'],['k_pebble','자갈 또각'],['k_pebble2','자갈 또각 + 딸깍'],['g_ssok','보석함 쏙'],['g_ttak','수정 딱'],['gl_jjal','유리구슬 짤랑'],['gl_ttok','맑은 똑'],['s_sand','모래 서걱'],['ppyok','뾱'],['bubble','뽁 버블'],['bell','딸랑 방울'],['marimba','통 마림바']];
 const DONES=[['mm_chewy','쫀득쫀득'],['k_roll','다다닥 띵'],['g_set','보석 세팅 반짝'],['gl_wind','유리 풍경'],['s_stones','조약돌 탑'],['chime','반짝 종소리'],['musicbox','오르골']];
 const LIFTS=[['kpull','키캡 뽑기'],['soft','톡 살짝'],['pong','퐁 동글'],['wood','똑 나무'],['blip','뽀글 방울'],['twinkle','띵 반짝'],['orig','또로롱 (예전)'],['off','소리 없음']];
 let sndLift='soft',sndPut='ppyok',sndDone='chime',gems=0,owned=[],theme='base',shelf='base',effect='base',cleared=[];
@@ -629,8 +629,7 @@ const ip=f=>[1,2.32,3.86].map((m,i)=>[f*m,[1,.45,.2][i]]);  // inharmonic crysta
 const crk=(t,n,dur,f0,f1,v,late=0)=>{for(let i=0;i<n;i++){const r=Math.random(),u=late?Math.sqrt(Math.random()):Math.random();nz(f0+r*(f1-f0),{t:t+u*dur,q:2.5,d:.003+Math.random()*.005,v:v*(.4+Math.random()*.6),a:.0004})}};
 const sq=(t,f,d,v,a=.01)=>nz(f,{t,q:.6,d,v,type:'lowpass',a});
 return{
-  p_mm_chew:t=>{const k=J(),v=V();sq(t,520*k,.08,.3*v);crk(t,14,.08,3000,6000,.05*v)},
-  p_mm_peel:t=>{const k=J(),v=V();sq(t,550*k,.06,.26*v);crk(t+.02,10,.05,3500,6500,.05*v);nz(1800*k,{t:t+.07,q:1.5,d:.012,v:.08*v,a:.001})},
+  p_mm_chew:t=>{const k=J(),v=V();sq(t,680*k,.08,.1*v,.02);crk(t,16,.08,3000,6000,.058*v)}, // 미리보기 A1 (첫 '둥' 작게)
   l_mm_pok:t=>{const k=J();nz(650*k,{t,q:.6,d:.09,v:.22,type:'lowpass',a:.02})},
   d_mm_chewy:t=>{[0,.2].forEach(dt=>{sq(t+dt,500,.08,.28,.02);crk(t+dt+.02,14,.08,3000,6000,.05,1);nz(1700,{t:t+dt+.11,q:1.5,d:.012,v:.07,a:.001})})},
   p_k_cream:t=>{t+=.07;const v=V();snap(t,v);const k=J();nz(1000*k,{t:t+.05,q:1.6,d:.04,v:KV*.13*v,a:.003});nz(620*k,{t:t+.052,q:1,d:.035,v:KV*.08*v,a:.003})},
@@ -654,7 +653,7 @@ return{
 };})();
 for(const k in PVS)SFX[k]=k[0]==='l'?()=>PVS[k](0):(t=0)=>PVS[k](t);
 // loudness trims, measured so every put / pick-up / finish / UI sound plays at about the same loudness
-const LOUD=/*LOUD*/{p_ppyok:0.9,p_k_red:2.55,p_k_type:1.33,d_k_roll:0.36,l_kpull:3.73,p_drop:0.52,p_bubble:0.64,p_squeak:0.99,p_marimba:0.41,p_coin:1.11,p_meow:0.98,p_spring:1.13,p_bell:0.6,d_musicbox:0.34,d_fanfare:0.54,d_ppyorong:0.53,d_chime:0.31,d_harp:0.38,d_tada:0.36,d_powerup:1.33,l_soft:1.61,l_pong:1.3,l_wood:2.35,l_blip:2.07,l_twinkle:1.75,l_orig:1.57,wrong:0.71,boop:1.14,ui:1.65,magic:0.76,win:0.37,p_mm_chew:3.44,p_mm_peel:3.67,l_mm_pok:3.13,d_mm_chewy:2.25,p_k_cream:2.18,p_k_blue:2.23,p_k_silent:1.19,p_k_brown:2.41,p_k_pebble:1.97,p_k_pebble2:1.91,p_g_ssok:1.51,p_g_ttak:0.81,p_gl_jjal:0.63,p_gl_ttok:0.7,p_s_sand:1.7,l_g_rattle:2.73,l_g_shine:1.63,l_gl_jjal:1.72,l_s_swish:2.64,d_g_set:0.54,d_gl_wind:0.44,d_s_stones:0.71,gs_tick:1.51,gs_rattle:2.31,gs_plop:0.56,gs_tap:0.9,gs_open:0.37,gs_tease:0.73,gs_reveal_nor:0.37,gs_reveal_rare:0.37,gs_reveal_leg:0.34}/*/LOUD*/;
+const LOUD=/*LOUD*/{p_ppyok:0.9,p_k_red:2.55,p_k_type:1.33,d_k_roll:0.36,l_kpull:3.73,p_drop:0.52,p_bubble:0.64,p_squeak:0.99,p_marimba:0.41,p_coin:1.11,p_meow:0.98,p_spring:1.13,p_bell:0.6,d_musicbox:0.34,d_fanfare:0.54,d_ppyorong:0.53,d_chime:0.31,d_harp:0.38,d_tada:0.36,d_powerup:1.33,l_soft:1.61,l_pong:1.3,l_wood:2.35,l_blip:2.07,l_twinkle:1.75,l_orig:1.57,wrong:0.71,boop:1.14,ui:1.65,magic:0.76,win:0.37,p_mm_chew:5.8,l_mm_pok:3.13,d_mm_chewy:2.25,p_k_cream:2.18,p_k_blue:2.23,p_k_silent:1.19,p_k_brown:2.41,p_k_pebble:1.97,p_k_pebble2:1.91,p_g_ssok:1.51,p_g_ttak:0.81,p_gl_jjal:0.63,p_gl_ttok:0.7,p_s_sand:1.7,l_g_rattle:2.73,l_g_shine:1.63,l_gl_jjal:1.72,l_s_swish:2.64,d_g_set:0.54,d_gl_wind:0.44,d_s_stones:0.71,gs_tick:1.51,gs_rattle:2.31,gs_plop:0.56,gs_tap:0.9,gs_open:0.37,gs_tease:0.73,gs_reveal_nor:0.37,gs_reveal_rare:0.37,gs_reveal_leg:0.34}/*/LOUD*/;
 for(const k of Object.keys(SFX)){const f=SFX[k];if(typeof f!=='function')continue;SFX[k]=function(...a){if(SGon||!LOUD[k])return f.apply(this,a);SG=LOUD[k];SGon=true;try{return f.apply(this,a)}finally{SG=1;SGon=false}}}
 /* ---------- board render ---------- */
 const sprites=new Map();
@@ -673,7 +672,7 @@ const BUNDLE={
   gem:{puts:['g_ssok','g_ttak'],done:['g_set'],lift:p=>p==='g_ttak'?'g_shine':'g_rattle'}, // each gem put sound brings its own pick-up sound
   glass:{puts:['gl_jjal','gl_ttok'],done:['gl_wind'],lift:()=>'gl_jjal'},
   sea:{puts:['s_sand'],done:['s_stones'],lift:()=>'s_swish'},
-  mm:{puts:['mm_chew','mm_peel'],done:['mm_chewy'],lift:()=>'mm_pok'}}; // marshmallow: listed with ordinary beads but has its own sounds
+  mm:{puts:['mm_chew'],done:['mm_chewy'],lift:()=>'mm_pok'}}; // marshmallow: listed with ordinary beads but has its own sounds
 const putGroup=()=>BUNDLE[famOf(style)].puts,doneGroup=()=>BUNDLE[famOf(style)].done;
 const effPut=()=>{const G=putGroup().filter(k=>has(k));return G.includes(sndPut)?sndPut:G[0]},effDone=()=>{const G=doneGroup().filter(k=>has(k));return G.includes(sndDone)?sndDone:G[0]},effLift=()=>{const b=BUNDLE[famOf(style)];return b.lift?b.lift(effPut()):sndLift};
 const isKC=st=>famOf(st)==='kc'||st==='kcc'||st==='kcl';

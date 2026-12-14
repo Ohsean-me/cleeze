@@ -534,7 +534,7 @@ function check(p, g) {
   const mx = Math.max(...Object.values(cnt)) / t;
   const warn = [];
   if (mx > .45) warn.push('한 색 ' + Math.round(mx * 100) + '%');
-  if (p.w / p.h > 1.25) warn.push('가로로 김');
+  if (g.w / g.h > 1.25) warn.push('가로로 김');
   if (t < 30) warn.push('비즈 ' + t);
   return { t, colors: Object.keys(cnt).length, warn };
 }
@@ -550,9 +550,43 @@ function balance(g, lim = .43) {
     cells.sort((a, b) => b[0] - a[0]).slice(0, need).forEach(([, i]) => (g.a[i] = SHADE[top] ?? GY));
   }
 }
+// look (user's reference, 12-15): bigger boards, a dark outline in the subject's own darker tone, and a soft
+// two-tone or dotted background on about half of the pictures. Small "breather" pictures stay small and plain.
+const OUTC = { [R]: BU, [PK]: BU, [SP]: PK, [BU]: BK, [Y]: BR, [O]: BR, [CR]: BR, [BE]: BR, [BR]: BU, [GR]: DG, [MI]: DG, [DG]: BK, [SK]: NV, [BL]: NV, [LV]: PU, [PU]: NV, [NV]: BK, [W]: DGY, [GY]: DGY, [DGY]: BK, [BK]: BK };
+const BGS = [[CR, BE], [SP, CR], [LV, W], [SK, W], [MI, CR], [CR, SP], [BE, CR], [W, SK]];
+function stylize(g, no) {
+  const W = g.w, H = g.h, a = g.a;
+  // outline: empty cells next to the picture (8 ways) take the darker tone of their most common neighbour
+  const add = [];
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    if (a[j * W + i] >= 0) continue; const cnt = {};
+    for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) { const c = g.cget(i + u, j + v); if (c >= 0) cnt[c] = (cnt[c] || 0) + (u && v ? 1 : 2); }
+    const top = Object.keys(cnt).sort((x, y) => cnt[y] - cnt[x])[0];
+    if (top != null) add.push([j * W + i, OUTC[top] ?? BK]);
+  }
+  add.forEach(([i, c]) => (a[i] = c));
+  if (no < 0 || hash(no, 7, 3) > .55) return; // about half keep a plain (empty) background
+  const used = {}; a.forEach(c => c >= 0 && (used[c] = (used[c] || 0) + 1)); const n = a.filter(c => c >= 0).length;
+  const ok = BGS.filter(([x, y]) => (used[x] || 0) < n * .06 && (used[y] || 0) < n * .12);
+  const [A, B] = (ok.length ? ok : BGS)[Math.floor(hash(no, 1, 1) * (ok.length || BGS.length))];
+  const empty = a.filter(c => c < 0).length, total = W * H, kind = hash(no, 2, 2) < .5 ? 'two' : 'dots';
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    if (a[j * W + i] >= 0) continue;
+    if (kind === 'two') a[j * W + i] = j > H * .62 + Math.sin(i * .5) * .8 ? B : A;
+    else a[j * W + i] = ((i % 4 === 1 && j % 4 === 1) || (i % 4 === 3 && j % 4 === 3)) ? B : A;
+  }
+  // keep the background colour under the limit: sprinkle the second colour more if needed
+  let cA = a.filter(c => c === A).length;
+  for (let k = 0; cA > total * .42 && k < 6; k++) for (let j = 0; j < H && cA > total * .42; j++) for (let i = 0; i < W && cA > total * .42; i++)
+    if (a[j * W + i] === A && hash(i, j, k + 11) < .25) { a[j * W + i] = B; cA--; }
+}
+const scaleOf = p => p.w * p.h < 130 ? 1 : p.w * p.h > 520 ? 1 : 1.3;
 const out = [];
 for (const p of L) {
-  const g = G(p.w, p.h); p.f(g); balance(g); p.g = g; p.info = check(p, g);
+  const s = scaleOf(p), plain = p.w * p.h < 130, full = (() => { const t = G(p.w, p.h); p.f(t); return t.a.every(c => c >= 0); })();
+  const g = G(p.w, p.h, s, plain || full ? 0 : 1); p.f(g); balance(g);
+  if (!plain && !full) stylize(g, s === 1 ? -1 : p.no);
+  balance(g); p.g = g; p.info = check(p, g);
   out.push(p);
 }
 const rgb = PAL.map(h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)));
@@ -573,10 +607,10 @@ if (!args.includes('--dry')) {
     fs.writeFileSync(path.join(dir, pre + p.name + '.png'), PNG.sync.write(toPNG(p.g)));
   }
 }
-for (const p of out) console.log(p.no, p.name, p.w + 'x' + p.h, p.info.t, p.info.colors + '색', p.info.warn.join(' '));
+for (const p of out) console.log(p.no, p.name, p.g.w + 'x' + p.g.h, p.info.t, p.info.colors + '색', p.info.warn.join(' '));
 const si = args.indexOf('--sheet');
 if (si >= 0) {
-  const S = 8, cols = 8, cw = 42 * S, ch = 36 * S, rows = Math.ceil(out.length / cols);
+  const S = 6, cols = 8, cw = 42 * S, ch = 40 * S, rows = Math.ceil(out.length / cols);
   const sheet = new PNG({ width: cols * cw, height: rows * ch }); sheet.data.fill(235);
   out.forEach((p, k) => {
     const src = toPNG(p.g, S, [214, 210, 220]), ox = (k % cols) * cw + 4, oy = Math.floor(k / cols) * ch + 4;

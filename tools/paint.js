@@ -18,44 +18,50 @@ function inPoly(x, y, pts) {
   return ins;
 }
 
-function G(w, h) {
-  const a = new Array(w * h).fill(-1);
+// s = scale (design pixel -> s cells), pad = empty cells added round the edge (room for an outline)
+function G(w, h, s = 1, pad = 0) {
+  const W = Math.round(w * s) + 2 * pad, H = Math.round(h * s) + 2 * pad;
+  const a = new Array(W * H).fill(-1);
+  const dx = i => (i - pad + .5) / s, cell = v => Math.floor(v * s) + pad;
   const g = {
-    w, h, a,
-    get: (x, y) => (x >= 0 && y >= 0 && x < w && y < h ? a[y * w + x] : -1),
-    set(x, y, c) { if (x >= 0 && y >= 0 && x < w && y < h) a[y * w + x] = c; return g; },
-    // paint every cell whose centre passes test; `on` (optional) limits it to cells that currently hold one of these colours (-1 = empty)
+    w: W, h: H, a, s, pad,
+    // get/set use design coordinates (integer design pixels)
+    get: (x, y) => { const i = cell(x + .5), j = cell(y + .5); return i >= 0 && j >= 0 && i < W && j < H ? a[j * W + i] : -1; },
+    set(x, y, c) { for (let j = cell(y); j < Math.max(cell(y + 1), cell(y) + 1); j++) for (let i = cell(x); i < Math.max(cell(x + 1), cell(x) + 1); i++) if (i >= 0 && j >= 0 && i < W && j < H) a[j * W + i] = c; return g; },
+    cget: (i, j) => (i >= 0 && j >= 0 && i < W && j < H ? a[j * W + i] : -1),
+    // paint every cell whose centre passes test(x, y, designX, designY); `on` limits it to cells holding one of these colours (-1 = empty)
     fill(test, c, on) {
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-        const cur = a[y * w + x];
+      for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+        const cur = a[j * W + i];
         if (on && !on.includes(cur)) continue;
-        if (test(x + .5, y + .5, x, y)) a[y * w + x] = typeof c === 'function' ? c(x + .5, y + .5, cur, x, y) : c;
+        const x = dx(i), y = dx(j);
+        if (test(x, y, Math.floor(x), Math.floor(y))) a[j * W + i] = typeof c === 'function' ? c(x, y, cur, Math.floor(x), Math.floor(y)) : c;
       }
       return g;
     },
     ell: (cx, cy, rx, ry, c, on) => g.fill((x, y) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1, c, on),
     circ: (cx, cy, r, c, on) => g.ell(cx, cy, r, r, c, on),
     ring: (cx, cy, r0, r1, c, on) => g.fill((x, y) => { const d = Math.hypot(x - cx, y - cy); return d >= r0 && d <= r1; }, c, on),
-    // rect over cell indices x0..x1, y0..y1 (inclusive)
-    rect: (x0, y0, x1, y1, c, on) => g.fill((x, y, i, j) => i >= x0 && i <= x1 && j >= y0 && j <= y1, c, on),
+    // rect over design pixels x0..x1, y0..y1 (inclusive)
+    rect: (x0, y0, x1, y1, c, on) => g.fill((x, y) => x >= x0 && x < x1 + 1 && y >= y0 && y < y1 + 1, c, on),
     rrect: (x0, y0, x1, y1, r, c, on) => g.fill((x, y) => {
       const qx = Math.max(x0 + r - x, 0, x - (x1 - r)), qy = Math.max(y0 + r - y, 0, y - (y1 - r));
       return x >= x0 && x <= x1 && y >= y0 && y <= y1 && Math.hypot(qx, qy) <= r;
     }, c, on),
     poly: (pts, c, on) => g.fill((x, y) => inPoly(x, y, pts), c, on),
-    line: (x0, y0, x1, y1, wd, c, on) => g.fill((x, y) => segDist(x, y, x0, y0, x1, y1) <= wd / 2, c, on),
+    line: (x0, y0, x1, y1, wd, c, on) => g.fill((x, y) => segDist(x, y, x0, y0, x1, y1) <= Math.max(wd, 1 / s) / 2, c, on),
     path: (pts, wd, c, on) => { for (let i = 1; i < pts.length; i++) g.line(...pts[i - 1], ...pts[i], wd, c, on); return g; },
-    heart: (cx, cy, s, c, on) => g.fill((x, y) => { const X = (x - cx) / s, Y = -(y - cy) / s + .15; return (X * X + Y * Y - 1) ** 3 - X * X * Y ** 3 <= 0; }, c, on),
+    heart: (cx, cy, sz, c, on) => g.fill((x, y) => { const X = (x - cx) / sz, Y = -(y - cy) / sz + .15; return (X * X + Y * Y - 1) ** 3 - X * X * Y ** 3 <= 0; }, c, on),
     star: (cx, cy, R, r, c, n = 5, rot = -Math.PI / 2, on) => g.fill((x, y) => {
-      let t = Math.atan2(y - cy, x - cx) - rot; const s = 2 * Math.PI / n; t = ((t % s) + s) % s;
-      const k = Math.abs(t - s / 2) / (s / 2); return Math.hypot(x - cx, y - cy) <= r + (R - r) * k;
+      let t = Math.atan2(y - cy, x - cx) - rot; const st = 2 * Math.PI / n; t = ((t % st) + st) % st;
+      const k = Math.abs(t - st / 2) / (st / 2); return Math.hypot(x - cx, y - cy) <= r + (R - r) * k;
     }, c, on),
     // cells of colour `of` (or any filled cell) that touch empty space (4-neighbour) become c
     outline(c, of) {
       const m = [];
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-        const v = a[y * w + x]; if (v < 0 || (of != null && ![].concat(of).includes(v))) continue;
-        if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => g.get(x + dx, y + dy) < 0)) m.push(y * w + x);
+      for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+        const v = a[j * W + i]; if (v < 0 || (of != null && ![].concat(of).includes(v))) continue;
+        if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([u, w]) => g.cget(i + u, j + w) < 0)) m.push(j * W + i);
       }
       m.forEach(i => (a[i] = c)); return g;
     },
