@@ -908,8 +908,8 @@ function tap(i){
     if(sel&&sel.src==='board'&&sel.idx.includes(i)){deselect();return}
     sel={src:'board',color:have,t0:performance.now(),idx:region(i,j=>S.cur[j]===have&&wrong(j))};SFX.lift(sel.idx.length);renderTray();kick();return}
   // empty spot
-  if(!sel){anims.set(i,{type:'shake',t0:performance.now(),d:320});SFX.boop();kick();toast(`여긴 ${PAL[S.tgt[i]][0]} 비즈 자리야`);return}
-  if(S.tgt[i]!==sel.color){anims.set(i,{type:'shake',t0:performance.now(),d:320});SFX.wrong();kick();toast(`여긴 ${PAL[S.tgt[i]][0]} 자리야`);return}
+  if(!sel){anims.set(i,{type:'shake',t0:performance.now(),d:320});kick();toast(`여긴 ${PAL[S.tgt[i]][0]} 비즈 자리야`);return}
+  if(S.tgt[i]!==sel.color){anims.set(i,{type:'shake',t0:performance.now(),d:320});kick();toast(`여긴 ${PAL[S.tgt[i]][0]} 자리야`);return}
   // fill the tapped spot and the connected empty spots of the same colour, nearest first
   const holes=region(i,j=>S.cur[j]<0&&S.tgt[j]===sel.color),n=Math.min(holes.length,sel.idx.length),now=performance.now();
   combo=now-lastOk<1600?Math.min(combo+2,8):0;lastOk=now;
@@ -981,7 +981,7 @@ function playAt(clientX,clientY){const rc=cv.getBoundingClientRect(),c=baseC*vie
   if(!inb(x,y))return;tap(y*S.w+x)}
 
 function win(){
-  if(S.finished)return;S.finished=true;SFX.win();confetti();done++;
+  if(S.finished)return;S.finished=true;confetti();done++;
   if(S.photo&&!S.secret)addToCollection(); // every finished photo board is kept in the collection
   gems+=10; // every finished board pays 10 gems for the gacha
   if(!S.photo&&!cleared.includes(lv))cleared.push(lv);
