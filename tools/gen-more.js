@@ -10,8 +10,22 @@ const L = [];
 const d = (no, name, w, h, f) => L.push({ no, name, w, h, f });
 const eyes = (g, x1, x2, y, c = BK) => g.set(x1, y, c).set(x2, y, c);
 
+
+/* ===== tutorial pictures, levels 1-10 (user 12-15: the first levels must be tutorial-easy, few colours) =====
+   colours grow 3 -> 5 and beads ~30 -> ~120; no colour over ~43% */
+d(1, '분홍 하트', 8, 7, g => { g.heart(4, 3.6, 3.3, PK); g.fill((x, y) => x < 4, SP, [PK]); g.set(2, 2, W).set(2, 3, W).set(3, 2, W); });
+d(2, '노란 별', 11, 11, g => { g.star(5.5, 6, 5.6, 2.5, Y); g.star(5.5, 6, 2.9, 1.3, CR); g.fill((x, y) => x > 5.5, O, [Y]); });
+d(3, '방울토마토', 10, 11, g => { g.circ(5, 6.3, 4.4, R); g.fill((x, y) => x < 4.6 && y < 7, SP, [R]); g.rect(4, 0, 5, 2, GR); g.rect(2, 2, 7, 2, GR); });
+d(4, '뭉게구름', 12, 9, g => { g.circ(4, 5, 3, W); g.circ(7.5, 4, 3.4, W); g.circ(9.5, 6, 2.4, W); g.rect(1, 6, 11, 7, W); g.fill((x, y) => y > 5.6, SK, [W]); g.rect(3, 8, 9, 8, BL); });
+d(5, '꼬마 물고기', 12, 11, g => { g.ell(5, 5.5, 4.6, 3.8, O); g.fill((x, y) => y > 5.6, Y, [O]); g.poly([[8.6, 5.5], [11.9, 1.6], [11.9, 9.4]], PK); g.set(3, 4, BK); });
+d(6, '딸기 콘', 10, 14, g => { g.circ(5, 4, 4, PK); g.fill((x, y) => y < 3, SP, [PK]); g.poly([[1, 6.5], [9, 6.5], [5, 13.8]], BE); g.fill((x, y, i, j) => (i + j) % 3 === 0, BR, [BE]); g.set(3, 2, W).set(4, 1, W); });
+d(7, '아기 오리', 12, 12, g => { g.circ(4.5, 4, 3, Y); g.ell(6.5, 8.2, 5, 3.2, Y); g.fill((x, y) => y > 8.6, O, [Y]); g.rect(0, 3, 1, 4, O); g.set(3, 3, BK); g.rect(0, 11, 11, 11, SK); g.fill((x, y) => y > 10.6, SK); });
+d(8, '꼬마 집', 12, 12, g => { g.poly([[6, .5], [11.5, 5.5], [.5, 5.5]], R); g.rect(1, 5, 10, 11, BE); g.rect(5, 7, 6, 11, BR); g.rect(2, 7, 3, 8, SK); g.rect(8, 7, 9, 8, SK); g.fill((x, y) => y > 3.6 && y < 5.5, R, [R]); });
+d(9, '꽃 한 송이', 12, 14, g => { [[0, -2.6], [2.5, -.8], [1.6, 2.1], [-1.6, 2.1], [-2.5, -.8]].forEach(([a, b]) => g.circ(6 + a, 4.6 + b, 2, PK)); g.circ(6, 4.6, 1.5, Y); g.rect(5.5, 7, 6.4, 13, GR); g.ell(3.5, 10.5, 2.2, 1, GR); g.ell(8.6, 9.8, 2.2, 1, DG); g.fill((x, y) => y > 4.6, SP, [PK]); });
+d(10, '무지개 구름', 14, 12, g => { [[R, 6.5], [Y, 5.2], [GR, 3.9], [BL, 2.6]].forEach(([c, r]) => g.fill((x, y) => y < 8 && Math.hypot(x - 7, y - 8) <= r && Math.hypot(x - 7, y - 8) > r - 1.4, c)); g.circ(2.5, 8.5, 2.3, W); g.circ(11.5, 8.5, 2.3, W); g.circ(4, 9.4, 1.8, W); g.circ(10, 9.4, 1.8, W); });
+
 /* ===== replacements for wide pictures (same level number) ===== */
-d(5, '회전목마', 26, 30, g => {
+d('회전목마', '회전목마', 26, 30, g => {
   g.poly([[13, 0.5], [1, 9], [25, 9]], PK);
   g.fill((x, y) => Math.floor((Math.atan2(y - 0.5, x - 13) + Math.PI) / Math.PI * 14) % 2 === 0, W, [PK]);
   g.rect(1, 9, 24, 10, Y); g.fill((x, y, i, j) => j === 10 && i % 2 === 0, O, [Y]);
@@ -159,7 +173,10 @@ d(103, '스마트폰', 14, 24, g => {
 });
 
 /* ===== 50 new pictures (levels 136~185) ===== */
-let n = 136; const nd = (name, w, h, f) => d(n++, name, w, h, f);
+// 12-15: levels 1-10 became tutorial pictures; the old pictures 1-10 moved into the slots of these 10 (dropped) new ones
+const DROP = { '립스틱': '딸기', '칫솔': '작은 선물', '양파': '아기 병아리', '가지': '꽃다발', '신호등': '회전목마', '향수병': '무당벌레', '손거울': '아기 돼지', '브로콜리': '꼬마 유령', '귀마개': '세 단 아이스크림', '머리빗': '체리' };
+const MOVED = {};
+let n = 136; const nd = (name, w, h, f) => { const no = n++; if (DROP[name]) MOVED[DROP[name]] = no; else d(no, name, w, h, f); };
 nd('우체통', 16, 22, g => {
   g.ell(8, 6.5, 6.2, 4.6, R); g.rect(2, 6, 13, 16, R);
   g.fill((x, y) => x > 12, BU, [R]);
@@ -527,6 +544,7 @@ nd('연꽃 연못', 22, 20, g => {
 });
 // keep this list at exactly 50 new pictures
 require('./designs2')(nd);
+for (const p of L) if (p.no === '회전목마') p.no = MOVED['회전목마'];
 if (n !== 301) throw new Error('new picture count is ' + (n - 136));
 
 /* ===== render ===== */
@@ -587,10 +605,10 @@ function stylize(g, no, outline, force) {
     emptyCells.forEach(([, k], n) => (a[k] = n < cut ? A : B));
   } else emptyCells.forEach(([, k, i, j]) => (a[k] = (i % 4 === 1 && j % 4 === 1) || (i % 4 === 3 && j % 4 === 3) ? B : A));
 }
-const scaleOf = p => p.w * p.h < 130 ? 1 : p.w * p.h > 520 ? 1 : 1.3;
+const scaleOf = p => p.no <= 10 || p.w * p.h < 130 ? 1 : p.w * p.h > 520 ? 1 : 1.3;
 const out = [];
 for (const p of L) {
-  const s = scaleOf(p), plain = p.w * p.h < 130, full = (() => { const t = G(p.w, p.h); p.f(t); return t.a.every(c => c >= 0); })();
+  const s = scaleOf(p), plain = p.no <= 10 || p.w * p.h < 130, full = (() => { const t = G(p.w, p.h); p.f(t); return t.a.every(c => c >= 0); })();
   // wide designs (user: no wide boards) get extra rows above and below, filled with background
   const tallH = p.w / p.h > 1.2 ? Math.round(p.w / 1.08) : p.h, oy = Math.floor((tallH - p.h) / 2), wide = tallH > p.h;
   const hard = HARD.has(p.no), g = G(p.w, tallH, s, (plain || full) && !hard && !wide ? 0 : 1, oy); p.f(g); balance(g);
@@ -611,6 +629,11 @@ const args = process.argv.slice(2);
 if (!args.includes('--dry')) {
   fs.writeFileSync(path.resolve(__dirname, '..', 'patterns', 'hard.txt'), '# 어려운 판(테두리 있는 그림): 파일 번호, 한 줄에 하나. 시작 비즈 덩어리가 작게 섞여.\n' + [...HARD].sort((a, b) => a - b).join('\n') + '\n');
   const dir = path.resolve(__dirname, '..', 'patterns');
+  // old level pictures 1-10 (drawn before these tools) move to their new numbers once
+  for (const [name, no] of Object.entries(MOVED)) {
+    const from = fs.readdirSync(dir).find(f => /^0(0[1-9]|10)-/.test(f) && f.slice(4) === name + '.png');
+    if (from) fs.renameSync(path.join(dir, from), path.join(dir, String(no).padStart(3, '0') + '-' + name + '.png'));
+  }
   for (const p of out) {
     const pre = String(p.no).padStart(3, '0') + '-';
     fs.readdirSync(dir).filter(f => f.startsWith(pre)).forEach(f => fs.unlinkSync(path.join(dir, f)));

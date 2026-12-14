@@ -432,7 +432,7 @@ html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slide
 <script>
 {
 const PAL=[['흰색','#fbfaf7'],['크림','#fff0c2'],['노랑','#ffd23f'],['주황','#ff9a3c'],['빨강','#ee4545'],['딸기우유','#ffa8c0'],['핑크','#ff5f9c'],['라벤더','#c8a8ff'],['보라','#8757d6'],['하늘','#8fd4ff'],['파랑','#3b7ddd'],['남색','#283a7a'],['민트','#8ce8c6'],['초록','#4bbd68'],['진초록','#2b7a4b'],['베이지','#e9c59c'],['갈색','#98613d'],['회색','#b6b6c0'],['진회색','#5d5f70'],['검정','#24242c'],['버건디','#a8283d']];
-const PV=3,KEY='bizkongkong.v3',BASE=48,SPARE=0,MAX=72;
+const PV=4,KEY='bizkongkong.v3',BASE=48,SPARE=0,MAX=72;
 const $=id=>document.getElementById(id);
 const cv=$('cv'),wrap=$('wrap'),trayEl=$('tray');let peek=false;
 
@@ -473,7 +473,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[
 function makeLevel(P,lvl){
   const W=P.w,H=P.h,act=[],back=new Int32Array(W*H).fill(-1);P.cells.forEach((c,i)=>{if(c>=0){back[i]=act.length;act.push(i)}}); // void cells (-1) are not part of the board
   const n=act.length,tgt=act.map(i=>P.cells[i]);
-  const big=Math.max(1,Math.sqrt(n/220)),cMin=Math.round(4*Math.min(big,1.6)),cMax=Math.round((4+Math.max(2,Math.min(20,(lvl|0)*2)))*big); // big boards get bigger clumps so they never turn into a tapping chore // clump size: small = fiddly, big = too easy
+  const f=Math.max(1,Math.min(10,lvl|0)),big=Math.max(1,Math.sqrt(n/220)),cMin=Math.round((3+f*.6)*Math.min(big,1.6)),cMax=Math.round((4+f*3)*big); // big boards get bigger clumps so they never turn into a tapping chore // clump size: small = fiddly, big = too easy
   const N4=[[1,0],[-1,0],[0,1],[0,-1]],N8=[...N4,[1,1],[1,-1],[-1,1],[-1,-1]];
   const nbs=D=>[...Array(n)].map((_,i)=>{const x=act[i]%W,y=act[i]/W|0,o=[];for(const[a,d]of D){const X=x+a,Y=y+d;if(X>=0&&Y>=0&&X<W&&Y<H&&back[Y*W+X]>=0)o.push(back[Y*W+X])}return o});
   const NB4=nbs(N4),NB8=nbs(N8),total={};tgt.forEach(c=>total[c]=(total[c]||0)+1);
@@ -482,7 +482,7 @@ function makeLevel(P,lvl){
   // (e.g. white on gray spots, gray on black spots, black on white spots), so emptying one spot frees the next bead's spot.
   const CADJ={};for(let i=0;i<n;i++)for(const j of NB8[i])if(tgt[i]!==tgt[j])(CADJ[tgt[i]]=CADJ[tgt[i]]||new Set()).add(tgt[j]);
   function cycles(cur,bid,lock,left){
-    const LOCK=1<<30,ok=c=>total[c]>=3&&!used.has(c),used=new Set(),want=P.cyc?(n>=200?3:2):(n>=150?2:1),share=P.cyc?.6:.3; // colour-cycle levels lean on it hard
+    const LOCK=1<<30,ok=c=>total[c]>=3&&!used.has(c),used=new Set(),want=f>=8?(P.cyc?1:0):P.cyc?(n>=200?3:2):f<=4&&n>=150?2:1,share=P.cyc?.6:.3; // colour-cycle levels lean on it hard
     // a clump of k cells whose target is colour c, grown outward from the cell of that colour nearest to (nx,ny)
     const clump=(c,k,nx,ny)=>{const out=[],seen=new Uint8Array(n),cand=[];for(let i=0;i<n;i++)if(tgt[i]===c&&!lock[i])cand.push(i);
       if(nx!=null)cand.sort((a,b)=>Math.hypot(act[a]%W-nx,(act[a]/W|0)-ny)-Math.hypot(act[b]%W-nx,(act[b]/W|0)-ny));else shuffle(cand);
@@ -655,9 +655,10 @@ function startLevel(P,frac){sel=null;view.z=1;view.x=view.y=0;S=makeLevel(P,frac
 function builtin(){const P=PICS[(lv-1)%PICS.length]();P.name=`레벨 ${lv} · ${P.name}`;return P}
 // clump size jumps around level to level (1 = small fiddly clumps, 10 = big easy ones).
 // Hard pictures (outlined ones, marked hd in patterns/hard.txt) always get small clumps.
-// difficulty (user 12-15): levels 1-10 get one step harder each level (frac 10 = big easy clumps ... 1 = small mixed bits), then fully random.
+// difficulty (user 12-15): frac 10 = big easy clumps, no colour-cycle trick ... 1 = small mixed bits. Levels 1-10 are tutorial pictures that step
+// from 10 down to 6; after that random: 35% easy (8-10), 50% medium (4-7), 15% hard (2-3). Frac 1 is no longer used (too fiddly).
 // outlined (hd) pictures stay hard. frac is rolled when a level starts; the started board is saved, so reloading keeps it.
-const fracFor=l=>{if(l<=10)return 11-l;const P=window.CLEEZE_PATTERNS||[],p=P.length?P[(l-1)%P.length]:null;if(p&&p.hd)return 1+(Math.random()<.6);return 1+Math.floor(Math.random()*10)};
+const fracFor=l=>{if(l<=10)return 10-Math.floor((l-1)/2);const P=window.CLEEZE_PATTERNS||[],p=P.length?P[(l-1)%P.length]:null,r=Math.random();if(p&&p.hd)return 2+(r<.5);return r<.35?8+Math.floor(Math.random()*3):r<.85?4+Math.floor(Math.random()*4):2+(Math.random()<.5)};
 
 /* ---------- special bead sounds: copied verbatim from the special-bead preview page so they sound the same ---------- */
 const PVS=(()=>{
