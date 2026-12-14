@@ -640,10 +640,10 @@ for(const k in PVS)SFX[k]=k[0]==='l'?()=>PVS[k](0):(t=0)=>PVS[k](t);
 /* ---------- board render ---------- */
 const sprites=new Map();
 /* ---------- bead designs ---------- */
-const STYLES=[['gloss','동글 광택','n'],['jelly','말랑 젤리','n'],['heart','하트 비즈','n'],['star','별 비즈','n'],['flower','꽃 비즈','n'],
+const STYLES=[['gloss','동글 광택','n'],['jelly','말랑 젤리','n'],['heart','하트 비즈','n'],['star','별 비즈','n'],['flower','꽃 비즈','n'],['kcm','마시멜로 비즈','n'],
  ['gemr','라운드 브릴리언트','gem'],['gems','쿠션 스텝 컷','gem'],['gem','팔각 에메랄드 컷','gem'],
  ['glass','맑은 유리구슬','glass'],['sea','젖빛 바다유리','sea'],
- ['kc','동글 키캡','kc'],['kcj','젤리 키캡','kc'],['kcp','푸딩 키캡','kc'],['kcat','고양이 키캡','kc'],['kcm','마시멜로 키캡','kc']];
+ ['kc','동글 키캡','kc'],['kcj','젤리 키캡','kc'],['kcp','푸딩 키캡','kc'],['kcat','고양이 키캡','kc']];
 // "special beads" are a bundle: the design picks the family, and the family owns its pick-up, put and finish sounds.
 // Inside a family any design goes with any of its put sounds. Ordinary beads pick their sounds freely from the ordinary lists.
 const FAM={n:'일반 비즈',gem:'💎 보석',glass:'🫧 유리알',sea:'🐚 바다유리',kc:'⌨️ 키캡'};
@@ -727,6 +727,7 @@ function shapePath(g,st,x,y,R){g.beginPath();
   if(st==='gem'){for(let k=0;k<8;k++){const a=Math.PI/8+k*Math.PI/4;g.lineTo(x+Math.cos(a)*R,y+Math.sin(a)*R)}g.closePath()}
   else if(st==='gems'){const a=R*.92;rrect(g,x-a,y-a,a*2,a*2,R*.34)}
   else if(st==='sea'){g.ellipse(x,y,R*.95,R*.88,0,0,7)}
+  else if(st==='kcm'){rrect(g,x-R*.95,y-R*.95,R*1.9,R*1.84,R*.66)}
   else if(st==='heart'){g.moveTo(x,y+R*.92);g.bezierCurveTo(x-R*1.35,y+R*.05,x-R*.8,y-R*1.1,x,y-R*.38);g.bezierCurveTo(x+R*.8,y-R*1.1,x+R*1.35,y+R*.05,x,y+R*.92);g.closePath()}
   else if(st==='star'){for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,q=k%2?R*.55:R*1.08;g.lineTo(x+Math.cos(a)*q,y+.08*R+Math.sin(a)*q)}g.closePath()}
   else if(st==='flower'){for(let k=0;k<5;k++){const a=-Math.PI/2+k*Math.PI*2/5,cx=x+Math.cos(a)*R*.5,cy=y+Math.sin(a)*R*.5;g.moveTo(cx+R*.5,cy);g.arc(cx,cy,R*.5,0,7)}g.moveTo(x+R*.5,y);g.arc(x,y,R*.5,0,7)}
@@ -785,7 +786,7 @@ function paintBead(g,m,r,hex,st){
 // beads already in their right spot are drawn plainer so the ones still to move stand out
 let placedLook='noshadow';
 const PLACED=[['noshadow','그림자만 없앰'],['matte','광택 없이 납작'],['soft','반투명'],['off','구분 안 함']];
-function placedSprite(ci,r){const k='P'+placedLook+style+ci+'_'+r;if(sprites.has(k))return sprites.get(k);const c=document.createElement('canvas'),s=Math.ceil(r*2.2+2),m=s/2,g=c.getContext('2d'),hex=PAL[ci][1],sh=['gem','gems','sea','heart','star','flower'].includes(style)||isKC(style)?style:'gloss';c.width=c.height=s;
+function placedSprite(ci,r){const k='P'+placedLook+style+ci+'_'+r;if(sprites.has(k))return sprites.get(k);const c=document.createElement('canvas'),s=Math.ceil(r*2.2+2),m=s/2,g=c.getContext('2d'),hex=PAL[ci][1],sh=['gem','gems','sea','kcm','heart','star','flower'].includes(style)||isKC(style)?style:'gloss';c.width=c.height=s;
   if(placedLook==='noshadow'){NS=true;try{paintBead(g,m,r,hex,style)}finally{NS=false}}
   else if(placedLook==='matte'){shapePath(g,sh,m,m,r*.96);g.fillStyle=hex;g.fill()}
   else if(placedLook==='sunk'){shapePath(g,sh,m,m,r*.88);g.fillStyle=shade(hex,-.06);g.fill();g.save();shapePath(g,sh,m,m,r*.88);g.clip();g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=r*.22;shapePath(g,sh,m,m-r*.06,r*.98);g.stroke();g.restore()}
