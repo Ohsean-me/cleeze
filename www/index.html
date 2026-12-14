@@ -170,6 +170,10 @@ html[data-theme=night]{--bg:#1d1838;--panel:#2c2550;--ink:#fdf2ff;--soft:#b9a9e0
 .tgl em{font-style:normal;font-family:Jua,sans-serif;font-size:13px;margin-left:auto;margin-right:9px;color:var(--soft)}
 .muteBtn[aria-pressed=true] .tgl{background:#4fd1a1}.muteBtn[aria-pressed=true] .tgl b{left:37px}.muteBtn[aria-pressed=true] .tgl em{margin-left:9px;margin-right:auto;color:#fff}
 .famH{grid-column:1/-1;margin:8px 0 0;font-family:Jua,sans-serif;font-size:15px}.famH:first-child{margin-top:0}.famH small{font-size:11px;opacity:.6}
+.snds button.lk,.pkVal.lk{color:var(--soft);opacity:.75;letter-spacing:1px}.qsw{display:inline-grid!important;place-items:center;background:#d6d0de!important;color:#fff;font-style:normal;font-weight:800;font-size:11px}
+#pkOk:disabled,#pkPlay:disabled{opacity:.45}
+.codeCard textarea{width:100%;font:12px/1.4 ui-monospace,monospace;border-radius:12px;border:2px solid var(--line,#e5d6e0);padding:8px;resize:none;background:var(--panel);color:var(--ink);word-break:break-all}
+.codeCard button{width:100%;margin-top:8px}.codeNote{font-size:13px;color:var(--soft);margin:4px 0 8px;text-align:left}
 .lockHint{display:block;grid-column:1/-1;width:100%;text-align:center;color:var(--soft);font-size:13px}
 #themes i,#shelves i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:4px;vertical-align:-2px;border:1px solid rgba(0,0,0,.15)}
 /* shelf skins (gacha prizes) */
@@ -329,12 +333,24 @@ html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slide
       <button id="bPhoto" class="pri" hidden style="display:none">사진으로 레벨 만들기</button>
       <button id="bBack" class="mint" hidden>레벨 도안으로 돌아가기</button>
       <button id="bInstall" hidden>PC 앱으로 설치</button>
+      <button id="bCode">저장 코드 (다른 폰으로 옮기기)</button>
       <button id="bMute" class="muteBtn" aria-pressed="true"><span>효과음</span><i class="tgl"><b></b><em>ON</em></i></button>
       <button id="menuClose" hidden style="display:none">닫기</button>
     </div>
   </div>
 </div>
 <div id="toast" role="status"></div>
+<div id="codeOv" class="ov" hidden>
+  <div class="card done codeCard">
+    <h2>저장 코드</h2>
+    <p class="codeNote">이 코드를 복사해 두면 다른 폰이나 앱을 다시 깔았을 때 레벨, 보석, 뽑은 것, 설정을 그대로 가져올 수 있어. (하던 판은 처음부터 다시 시작해)</p>
+    <textarea id="codeOut" readonly rows="3"></textarea>
+    <button id="codeCopy" class="pri">복사하기</button>
+    <p class="codeNote" style="margin-top:14px">받은 코드 불러오기</p>
+    <textarea id="codeIn" rows="3" placeholder="여기에 저장 코드를 붙여 넣어"></textarea>
+    <button id="codeLoad" class="mint">불러오기</button>
+  </div>
+</div>
 
 <div id="modal" class="ov" hidden>
   <div class="card">
@@ -611,6 +627,18 @@ function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.S&&o.S
     lv=1;cleared=[];stash=null;S=null;return false}
   if(o&&o.S&&o.S.tgt){S=o.S;lv=o.lv||1;done=o.done||0;muted=!!o.muted;stash=o.stash&&o.stash.tgt?o.stash:null;if(STYLES.some(x=>x[0]===o.style))style=o.style;gems=o.gems|0;owned=Array.isArray(o.owned)?o.owned:[];if(typeof o.theme==='string')theme=o.theme;if(typeof o.shelf==='string')shelf=o.shelf;cleared=Array.isArray(o.cleared)?o.cleared:Array.from({length:Math.max(0,(o.lv||1)-1)},(_,k)=>k+1);if(PLACED.some(x=>x[0]===o.placedLook))placedLook=o.placedLook;if(typeof o.effect==='string')effect=o.effect;if(PUTS.some(x=>x[0]===o.sndPut))sndPut=o.sndPut;if(LIFTS.some(x=>x[0]===o.sndLift))sndLift=o.sndLift;if(DONES.some(x=>x[0]===o.sndDone))sndDone=o.sndDone;return true}}catch(e){}return false}
 const wrong=i=>S.cur[i]>=0&&S.cur[i]!==S.tgt[i];
+/* ---------- save code: move progress to another phone without a server ----------
+   "CLZ1-" + base64(JSON) + "-" + 4-letter checksum. Holds level, cleared levels, gems, prizes and settings (not the board in play). */
+const ckSum=t=>{let h=7;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return h.toString(36).slice(-4).padStart(4,'0')};
+const ranges=a=>{const s=[...new Set(a)].sort((x,y)=>x-y),o=[];for(const n of s){const L=o[o.length-1];if(L&&L[1]===n-1)L[1]=n;else o.push([n,n])}return o.map(([a,b])=>a===b?a:a+'~'+b).join(',')};
+const unranges=t=>(t||'').split(',').filter(Boolean).flatMap(p=>{const[a,b]=p.split('~').map(Number);return b?Array.from({length:b-a+1},(_,k)=>a+k):[a]}).filter(n=>n>0);
+function makeCode(){const o={v:1,c:ranges(cleared),lv,done,gems,owned,style,sndLift,sndPut,sndDone,theme,shelf,effect,placedLook};const b=btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o))));return'CLZ1-'+b+'-'+ckSum(b)}
+function readCode(t){const m=/CLZ1-([A-Za-z0-9+/=]+)-([0-9a-z]{4})/.exec((t||'').replace(/\s+/g,''));if(!m||ckSum(m[1])!==m[2])return null;
+  try{const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1]),c=>c.charCodeAt(0))));return o&&o.v===1?o:null}catch(e){return null}}
+function applyCode(o){lv=Math.max(1,o.lv|0);done=o.done|0;gems=Math.max(0,o.gems|0);owned=Array.isArray(o.owned)?o.owned.filter(k=>typeof k==='string'):[];cleared=unranges(o.c);
+  if(STYLES.some(x=>x[0]===o.style))style=o.style;if(PUTS.some(x=>x[0]===o.sndPut))sndPut=o.sndPut;if(LIFTS.some(x=>x[0]===o.sndLift))sndLift=o.sndLift;if(DONES.some(x=>x[0]===o.sndDone))sndDone=o.sndDone;
+  if(typeof o.theme==='string')theme=o.theme;if(typeof o.shelf==='string')shelf=o.shelf;if(typeof o.effect==='string')effect=o.effect;if(PLACED.some(x=>x[0]===o.placedLook))placedLook=o.placedLook;
+  stash=null;applyTheme();startLevel(builtin(),fracFor(lv));renderGems();renderStyles()}
 const leftCount=()=>S.cur.reduce((a,c,i)=>a+(c!==S.tgt[i]),0);
 const colorDone=c=>S.tgt.every((t,i)=>t!==c||S.cur[i]===c);
 function startLevel(P,frac){sel=null;view.z=1;view.x=view.y=0;S=makeLevel(P,frac);S.total=leftCount();S.awarded=[...new Set(S.tgt)].filter(c=>c>=0&&colorDone(c));anims.clear();trayVis.clear();busy=0;save();renderAll()}
@@ -1019,7 +1047,8 @@ const PRIZES=[...STYLES.filter(([k])=>!FREE.has(k)).map(([k,n])=>({k,n,t:'style'
   ...SECRETS.map((P,i)=>({k:'sec:'+i,n:P.name,t:'secret',w:1,i,label:'비밀 도안'}))];
 const COST=40,REFUND=10;
 const left_=()=>PRIZES.filter(q=>!owned.includes(q.k)); // prizes not collected yet: the capsule only ever gives these
-const DEV_UNLOCK=true; // developer build: every design, sound, theme and prize is open (turn off before gacha goes live)
+// developer switch: tap the menu title "Cleeze" 7 times to open (or close) everything. Players see items they haven't won as ???.
+let DEV_UNLOCK=(()=>{try{return localStorage.getItem('cleeze.dev')==='1'}catch(e){return false}})();
 const has=k=>DEV_UNLOCK||FREE.has(k)||owned.includes(k);
 function applyTheme(){const d=document.documentElement.dataset;if(theme==='base')delete d.theme;else d.theme=theme;if(shelf==='base')delete d.shelf;else d.shelf=shelf}
 function renderGems(){document.querySelectorAll('.gemN').forEach(e=>e.textContent=gems);$('gaPull').disabled=gems<COST||!left_().length;$('gaGot').textContent=`모은 것 ${PRIZES.filter(p=>owned.includes(p.k)).length} / ${PRIZES.length}`}
@@ -1144,22 +1173,23 @@ $('bBack').onclick=()=>{$('menuOv').hidden=true;backToLevels()};
 $('bPhoto').onclick=()=>{$('menuOv').hidden=true;openModal()};
 // sound pickers: tapping one plays it (4 quick beads, or the finish sound) and keeps it
 function renderSnds(){if($('cur-styles'))setTimeout(renderMenuCur);
-  const lockN=a=>a.filter(([k])=>!has(k)).length,hint=n=>n?`<span class="lockHint">🔒 ${n}개는 뽑기에서</span>`:'';
+  const lockN=a=>a.filter(([k])=>!has(k)).length,hint=n=>n?`<span class="lockHint">??? 는 뽑기에서 나와</span>`:'',qs=(n,sw)=>Array.from({length:n},()=>`<button class="lk" data-lk="1">${sw?'<i class="qsw">?</i>':''}???</button>`).join('');
   $('sndLift').innerHTML=LIFTS.map(([k,n])=>`<button data-k="${k}" class="${k===sndLift?'on':''}">${n}</button>`).join('');
   $('sndLift').querySelectorAll('button').forEach(b=>b.onclick=()=>{ac();sndLift=b.dataset.k;save();renderSnds();SFX.lift(5)});
   const fam=famOf(style),kc=fam!=='n',pg=PUTS.filter(([k])=>putGroup().includes(k)),dg=DONES.filter(([k])=>doneGroup().includes(k)),tip=kc?`<span class="lockHint">${FAM[fam]} 특수비즈 전용 소리</span>`:'';
   $('sndPut').innerHTML=tip+pg.filter(([k])=>has(k)).map(([k,n])=>`<button data-k="${k}" class="${k===effPut()?'on':''}">${n}</button>`).join('')+hint(lockN(pg));
   $('sndDone').innerHTML=tip+dg.filter(([k])=>has(k)).map(([k,n])=>`<button data-k="${k}" class="${k===effDone()?'on':''}">${n}</button>`).join('')+hint(lockN(dg));
   $('liftSec').hidden=kc;
-  $('themes').innerHTML=THEMES.filter(([k])=>has(k)).map(([k,n,c])=>`<button data-k="${k}" class="${k===theme?'on':''}"><i style="background:${c}"></i>${n}</button>`).join('')+hint(lockN(THEMES));
+  $('themes').innerHTML=THEMES.filter(([k])=>has(k)).map(([k,n,c])=>`<button data-k="${k}" class="${k===theme?'on':''}"><i style="background:${c}"></i>${n}</button>`).join('')+qs(lockN(THEMES),1)+hint(lockN(THEMES));
   const okS=([k])=>k==='base'||has('sh:'+k),okE=([k])=>k==='base'||has('fx:'+k);
-  $('shelves').innerHTML=SHELVES.filter(okS).map(([k,n,c])=>`<button data-k="${k}" class="${k===shelf?'on':''}"><i style="background:${c}"></i>${n}</button>`).join('')+hint(SHELVES.filter(x=>!okS(x)).length);
-  $('effects').innerHTML=EFFECTS.filter(okE).map(([k,n])=>`<button data-k="${k}" class="${k===effect?'on':''}">${n}</button>`).join('')+hint(EFFECTS.filter(x=>!okE(x)).length);
-  $('shelves').querySelectorAll('button').forEach(b=>b.onclick=()=>{shelf=b.dataset.k;applyTheme();save();renderSnds();SFX.ui()});
-  $('effects').querySelectorAll('button').forEach(b=>b.onclick=()=>{effect=b.dataset.k;save();renderSnds();confetti()});
+  $('shelves').innerHTML=SHELVES.filter(okS).map(([k,n,c])=>`<button data-k="${k}" class="${k===shelf?'on':''}"><i style="background:${c}"></i>${n}</button>`).join('')+qs(SHELVES.filter(x=>!okS(x)).length,1)+hint(SHELVES.filter(x=>!okS(x)).length);
+  $('effects').innerHTML=EFFECTS.filter(okE).map(([k,n])=>`<button data-k="${k}" class="${k===effect?'on':''}">${n}</button>`).join('')+qs(EFFECTS.filter(x=>!okE(x)).length)+hint(EFFECTS.filter(x=>!okE(x)).length);
+  ['themes','shelves','effects'].forEach(id=>$(id).querySelectorAll('button[data-lk]').forEach(b=>b.onclick=e=>{e.stopImmediatePropagation();pkLockMsg()}));
+  $('shelves').querySelectorAll('button:not([data-lk])').forEach(b=>b.onclick=()=>{shelf=b.dataset.k;applyTheme();save();renderSnds();SFX.ui()});
+  $('effects').querySelectorAll('button:not([data-lk])').forEach(b=>b.onclick=()=>{effect=b.dataset.k;save();renderSnds();confetti()});
   $('placed').innerHTML=PLACED.map(([k,n])=>`<button data-k="${k}" class="${k===placedLook?'on':''}">${n}</button>`).join('');
   $('placed').querySelectorAll('button').forEach(b=>b.onclick=()=>{placedLook=b.dataset.k;save();renderSnds();drawBoard();SFX.ui()});
-  $('themes').querySelectorAll('button').forEach(b=>b.onclick=()=>{theme=b.dataset.k;applyTheme();save();renderSnds();SFX.ui()});
+  $('themes').querySelectorAll('button:not([data-lk])').forEach(b=>b.onclick=()=>{theme=b.dataset.k;applyTheme();save();renderSnds();SFX.ui()});
   $('sndPut').querySelectorAll('button').forEach(b=>b.onclick=()=>{ac();sndPut=b.dataset.k;save();renderSnds();for(let i=0;i<4;i++)SFX.put(i*.09)});
   $('sndDone').querySelectorAll('button').forEach(b=>b.onclick=()=>{ac();sndDone=b.dataset.k;save();renderSnds();SFX.done()})}
 function renderMenuCur(){const nm=(L,k)=>(L.find(x=>x[0]===k)||[,''])[1];
@@ -1172,11 +1202,17 @@ function renderStyles(){renderSnds();renderMenuCur();const box=$('styles'),ls=ST
 /* ---------- bead picker (menu, bead tab): browse with arrows, hear it, then 확인 to use it ---------- */
 const LIFTNAME={mm_pok:'폭',kpull:'키캡 뽑기',g_rattle:'달그락',g_shine:'반짝 들기',gl_jjal:'유리 짤',s_swish:'물기 스윽'};
 let PK=null,pkT0=0;
-const pkLists=()=>{const f=famOf(PK.style),B=BUNDLE[f];return{style:STYLES.filter(([k])=>has(k)).map(x=>x[0]),
-  lift:B.lift?[B.lift(PK.put)]:LIFTS.map(x=>x[0]).filter(k=>k!=='kpull'&&has(k)),put:B.puts.filter(k=>has(k)),done:B.done.filter(k=>has(k))}};
+// every item is listed; ones not won yet show as ??? (can't be heard or picked) so players wonder what's inside
+const pkLists=()=>{const f=famOf(PK.style),B=BUNDLE[f];return{style:STYLES.map(x=>x[0]),
+  lift:B.lift?[B.lift(PK.put)]:LIFTS.map(x=>x[0]).filter(k=>k!=='kpull'),put:B.puts.slice(),done:B.done.slice()}};
+// a special bead's own sounds come with the bead; ordinary pick-up sounds are always free
+const pkHas=s=>{const f=famOf(PK.style);if(s==='style')return has(PK.style);if(f!=='n')return has(PK.style);if(s==='lift')return true;return has(PK[s])};
+const pkLockMsg=()=>{SFX.ui();toast('??? 는 뽑기에서 나와! 뭘까?')};
 function pkFix(){const L=pkLists();if(!L.put.includes(PK.put))PK.put=L.put[0];if(!L.done.includes(PK.done))PK.done=L.done[0];const L2=pkLists();if(!L2.lift.includes(PK.lift))PK.lift=BUNDLE[famOf(PK.style)].lift?L2.lift[0]:(L2.lift.includes(sndLift)?sndLift:L2.lift[0])}
 function pkInit(){pkT0=0;PK={style,put:effPut(),done:effDone(),lift:effLift()};pkFix();pkRender()}
-function pkDraw(){const cv=$('pkCv'),g=cv.getContext('2d'),now=performance.now(),R=34,st=PK.style,kc=isKC(st);g.clearRect(0,0,cv.width,cv.height);
+function pkLocked(g){g.clearRect(0,0,600,170);for(let i=0;i<6;i++){const x=50+i*100;g.fillStyle='#e9e4ee';g.fillRect(x-50,0,100,170);
+  [48,133].forEach(y=>{g.beginPath();g.arc(x,y,y<100?30:27,0,7);g.fillStyle=y<100?'#bdb6c8':'#d6d0de';g.fill();if(y<100){g.fillStyle='#fff';g.font='bold 30px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('?',x,y+1)}})}}
+function pkDraw(){const cv=$('pkCv'),g=cv.getContext('2d'),now=performance.now(),R=34,st=PK.style,kc=isKC(st);g.clearRect(0,0,cv.width,cv.height);if(!has(st)){pkLocked(g);return}
   const cols=[...Array(6)].map((_,i)=>Math.floor((i+.5)*PAL.length/6)),bead=(ci,x,y,r,sx=1,sy=1)=>{const sp=sprite(ci,r,st),s=r*2.2+2;g.save();g.translate(x,y);g.scale(sx,sy);g.drawImage(sp,-s/2,-s/2,s,s);g.restore()};
   cols.forEach((ci,i)=>{const x=50+i*100;g.fillStyle=BGC[ci];g.fillRect(x-50,0,100,96);bead(ci,x,48,R)});
   const ci=cols[1],t0=pkT0+250;
@@ -1189,16 +1225,28 @@ function pkDraw(){const cv=$('pkCv'),g=cv.getContext('2d'),now=performance.now()
   const gt=(now-t0-6*130-200)/700;if(pkT0&&gt>0&&gt<1){g.fillStyle=`rgba(255,255,255,${.6*Math.sin(Math.PI*gt)})`;g.fillRect(0,96,600,74)}
   if(pkT0&&now-pkT0<2800)requestAnimationFrame(pkDraw)}
 function pkRender(){const L=pkLists(),nm=(A,k)=>(A.find(x=>x[0]===k)||[,k])[1],f=famOf(PK.style);
-  $('pkNm').textContent=nm(STYLES,PK.style);$('pkFam').textContent=f==='n'||f==='mm'?'일반 비즈':FAM[f]+' 특수비즈';
-  $('pkLift').textContent=LIFTNAME[PK.lift]||nm(LIFTS,PK.lift);$('pkPut').textContent=nm(PUTS,PK.put);$('pkDone').textContent=nm(DONES,PK.done);
+  const q='???',sOk=has(PK.style);
+  $('pkNm').textContent=sOk?nm(STYLES,PK.style):q;$('pkFam').textContent=!sOk?'뽑기에서 나와':f==='n'||f==='mm'?'일반 비즈':FAM[f]+' 특수비즈';
+  $('pkLift').textContent=pkHas('lift')?LIFTNAME[PK.lift]||nm(LIFTS,PK.lift):q;$('pkPut').textContent=pkHas('put')?nm(PUTS,PK.put):q;$('pkDone').textContent=pkHas('done')?nm(DONES,PK.done):q;
+  ['lift','put','done'].forEach(k=>$('pk'+k[0].toUpperCase()+k.slice(1)).classList.toggle('lk',!pkHas(k)));
+  const all=sOk&&pkHas('lift')&&pkHas('put')&&pkHas('done');$('pkOk').disabled=!all;$('pkPlay').disabled=!all;
   document.querySelectorAll('#picker .pkA').forEach(b=>b.disabled=L[b.dataset.s].length<2);pkDraw()}
 document.querySelectorAll('#picker .pkA').forEach(b=>b.onclick=()=>{ac();const s=b.dataset.s,L=pkLists()[s],i=L.indexOf(PK[s]);PK[s]=L[(i+ +b.dataset.d+L.length)%L.length];pkFix();pkRender();
+  if(!pkHas(s)||s==='style'&&!pkHas('put')){SFX.ui();return}
   if(s==='style'){pkT0=0;for(let i=0;i<2;i++)(SFX['p_'+PK.put]||SFX.ppyok)(i*.09)}else if(s==='lift')(SFX['l_'+PK.lift]||SFX.l_soft)(4);else if(s==='put')for(let i=0;i<3;i++)(SFX['p_'+PK.put]||SFX.ppyok)(i*.1);else (SFX['d_'+PK.done]||SFX.d_chime)()});
-$('pkLift').onclick=()=>{ac();(SFX['l_'+PK.lift]||SFX.l_soft)(4)};$('pkPut').onclick=()=>{ac();for(let i=0;i<3;i++)(SFX['p_'+PK.put]||SFX.ppyok)(i*.12)};$('pkDone').onclick=()=>{ac();(SFX['d_'+PK.done]||SFX.d_chime)()};
+$('pkLift').onclick=()=>{ac();if(!pkHas('lift'))return pkLockMsg();(SFX['l_'+PK.lift]||SFX.l_soft)(4)};$('pkPut').onclick=()=>{ac();if(!pkHas('put'))return pkLockMsg();for(let i=0;i<3;i++)(SFX['p_'+PK.put]||SFX.ppyok)(i*.12)};$('pkDone').onclick=()=>{ac();if(!pkHas('done'))return pkLockMsg();(SFX['d_'+PK.done]||SFX.d_chime)()};
 $('pkPlay').onclick=()=>{ac();pkT0=performance.now();(SFX['l_'+PK.lift]||SFX.l_soft)(4);const kc=isKC(PK.style);for(let i=0;i<6;i++)(SFX['p_'+PK.put]||SFX.ppyok)(.25+i*.13+(kc?.06:.03),i%2);(SFX['d_'+PK.done]||SFX.d_chime)(.25+6*.13+.2);pkDraw()};
 $('pkOk').onclick=()=>{style=PK.style;sndPut=PK.put;sndDone=PK.done;if(!BUNDLE[famOf(style)].lift)sndLift=PK.lift;save();renderStyles();renderTray();drawBoard();SFX.ui();$('menuOv').hidden=true;toast(`${(STYLES.find(x=>x[0]===style)||[,''])[1]}(으)로 바꿨어!`)};
 $('bMenu').onclick=()=>{SFX.ui();renderStyles();pkInit();$('bBack').hidden=!(S&&S.photo);$('menuOv').hidden=false};
 $('menuClose').onclick=()=>{SFX.ui();$('menuOv').hidden=true};
+{let armed=0;
+$('bCode').onclick=()=>{SFX.ui();$('codeOut').value=makeCode();$('codeIn').value='';armed=0;$('codeLoad').textContent='불러오기';$('menuOv').hidden=true;$('codeOv').hidden=false};
+$('codeCopy').onclick=async()=>{SFX.ui();const t=$('codeOut');t.select();let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch(e){try{ok=document.execCommand('copy')}catch(e2){}}toast(ok?'복사했어! 메모장이나 카톡 나에게 보내기에 붙여 둬':'코드를 길게 눌러 직접 복사해줘')};
+$('codeLoad').onclick=()=>{const o=readCode($('codeIn').value);if(!o){SFX.ui();toast('코드가 이상해. 끝까지 다 붙여 넣었는지 봐줘');return}
+  if(!armed){armed=1;SFX.ui();$('codeLoad').textContent=`레벨 ${o.lv} · 💎${o.gems|0} 로 덮어쓸까? 한 번 더 눌러`;return}
+  applyCode(o);$('codeOv').hidden=true;SFX.magic();toast(`불러왔어! 레벨 ${lv}부터 이어서 하자`)};
+$('codeOv').addEventListener('click',e=>{if(e.target.id==='codeOv')$('codeOv').hidden=true})}
+{let n=0,t=0;document.querySelector('#menuOv h2').addEventListener('click',()=>{const now=Date.now();n=now-t<800?n+1:1;t=now;if(n<7)return;n=0;DEV_UNLOCK=!DEV_UNLOCK;try{localStorage.setItem('cleeze.dev',DEV_UNLOCK?'1':'0')}catch(e){}renderStyles();pkInit();toast(DEV_UNLOCK?'개발자 모드: 전부 열림':'개발자 모드 끔: 못 뽑은 건 ???')})}
 document.querySelectorAll('.mtabs button').forEach(b=>b.onclick=()=>{SFX.ui();document.querySelectorAll('.mtabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==b.dataset.tab)});
 // one tap sets: keyboard ASMR (keycaps, switch sounds, keyboard theme) or back to the original beads. Each piece can still be changed on its own below.
 const setPack=(st,put,lift,dn,th,msg)=>{ac();style=st;sndPut=put;sndLift=lift;sndDone=dn;theme=th;applyTheme();save();renderStyles();renderTray();drawBoard();for(let i=0;i<3;i++)SFX.put(i*.13);toast(msg)};
