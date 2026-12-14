@@ -35,6 +35,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 html.native .app{padding-top:calc(max(env(safe-area-inset-top),28px) + 14px);padding-bottom:calc(max(env(safe-area-inset-bottom),24px) + 14px)}
 .top{display:flex;align-items:center;gap:10px;font-family:Jua,sans-serif;font-size:20px;flex:none}
 .top #sLeft{margin-left:auto;color:var(--acc);display:inline-block}
+.top #sName{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto}.top .selTag{margin:0 auto;font-size:14px;padding:3px 10px 3px 4px;flex:none}.top .selTag i{width:20px;height:20px}.top .selTag:not([hidden])+#sLeft{margin-left:0}.top .gear,.top .zbtn,.top #sLeft{flex:none}.top:has(.selTag:not([hidden])) #sName{display:none}@media(max-width:400px){.top{gap:4px}.top .gear{width:40px;min-width:40px;height:40px}.top .zbtn{padding:0 9px}.top .selTag{font-size:13px;padding:3px 8px 3px 3px}.top #sLeft{font-size:15px}}
 .zbtn{min-height:38px;padding:0 12px;font-size:15px}
 #sName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0;font-size:17px}
 #sLeft,.zbtn{white-space:nowrap;flex:none}
@@ -276,13 +277,13 @@ html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slide
   <div class="top">
     <button id="bMenu" class="gear" aria-label="메뉴"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
     <button id="bHome" class="gear home" aria-label="시작화면"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 3 2 11.5h3V20h5.5v-5.5h3V20H19v-8.5h3z"/></svg></button>
-    <span id="sName">레벨 1</span><span id="sLeft"></span><button id="bZoom" class="zbtn">확대</button>
+    <span id="sName">레벨 1</span><div id="selTag" class="selTag" role="status" hidden><i></i><span></span></div><span id="sLeft"></span><button id="bZoom" class="zbtn">확대</button>
   </div>
   <div id="wrap" class="wrap"><canvas id="cv" aria-label="비즈판"></canvas></div>
   <div id="winPanel" class="winPanel" hidden><b id="wTxt"></b><div class="row" style="justify-content:center"><button id="wPhoto">내 사진으로</button><button id="wNext" class="pri">다음 레벨</button></div></div>
   <div class="traySec">
     <div id="tray" class="tray"></div>
-    <div class="trayFoot"><span id="trayInfo"></span><div id="selTag" class="selTag" role="status" hidden><i></i><span></span></div><button id="bPlus" class="mint">애교로 +칸</button></div>
+    <div class="trayFoot"><span id="trayInfo"></span><button id="bPlus" class="mint">애교로 +칸</button></div>
   </div>
 </div>
 <div id="menuOv" class="ov" hidden>
