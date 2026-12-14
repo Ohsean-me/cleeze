@@ -151,6 +151,7 @@ html[data-theme=night]{--bg:#1d1838;--panel:#2c2550;--ink:#fdf2ff;--soft:#b9a9e0
 .gaNote{font-size:40px;color:var(--acc)}
 #gaArt img{max-height:84px;width:auto!important;max-width:150px}
 .gaResIn button{margin-top:2px}
+.famH{grid-column:1/-1;margin:8px 0 0;font-family:Jua,sans-serif;font-size:15px}.famH:first-child{margin-top:0}.famH small{font-size:11px;opacity:.6}
 .lockHint{display:block;grid-column:1/-1;width:100%;text-align:center;color:var(--soft);font-size:13px}
 #themes i,#shelves i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:4px;vertical-align:-2px;border:1px solid rgba(0,0,0,.15)}
 /* shelf skins (gacha prizes) */
@@ -504,8 +505,8 @@ function nz(f,o={}){if(muted)return;const c=ac();if(!c)return;if(!NZ){NZ=c.creat
 function tone(f,o={}){if(muted)return;const c=ac();if(!c)return;const{t=0,d=.12,type='sine',v=.25,f2=0,a=.006}=o,s=c.currentTime+t,os=c.createOscillator(),g=c.createGain();os.type=type;os.frequency.setValueAtTime(f,s);if(f2)os.frequency.exponentialRampToValueAtTime(f2,s+d*.8);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+a);g.gain.exponentialRampToValueAtTime(.0001,s+d);os.connect(g);g.connect(master);os.start(s);os.stop(s+d+.03)}
 const PENT=[523,587,659,784,880,1047,1175,1319,1568,1760,2093];
 // selectable sound sets (menu): one sound per bead placed, and one for finishing a colour
-const PUTS=[['k_cream','크림 도각'],['k_blue','청축'],['k_silent','저소음'],['ppyok','뾱'],['bubble','뽁 버블'],['bell','딸랑 방울'],['marimba','통 마림바']];
-const DONES=[['k_roll','다다닥 띵'],['chime','반짝 종소리'],['musicbox','오르골']];
+const PUTS=[['k_cream','크림 도각'],['k_blue','청축'],['k_silent','저소음'],['k_brown','갈축'],['k_pebble','자갈 또각'],['k_pebble2','자갈 또각 + 딸깍'],['g_ssok','보석함 쏙'],['g_ttak','수정 딱'],['gl_jjal','유리구슬 짤랑'],['gl_ttok','맑은 똑'],['s_sand','모래 서걱'],['ppyok','뾱'],['bubble','뽁 버블'],['bell','딸랑 방울'],['marimba','통 마림바']];
+const DONES=[['k_roll','다다닥 띵'],['g_set','보석 세팅 반짝'],['gl_wind','유리 풍경'],['s_stones','조약돌 탑'],['chime','반짝 종소리'],['musicbox','오르골']];
 const LIFTS=[['kpull','키캡 뽑기'],['soft','톡 살짝'],['pong','퐁 동글'],['wood','똑 나무'],['blip','뽀글 방울'],['twinkle','띵 반짝'],['orig','또로롱 (예전)'],['off','소리 없음']];
 let sndLift='soft',sndPut='ppyok',sndDone='chime',gems=0,owned=[],theme='base',shelf='base',effect='base',cleared=[];
 const SFX={
@@ -518,9 +519,27 @@ const SFX={
   snap(t,v=1){const k=jit();nz(2400*k,{t,q:2.5,d:.012,v:KV*.07*v,a:.002});nz(1400*k,{t:t+.004,q:2,d:.016,v:KV*.05*v,a:.002})},
   p_k_cream(t,low){t+=.07;const v=vj()*(low?.8:1);SFX.snap(t,v);const k=jit();nz(1000*k,{t:t+.05,q:1.6,d:.04,v:KV*.13*v,a:.003});nz(620*k,{t:t+.052,q:1,d:.035,v:KV*.08*v,a:.003})},
   p_k_red(t,low){t+=.07;const v=vj()*(low?.8:1);SFX.snap(t,v*.7);const k=jit();nz(850*k,{t:t+.05,q:1.3,d:.04,v:KV*.15*v,a:.003})},
-  p_k_brown(t,low){t+=.07;const v=vj()*(low?.8:1);SFX.snap(t,v*.8);const k=jit();nz(1700*k,{t:t+.04,q:2.5,d:.012,v:KV*.06*v,a:.002});nz(760*k,{t:t+.062,q:1.2,d:.04,v:KV*.14*v,a:.003})},
-  p_k_blue(t,low){t+=.07;const v=vj()*(low?.8:1);SFX.snap(t,v*.6);const k=jit();nz(3000*k,{t:t+.045,q:3.5,d:.012,v:KV*.14*v,a:.002});nz(900*k,{t:t+.062,q:1.2,d:.035,v:KV*.12*v,a:.003});nz(2800*k,{t:t+.11,q:3.5,d:.01,v:KV*.05*v,a:.002})},
-  p_k_silent(t,low){t+=.07;const v=vj()*(low?.8:1);const k=jit();nz(1800*k,{t,q:2,d:.01,v:KV*.03*v});nz(650*k,{t:t+.05,q:.9,d:.04,v:KV*.1*v,a:.004})},
+  p_k_brown(t,low){t+=.07;const v=vj()*(low?.8:1);SFX.snap(t,v*.8);const k=jit();tone(1800*k,{t:t+.035,d:.016,v:KV*.03*v,type:'triangle',a:.001});nz(760*k,{t:t+.065,q:1.2,d:.04,v:KV*.14*v,a:.003})},
+  p_k_blue(t,low){t+=.07;const v=vj()*(low?.8:1);SFX.snap(t,v*.6);const k=jit();tone(3100*k,{t:t+.045,d:.014,v:KV*.03*v,type:'triangle',a:.001});nz(900*k,{t:t+.062,q:1.2,d:.035,v:KV*.12*v,a:.003});tone(2900*k,{t:t+.11,d:.012,v:KV*.014*v,type:'triangle',a:.001})}, // hissy clicks swapped for clean ticks
+  p_k_silent(t,low){t+=.07;const v=vj()*(low?.8:1);const k=jit();nz(520*k,{t:t+.05,q:.7,d:.035,v:KV*.07*v,type:'lowpass',a:.004});tone(330*k,{t:t+.05,d:.05,v:KV*.05*v,f2:250*k,a:.003})},
+  pebble(t,v=1){const k=jit();nz(1500*k,{t,q:2,d:.028,v:.4*v});tone(1700*k,{t,d:.04,v:.06*v,a:.002});nz(2300*k,{t:t+.034,q:2,d:.02,v:.22*v});tone(2100*k,{t:t+.034,d:.03,v:.035*v,a:.002})},
+  p_k_pebble(t,low){SFX.pebble(t+.07,vj()*(low?.8:1))},
+  p_k_pebble2(t,low){t+=.07;const v=vj()*(low?.8:1);SFX.snap(t,v*.6);SFX.pebble(t+.045,v)},
+  // gem beads: dull mineral knocks
+  p_g_ssok(t,low){const k=jit(),v=vj()*(low?.8:1);nz(800*k,{t,q:.8,d:.035,v:.3*v,type:'lowpass',a:.003});tone(1180*k,{t,d:.05,v:.09*v,f2:950*k,a:.002});tone(3500*k,{t:t+.028,d:.2,v:.026*v,a:.002})},
+  p_g_ttak(t,low){const k=jit(),v=vj()*(low?.8:1);nz(4000*k,{t,q:3,d:.014,v:.3*v});[2640,4170,6210].forEach((f,i)=>tone(f*k,{t,d:[.16,.11,.07][i],v:[.08,.045,.025][i]*v,a:.002}))},
+  l_g_rattle(n){const k=jit();[0,.032,.058].forEach((dt,i)=>{nz((2100+i*260)*k,{t:dt,q:2.2,d:.016,v:.2-.04*i});tone((2300+i*300)*k,{t:dt,d:.035,v:.03,a:.002})})},
+  l_g_shine(n){const k=jit();tone(1900*k,{d:.1,v:.05,f2:3000*k,a:.01});tone(4200*k,{t:.05,d:.16,v:.03,a:.002});tone(5600*k,{t:.08,d:.1,v:.015,a:.002})},
+  d_g_set(t=0){[1319,1568,1976,2637].forEach((f,i)=>{nz(4500,{t:t+i*.09,q:3,d:.01,v:.12});[[1,1],[2.32,.45],[3.86,.2]].forEach(([m,a])=>tone(f*m,{t:t+i*.09,d:.5-i*.05,v:.06*a,a:.002}))})},
+  // glass beads: clear little rings
+  p_gl_jjal(t,low){const k=jit(),v=vj()*(low?.8:1);nz(6000*k,{t,q:4,d:.008,v:.2*v});tone(3100*k,{t,d:.24,v:.1*v,a:.002});tone(5300*k,{t,d:.14,v:.05*v,a:.002});tone(7900*k,{t,d:.07,v:.02*v,a:.002})},
+  p_gl_ttok(t,low){const k=jit(),v=vj()*(low?.8:1);tone(1850*k,{t,d:.09,v:.16*v,a:.002});tone(2950*k,{t,d:.05,v:.06*v,a:.002});nz(2500*k,{t,q:2,d:.012,v:.12*v})},
+  l_gl_jjal(n){const k=jit();nz(6200*k,{q:4,d:.007,v:.14});tone(3300*k,{d:.09,v:.05,a:.002});nz(6800*k,{t:.03,q:4,d:.006,v:.08});tone(3700*k,{t:.03,d:.07,v:.03,a:.002})},
+  d_gl_wind(t=0){const N=[2093,2349,2637,3136,3520,4186];for(let i=0;i<6;i++){const f=N[Math.random()*6|0],dt=i*.075+Math.random()*.03;nz(6000,{t:t+dt,q:4,d:.006,v:.08});tone(f,{t:t+dt,d:.55,v:.06,a:.002});tone(f*2.7,{t:t+dt,d:.2,v:.015,a:.002})}},
+  // sea glass: sandy and dull
+  p_s_sand(t,low){const k=jit(),v=vj()*(low?.8:1);nz(3600*k,{t,q:.7,d:.08,v:.09*v,a:.025});nz(620*k,{t:t+.05,q:.8,d:.045,v:.32*v,type:'lowpass',a:.003});tone(700*k,{t:t+.05,d:.05,v:.07*v,f2:560*k,a:.002})},
+  l_s_swish(n){const k=jit();nz(1800*k,{q:.9,d:.1,v:.09,a:.04});nz(600*k,{t:.07,q:.8,d:.04,v:.12,type:'lowpass'})},
+  d_s_stones(t=0){[0,.14,.28].forEach((dt,i)=>{nz(550+i*120,{t:t+dt,q:.8,d:.05,v:.28,type:'lowpass'});tone(620+i*140,{t:t+dt,d:.06,v:.08,f2:520+i*120,a:.002})});tone(1760,{t:t+.44,d:.7,v:.06,a:.002});tone(2637,{t:t+.44,d:.4,v:.025,a:.002})},
   p_k_type(t,low){t+=.07;const v=vj()*(low?.8:1);SFX.snap(t,v*.7);const k=jit();nz(2200*k,{t:t+.045,q:2,d:.018,v:KV*.12*v,a:.002});nz(850*k,{t:t+.05,q:1,d:.045,v:KV*.12*v,a:.003});tone(1760*k,{t:t+.07,d:.12,v:KV*.018})},
   d_k_roll(t=0){for(let i=0;i<6;i++){const k=jit(),v=vj();nz(1000*k,{t:t+i*.06,q:1.6,d:.035,v:KV*.12*v,a:.003});nz(2400*k,{t:t+i*.06,q:2.5,d:.01,v:KV*.04*v})}[1568,2093,2637].forEach((f,i)=>tone(f,{t:t+.42+i*.06,d:.3,v:KV*.04}))},
   l_kpull(n){const k=jit();nz(1200*k,{q:1.4,d:.03,v:KV*.09,a:.003});nz(2200*k,{t:.028,q:2.5,d:.01,v:KV*.035})},
@@ -586,19 +605,93 @@ const fracFor=l=>l<=1?8:[5,2,8,4,10,3,7,1,9,6][(l*3)%10]; // clump size jumps ar
 /* ---------- board render ---------- */
 const sprites=new Map();
 /* ---------- bead designs ---------- */
-const STYLES=[['gloss','동글 광택'],['jelly','말랑 젤리'],['gem','보석 컷'],['heart','하트 비즈'],['star','별 비즈'],['flower','꽃 비즈'],['kc','동글 키캡'],['kcj','젤리 키캡']];
-// "special beads" (keycap now; gem cut and glass later) are a bundle: design + pick-up + put + finish sounds.
-// Ordinary beads pick their put / finish sounds from the ordinary lists.
-const KEYPUTS=['k_cream','k_blue','k_silent'],NORMPUTS=['ppyok','bubble','bell','marimba'];
-const putGroup=()=>isKC(style)?KEYPUTS:NORMPUTS,doneGroup=()=>isKC(style)?['k_roll']:['chime','musicbox'];
-const effPut=()=>{const G=putGroup().filter(k=>has(k));return G.includes(sndPut)?sndPut:G[0]},effDone=()=>{const G=doneGroup().filter(k=>has(k));return G.includes(sndDone)?sndDone:G[0]},effLift=()=>isKC(style)?'kpull':sndLift;
-const isKC=st=>st==='kc'||st==='kcc'||st==='kcj'||st==='kcl';
+const STYLES=[['gloss','동글 광택','n'],['jelly','말랑 젤리','n'],['heart','하트 비즈','n'],['star','별 비즈','n'],['flower','꽃 비즈','n'],
+ ['gemr','라운드 브릴리언트','gem'],['gems','쿠션 스텝 컷','gem'],['gem','팔각 에메랄드 컷','gem'],
+ ['glass','맑은 유리구슬','glass'],['sea','젖빛 바다유리','sea'],
+ ['kc','동글 키캡','kc'],['kcj','젤리 키캡','kc'],['kcp','푸딩 키캡','kc'],['kcat','고양이 키캡','kc'],['kcm','마시멜로 키캡','kc']];
+// "special beads" are a bundle: the design picks the family, and the family owns its pick-up, put and finish sounds.
+// Inside a family any design goes with any of its put sounds. Ordinary beads pick their sounds freely from the ordinary lists.
+const FAM={n:'일반 비즈',gem:'💎 보석',glass:'🫧 유리알',sea:'🐚 바다유리',kc:'⌨️ 키캡'};
+const famOf=st=>(STYLES.find(x=>x[0]===st)||[0,0,'n'])[2];
+const BUNDLE={
+  n:{puts:['ppyok','bubble','bell','marimba'],done:['chime','musicbox'],lift:null},
+  kc:{puts:['k_cream','k_blue','k_silent','k_brown','k_pebble','k_pebble2'],done:['k_roll'],lift:()=>'kpull'},
+  gem:{puts:['g_ssok','g_ttak'],done:['g_set'],lift:p=>p==='g_ttak'?'g_shine':'g_rattle'}, // each gem put sound brings its own pick-up sound
+  glass:{puts:['gl_jjal','gl_ttok'],done:['gl_wind'],lift:()=>'gl_jjal'},
+  sea:{puts:['s_sand'],done:['s_stones'],lift:()=>'s_swish'}};
+const putGroup=()=>BUNDLE[famOf(style)].puts,doneGroup=()=>BUNDLE[famOf(style)].done;
+const effPut=()=>{const G=putGroup().filter(k=>has(k));return G.includes(sndPut)?sndPut:G[0]},effDone=()=>{const G=doneGroup().filter(k=>has(k));return G.includes(sndDone)?sndDone:G[0]},effLift=()=>{const b=BUNDLE[famOf(style)];return b.lift?b.lift(effPut()):sndLift};
+const isKC=st=>famOf(st)==='kc'||st==='kcc'||st==='kcl';
+/* ---------- special bead designs (gem, glass, sea glass, extra keycaps): drawn around (x,y) with radius r ---------- */
+const XD=(()=>{
+function hx(h){const n=parseInt(h.slice(1),16);return[n>>16,(n>>8)&255,n&255]}
+function mix(a,b,t){const A=hx(a),B=hx(b);return`rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')})`}
+const sh=(h,t)=>t<0?mix(h,'#000000',-t):mix(h,'#ffffff',t);
+const rgba=(h,a)=>{const[r,g,b]=hx(h);return`rgba(${r},${g},${b},${a})`};
+function poly(g,pts){g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath()}
+const ring=(n,R,x,y,rot=0)=>[...Array(n)].map((_,k)=>{const a=rot+k*2*Math.PI/n;return[x+Math.cos(a)*R,y+Math.sin(a)*R]});
+
+function star(g,x,y,s){g.fillStyle='rgba(255,255,255,.95)';g.beginPath();g.moveTo(x,y-s);g.quadraticCurveTo(x,y,x+s,y);g.quadraticCurveTo(x,y,x,y+s);g.quadraticCurveTo(x,y,x-s,y);g.quadraticCurveTo(x,y,x,y-s);g.fill()}
+const rr2=(g,x,y,w,h,q)=>{g.beginPath();g.roundRect(x,y,w,h,q)};
+return{gemr:(g,x,y,r,c)=>{
+   g.beginPath();g.arc(x,y+r*.06,r,0,7);g.fillStyle=sh(c,-.35);g.fill();
+   g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=c;g.fill();
+   const O=ring(16,r,x,y,-Math.PI/2),M=ring(8,r*.62,x,y,-Math.PI/2+Math.PI/8),T=ring(8,r*.42,x,y,-Math.PI/2);
+   for(let k=0;k<16;k++){const m=M[k>>1];poly(g,[O[k],O[(k+1)%16],m]);g.fillStyle=k%2?rgba('#ffffff',.22):rgba('#000000',.12);g.fill()}
+   for(let k=0;k<8;k++){poly(g,[M[k],T[k],T[(k+1)%8]]);g.fillStyle=k%3?rgba('#ffffff',.3):rgba('#000000',.08);g.fill()}
+   poly(g,T);g.fillStyle=sh(c,.3);g.fill();
+   g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.ellipse(x-r*.2,y-r*.25,r*.16,r*.07,-.6,0,7);g.fill();
+   star(g,x+r*.42,y-r*.42,r*.16)},
+gems:(g,x,y,r,c)=>{
+   const rr=(s,q,dy=0)=>{g.beginPath();g.roundRect(x-s,y-s+dy,s*2,s*2,q)};
+   rr(r*.92,r*.34,r*.08);g.fillStyle=sh(c,-.35);g.fill();
+   [[.92,.34,0],[.76,.26,.18],[.6,.2,-.06],[.44,.14,.28]].forEach(([s,q,t])=>{rr(r*s,r*q);g.fillStyle=t>=0?sh(c,t):sh(c,t);g.fill()});
+   g.strokeStyle=rgba('#ffffff',.35);g.lineWidth=r*.05;[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>{g.beginPath();g.moveTo(x+a*r*.44,y+b*r*.44);g.lineTo(x+a*r*.82,y+b*r*.82);g.stroke()});
+   g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.ellipse(x-r*.2,y-r*.22,r*.14,r*.06,-.5,0,7);g.fill();star(g,x+r*.36,y-r*.4,r*.14)},
+gem:(g,x,y,r,c)=>{
+   const oct=(R,dy=0)=>ring(8,R,x,y+dy,Math.PI/8);
+   poly(g,oct(r*1.02,r*.08));g.fillStyle=sh(c,-.38);g.fill();
+   const O=oct(r*1.02),I=oct(r*.6);poly(g,O);g.fillStyle=c;g.fill();
+   for(let k=0;k<8;k++){poly(g,[O[k],O[(k+1)%8],I[(k+1)%8],I[k]]);const a=Math.PI/8+k*Math.PI/4+Math.PI/8,l=-Math.sin(a)*.6-Math.cos(a)*.3;g.fillStyle=l>0?rgba('#ffffff',.12+l*.3):rgba('#000000',-l*.22);g.fill()}
+   poly(g,I);const gr=g.createLinearGradient(x-r*.6,y-r*.6,x+r*.6,y+r*.6);gr.addColorStop(0,sh(c,.4));gr.addColorStop(1,sh(c,.05));g.fillStyle=gr;g.fill();
+   g.strokeStyle=rgba('#ffffff',.45);g.lineWidth=r*.04;poly(g,I);g.stroke();
+   g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.ellipse(x-r*.18,y-r*.2,r*.18,r*.07,-.6,0,7);g.fill();star(g,x+r*.18,y+r*.18,r*.12)},
+glass:(g,x,y,r,c)=>{
+   g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=rgba(c,.42);g.fill();
+   const gr=g.createRadialGradient(x+r*.25,y+r*.35,r*.05,x,y,r);gr.addColorStop(0,rgba('#ffffff',.55));gr.addColorStop(.5,rgba(c,.1));gr.addColorStop(1,rgba(sh(c,-.4).replace(/rgb\((.*)\)/,'#000000'),0));g.fillStyle=gr;g.fill();
+   g.strokeStyle=sh(c,-.15);g.lineWidth=r*.1;g.beginPath();g.arc(x,y,r*.95,0,7);g.stroke();
+   g.fillStyle='rgba(255,255,255,.92)';g.beginPath();g.ellipse(x-r*.35,y-r*.4,r*.28,r*.15,-.7,0,7);g.fill();
+   g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.arc(x+r*.38,y+r*.42,r*.09,0,7);g.fill()},
+sea:(g,x,y,r,c)=>{
+   const P=[...Array(9)].map((_,k)=>{const a=k*2*Math.PI/9,q=r*(.88+.12*Math.sin(k*2.7+1));return[x+Math.cos(a)*q,y+Math.sin(a)*q*.92]});
+   const path=()=>{g.beginPath();P.forEach((p,i)=>{const n=P[(i+1)%9],m=[(p[0]+n[0])/2,(p[1]+n[1])/2];i?g.quadraticCurveTo(p[0],p[1],m[0],m[1]):g.moveTo(m[0],m[1])});const p=P[0],n=P[1];g.quadraticCurveTo(p[0],p[1],(p[0]+n[0])/2,(p[1]+n[1])/2);g.closePath()};
+   g.save();g.translate(0,r*.07);path();g.fillStyle=rgba(sh(c,-.3).startsWith('rgb')?'#7a6a80':'#000000',.25);g.fill();g.restore();
+   path();g.fillStyle=mix(c,'#ffffff',.35);g.fill();
+   g.save();path();g.clip();let s=7;const R2=()=>(s=s*16807%2147483647)/2147483647;for(let k=0;k<40;k++){g.fillStyle=`rgba(255,255,255,${.08+R2()*.12})`;g.beginPath();g.arc(x+(R2()-.5)*2*r,y+(R2()-.5)*2*r,r*(.04+R2()*.06),0,7);g.fill()}
+   const gr=g.createLinearGradient(x,y-r,x,y+r);gr.addColorStop(0,'rgba(255,255,255,.35)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r);g.restore()},
+kcp:(g,x,y,r,c)=>{const a=r*.94,q=a*.3;
+   rr2(g,x-a,y-a+a*.2,a*2,a*1.8,q);g.fillStyle='rgba(250,250,255,.75)';g.fill();g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=r*.05;g.stroke();
+   g.fillStyle=rgba(c,.35);rr2(g,x-a*.8,y+a*.35,a*1.6,a*.5,q*.6);g.fill();
+   rr2(g,x-a*.86,y-a,a*1.72,a*1.3,q*.9);g.fillStyle=sh(c,-.12);g.fill();rr2(g,x-a*.72,y-a*.92,a*1.44,a*1.02,q*.7);const gr=g.createLinearGradient(0,y-a,0,y+a*.1);gr.addColorStop(0,sh(c,.25));gr.addColorStop(1,c);g.fillStyle=gr;g.fill();
+   g.fillStyle='rgba(255,255,255,.4)';rr2(g,x-a*.6,y-a*.82,a*.7,a*.14,a*.07);g.fill()},
+kcat:(g,x,y,r,c)=>{const a=r*.86;
+   [[-1],[1]].forEach(([s])=>{g.beginPath();g.moveTo(x+s*a*.95,y-a*.35);g.lineTo(x+s*a*.75,y-a*1.12);g.lineTo(x+s*a*.25,y-a*.75);g.closePath();g.fillStyle=sh(c,-.12);g.fill();g.beginPath();g.moveTo(x+s*a*.78,y-a*.5);g.lineTo(x+s*a*.72,y-a*.92);g.lineTo(x+s*a*.42,y-a*.7);g.closePath();g.fillStyle=mix(c,'#ffffff',.5);g.fill()});
+   rr2(g,x-a,y-a*.72+a*.18,a*2,a*1.72,a*.6);g.fillStyle=sh(c,-.3);g.fill();rr2(g,x-a,y-a*.72,a*2,a*1.7,a*.6);g.fillStyle=sh(c,.08);g.fill();
+   g.fillStyle='#4b2a3b';[-1,1].forEach(s=>{g.beginPath();g.arc(x+s*a*.36,y+a*.02,a*.1,0,7);g.fill()});g.beginPath();g.arc(x-a*.06,y+a*.28,a*.07,0,Math.PI);g.arc(x+a*.06,y+a*.28,a*.07,0,Math.PI);g.strokeStyle='#4b2a3b';g.lineWidth=r*.05;g.stroke();
+   g.fillStyle='rgba(255,140,170,.5)';[-1,1].forEach(s=>{g.beginPath();g.ellipse(x+s*a*.6,y+a*.25,a*.14,a*.08,0,0,7);g.fill()})},
+kcm:(g,x,y,r,c)=>{const a=r*.95;rr2(g,x-a,y-a+a*.16,a*2,a*1.84,a*.7);g.fillStyle=sh(c,-.22);g.fill();
+   rr2(g,x-a,y-a,a*2,a*1.84,a*.7);const gr=g.createRadialGradient(x-a*.3,y-a*.4,a*.1,x,y,a*1.3);gr.addColorStop(0,mix(c,'#ffffff',.6));gr.addColorStop(1,c);g.fillStyle=gr;g.fill();
+   g.fillStyle='rgba(255,255,255,.75)';g.beginPath();g.ellipse(x-a*.35,y-a*.5,a*.32,a*.14,-.4,0,7);g.fill()}};
+})();
+
 function rrect(g,x,y,w,h,q){g.moveTo(x+q,y);g.arcTo(x+w,y,x+w,y+h,q);g.arcTo(x+w,y+h,x,y+h,q);g.arcTo(x,y+h,x,y,q);g.arcTo(x,y,x+w,y,q);g.closePath()}
 let style='gloss';
 function shade(hex,a){const n=parseInt(hex.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;const t=a<0?0:255,p=Math.abs(a);r=Math.round(r+(t-r)*p);g=Math.round(g+(t-g)*p);b=Math.round(b+(t-b)*p);return`rgb(${r},${g},${b})`}
 // empty-spot outline: octagon for the cut-gem style, round for every other style
 function shapePath(g,st,x,y,R){g.beginPath();
   if(st==='gem'){for(let k=0;k<8;k++){const a=Math.PI/8+k*Math.PI/4;g.lineTo(x+Math.cos(a)*R,y+Math.sin(a)*R)}g.closePath()}
+  else if(st==='gems'){const a=R*.92;rrect(g,x-a,y-a,a*2,a*2,R*.34)}
+  else if(st==='sea'){g.ellipse(x,y,R*.95,R*.88,0,0,7)}
   else if(st==='heart'){g.moveTo(x,y+R*.92);g.bezierCurveTo(x-R*1.35,y+R*.05,x-R*.8,y-R*1.1,x,y-R*.38);g.bezierCurveTo(x+R*.8,y-R*1.1,x+R*1.35,y+R*.05,x,y+R*.92);g.closePath()}
   else if(st==='star'){for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,q=k%2?R*.55:R*1.08;g.lineTo(x+Math.cos(a)*q,y+.08*R+Math.sin(a)*q)}g.closePath()}
   else if(st==='flower'){for(let k=0;k<5;k++){const a=-Math.PI/2+k*Math.PI*2/5,cx=x+Math.cos(a)*R*.5,cy=y+Math.sin(a)*R*.5;g.moveTo(cx+R*.5,cy);g.arc(cx,cy,R*.5,0,7)}g.moveTo(x+R*.5,y);g.arc(x,y,R*.5,0,7)}
@@ -607,6 +700,7 @@ function shapePath(g,st,x,y,R){g.beginPath();
 function holePath(g,x,y,R){shapePath(g,style,x,y,R)}
 let NS=false; // true while painting a bead with its shadow left out (beads already in place)
 function paintBead(g,m,r,hex,st){
+  if(XD[st]){if(NS&&st!=='kcat'){g.save();shapePath(g,st,m,m,r*1.03);g.clip();XD[st](g,m,m,r,hex);g.restore()}else XD[st](g,m,m,r,hex);return}
   if(isKC(st)){ // keycaps: a skirt underneath, a top face, and a dished top lit from above
     const a=r*.94,q=a*(st==='kcj'?.42:st==='kcc'?.24:.34),P=(x,y,w,h,k)=>{g.beginPath();rrect(g,x,y,w,h,k)};
     if(st==='kcj'){g.globalAlpha=.82;P(m-a,m-a,a*2,a*2,q);g.fillStyle=hex;g.fill();g.globalAlpha=1;g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=r*.1;P(m-a*.86,m-a*.86,a*1.72,a*1.72,q*.8);g.stroke();
@@ -656,7 +750,7 @@ function paintBead(g,m,r,hex,st){
 // beads already in their right spot are drawn plainer so the ones still to move stand out
 let placedLook='noshadow';
 const PLACED=[['noshadow','그림자만 없앰'],['matte','광택 없이 납작'],['soft','반투명'],['off','구분 안 함']];
-function placedSprite(ci,r){const k='P'+placedLook+style+ci+'_'+r;if(sprites.has(k))return sprites.get(k);const c=document.createElement('canvas'),s=Math.ceil(r*2.2+2),m=s/2,g=c.getContext('2d'),hex=PAL[ci][1],sh=['gem','heart','star','flower'].includes(style)||isKC(style)?style:'gloss';c.width=c.height=s;
+function placedSprite(ci,r){const k='P'+placedLook+style+ci+'_'+r;if(sprites.has(k))return sprites.get(k);const c=document.createElement('canvas'),s=Math.ceil(r*2.2+2),m=s/2,g=c.getContext('2d'),hex=PAL[ci][1],sh=['gem','gems','sea','heart','star','flower'].includes(style)||isKC(style)?style:'gloss';c.width=c.height=s;
   if(placedLook==='noshadow'){NS=true;try{paintBead(g,m,r,hex,style)}finally{NS=false}}
   else if(placedLook==='matte'){shapePath(g,sh,m,m,r*.96);g.fillStyle=hex;g.fill()}
   else if(placedLook==='sunk'){shapePath(g,sh,m,m,r*.88);g.fillStyle=shade(hex,-.06);g.fill();g.save();shapePath(g,sh,m,m,r*.88);g.clip();g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=r*.22;shapePath(g,sh,m,m-r*.06,r*.98);g.stroke();g.restore()}
@@ -993,12 +1087,12 @@ function renderSnds(){if($('cur-styles'))setTimeout(renderMenuCur);
   const lockN=a=>a.filter(([k])=>!has(k)).length,hint=n=>n?`<span class="lockHint">🔒 ${n}개는 뽑기에서</span>`:'';
   $('sndLift').innerHTML=LIFTS.map(([k,n])=>`<button data-k="${k}" class="${k===sndLift?'on':''}">${n}</button>`).join('');
   $('sndLift').querySelectorAll('button').forEach(b=>b.onclick=()=>{ac();sndLift=b.dataset.k;save();renderSnds();SFX.lift(5)});
-  const kc=isKC(style),pg=PUTS.filter(([k])=>putGroup().includes(k)),dg=DONES.filter(([k])=>doneGroup().includes(k)),tip=kc?'<span class="lockHint">키캡 특수비즈 전용 소리</span>':'';
+  const fam=famOf(style),kc=fam!=='n',pg=PUTS.filter(([k])=>putGroup().includes(k)),dg=DONES.filter(([k])=>doneGroup().includes(k)),tip=kc?`<span class="lockHint">${FAM[fam]} 특수비즈 전용 소리</span>`:'';
   $('sndPut').innerHTML=tip+pg.filter(([k])=>has(k)).map(([k,n])=>`<button data-k="${k}" class="${k===effPut()?'on':''}">${n}</button>`).join('')+hint(lockN(pg));
   $('sndDone').innerHTML=tip+dg.filter(([k])=>has(k)).map(([k,n])=>`<button data-k="${k}" class="${k===effDone()?'on':''}">${n}</button>`).join('')+hint(lockN(dg));
   $('liftSec').hidden=kc;
   $('themes').innerHTML=THEMES.filter(([k])=>has(k)).map(([k,n,c])=>`<button data-k="${k}" class="${k===theme?'on':''}"><i style="background:${c}"></i>${n}</button>`).join('')+hint(lockN(THEMES));
-  const okS=([k])=>k==='base'||owned.includes('sh:'+k),okE=([k])=>k==='base'||owned.includes('fx:'+k);
+  const okS=([k])=>k==='base'||has('sh:'+k),okE=([k])=>k==='base'||has('fx:'+k);
   $('shelves').innerHTML=SHELVES.filter(okS).map(([k,n,c])=>`<button data-k="${k}" class="${k===shelf?'on':''}"><i style="background:${c}"></i>${n}</button>`).join('')+hint(SHELVES.filter(x=>!okS(x)).length);
   $('effects').innerHTML=EFFECTS.filter(okE).map(([k,n])=>`<button data-k="${k}" class="${k===effect?'on':''}">${n}</button>`).join('')+hint(EFFECTS.filter(x=>!okE(x)).length);
   $('shelves').querySelectorAll('button').forEach(b=>b.onclick=()=>{shelf=b.dataset.k;applyTheme();save();renderSnds();SFX.ui()});
@@ -1011,8 +1105,9 @@ function renderSnds(){if($('cur-styles'))setTimeout(renderMenuCur);
 function renderMenuCur(){const nm=(L,k)=>(L.find(x=>x[0]===k)||[,''])[1];
   $('cur-styles').textContent=nm(STYLES,style);$('cur-placed').textContent=nm(PLACED,placedLook);$('cur-themes').textContent=nm(THEMES,theme);$('cur-shelves').textContent=nm(SHELVES,shelf);
   $('cur-effects').textContent=nm(EFFECTS,effect);$('cur-sndLift').textContent=nm(LIFTS,sndLift);$('cur-sndPut').textContent=nm(PUTS,effPut());$('cur-sndDone').textContent=nm(DONES,effDone())}
-function renderStyles(){renderSnds();renderMenuCur();const box=$('styles'),ls=STYLES.filter(([k])=>!has(k)).length;box.innerHTML=STYLES.filter(([k])=>has(k)).map(([k,n])=>`<button data-st="${k}" class="${k===style?'on':''}"><canvas width="144" height="52"></canvas>${n}</button>`).join('')+(ls?`<span class="lockHint">🔒 ${ls}개는 뽑기에서</span>`:'');
-  box.querySelectorAll('button[data-st]').forEach(b=>{const g=b.firstChild.getContext('2d');[6,12,2].forEach((ci,j)=>g.drawImage(sprite(ci,20,b.dataset.st),j*48+1,1));b.onclick=()=>{style=b.dataset.st;SFX.ppyok();SFX.ppyok(.09);save();renderStyles();renderTray();drawBoard()}})}
+function renderStyles(){renderSnds();renderMenuCur();const box=$('styles'),ls=STYLES.filter(([k])=>!has(k)).length;
+  box.innerHTML=Object.keys(FAM).map(f=>{const L=STYLES.filter(x=>x[2]===f&&has(x[0]));return L.length?`<p class="famH">${FAM[f]}${f==='n'?'':' <small>특수비즈</small>'}</p>`+L.map(([k,n])=>`<button data-st="${k}" class="${k===style?'on':''}"><canvas width="144" height="52"></canvas>${n}</button>`).join(''):''}).join('')+(ls?`<span class="lockHint">🔒 ${ls}개는 뽑기에서</span>`:'');
+  box.querySelectorAll('button[data-st]').forEach(b=>{const g=b.firstChild.getContext('2d');[6,12,2].forEach((ci,j)=>g.drawImage(sprite(ci,20,b.dataset.st),j*48+1,1));b.onclick=()=>{ac();style=b.dataset.st;for(let i=0;i<2;i++)SFX.put(i*.09);save();renderStyles();renderTray();drawBoard()}})}
 $('bMenu').onclick=()=>{SFX.ui();renderStyles();$('bBack').hidden=!(S&&S.photo);$('menuOv').hidden=false};
 $('menuClose').onclick=()=>{SFX.ui();$('menuOv').hidden=true};
 document.querySelectorAll('.mtabs button').forEach(b=>b.onclick=()=>{SFX.ui();document.querySelectorAll('.mtabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==b.dataset.tab)});
