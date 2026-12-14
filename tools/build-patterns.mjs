@@ -37,7 +37,7 @@ function readDir(dir) {
     }
     if (used < 9) { console.warn('skip (too few beads):', f); continue; }
     const n = f.replace(/\.png$/i, '').replace(/^\d+[\s._-]*/, '') || f;
-    out.push({ n, w, h, d });
+    out.push({ n, w, h, d, i: parseInt(f, 10) || 0 }); // i = file number (the colour-cycle levels slot in before 136)
   }
   return out;
 }

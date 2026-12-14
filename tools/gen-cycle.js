@@ -6,6 +6,8 @@ const heart=(x,y,cx,cy,s)=>{const X=(x-cx)/s,Y=-(y-cy)/s+.15;return(X*X+Y*Y-1)**
 const star=(x,y,cx,cy,R,r,n=5,rot=-Math.PI/2)=>{let a=Math.atan2(y-cy,x-cx)-rot;const s=2*Math.PI/n;a=((a%s)+s)%s;const t=Math.abs(a-s/2)/(s/2);// t=1 at tip, 0 between
   const lim=r+(R-r)*t;return d(x,y,cx,cy)<=lim};
 const P=[];
+const {G,C:K}=require('./paint');
+function addG(n,w,h,f){const g=G(w,h);f(g);P.push({n,w,h,cells:g.a})}
 function add(n,w,h,f){const cells=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=f(x+.5,y+.5,w,h);cells.push(v==null?-1:v)}P.push({n,w,h,cells})}
 // 1 target candy
 add('과녁 사탕',18,18,(x,y)=>{const r=d(x,y,9,9);if(r>8.6)return;return[C.re,C.wh,C.pk,C.wh,C.re,C.wh,C.pk][Math.floor(r/1.25)]??C.re});
@@ -20,15 +22,15 @@ add('세 겹 꽃',20,20,(x,y)=>{const r=d(x,y,10,10),a=Math.atan2(y-10,x-10),pet
 // 6 star candy
 add('별사탕',20,20,(x,y)=>{if(!star(x,y,10,10.6,9.8,4.4))return;if(!star(x,y,10,10.6,7.8,3.5))return C.or;if(!star(x,y,10,10.6,5.4,2.4))return C.ye;return C.cr});
 // 7 watermelon
-add('수박 조각',24,13,(x,y)=>{const r=d(x,y,12,0.5);if(y<0.6||r>11.8)return;if(r>10.6)return C.dg;if(r>9.4)return C.gr;if(r>8.4)return C.wh;const s=(Math.floor(x)*5+Math.floor(y)*3)%7;if(r<7.2&&r>2&&s===0)return C.bk;return r<4.6?C.sm:C.re});
+addG('키위 조각',20,20,g=>{g.circ(10,10,9.6,K.BR);g.circ(10,10,8.6,K.GR);g.circ(10,10,6.4,K.MI);g.fill((x,y)=>x+y>26,K.DG,[K.GR]);g.circ(10,10,2.4,K.CR);for(let k=0;k<12;k++){const a=k*Math.PI/6;g.set(Math.floor(10+4*Math.cos(a)),Math.floor(10+4*Math.sin(a)),K.BK)}});
 // 8 fried egg
 add('달걀 프라이',20,18,(x,y)=>{const blob=d(x,y,10,9)<7.6+1.2*Math.sin(Math.atan2(y-9,x-10)*5);if(!blob)return;const r=d(x,y,9,8.5);if(r<2.8)return C.or;if(r<4.4)return C.ye;if(r<6)return C.cr;return C.wh});
 // 9 waves
-add('잔잔한 파도',24,16,(x,y)=>{const v=y+1.4*Math.sin(x*.55);return[C.sk,C.wh,C.bl,C.sk,C.nv,C.bl,C.nv][Math.max(0,Math.min(6,Math.floor(v/2.4)))]});
+addG('조개껍데기',20,18,g=>{g.fill((x,y)=>{const r=Math.hypot(x-10,y-16),a=Math.atan2(y-16,x-10);return r<15&&a<-0.25&&a>-Math.PI+0.25&&r<13.2+1.2*Math.abs(Math.sin(a*14/2))},(x,y)=>[K.SP,K.CR,K.PK][Math.floor((Math.atan2(y-16,x-10)+Math.PI)/Math.PI*7)%3]);g.rrect(6,14,14,17.5,1.4,K.PK);g.rect(8,15,11,16,K.SP)});
 // 10 checker blanket
 add('체크 담요',20,20,(x,y)=>{const i=Math.floor(x/4),j=Math.floor(y/4);return[C.sm,C.cr,C.mi][(i+j*2)%3]});
 // 11 rainbow arch
-add('무지개 아치',26,14,(x,y)=>{const r=d(x,y,13,14);if(r>12.8||r<4)return y>12.6&&r<6.5?null:(r<4&&y>10?C.wh:null);return[C.lv,C.bl,C.mi,C.ye,C.or,C.re][Math.floor((r-4)/1.47)]});
+addG('소용돌이 사탕',18,24,g=>{g.circ(9,8.6,8.4,K.R);g.fill((x,y)=>{const a=Math.atan2(y-8.6,x-9),r=Math.hypot(x-9,y-8.6);return((r-a*1.3)%4.1+4.1)%4.1<2},(x,y)=>Math.hypot(x-9,y-8.6)>4.6?K.Y:K.W,[K.R]);g.ring(9,8.6,4.6,5.6,K.PK,[K.R]);g.rect(8,17,9,23,K.W);g.rect(8,19,9,19,K.SP);g.rect(7,15,10,16,K.LV)});
 // 12 lemon slice
 add('레몬 조각',20,20,(x,y)=>{const r=d(x,y,10,10);if(r>9.2)return;if(r>8.2)return C.ye;if(r>7.2)return C.wh;if(r<1.3)return C.wh;const a=(Math.atan2(y-10,x-10)+Math.PI)/(2*Math.PI)*8;if(Math.abs(a-Math.round(a))<.12)return C.wh;return Math.floor(a)%2?C.ye:C.cr});
 // 13 penguin
@@ -52,7 +54,7 @@ add('리본 선물',20,20,(x,y)=>{if(y<6&&(E(x,y,6.6,4,3.4,2.2)||E(x,y,13.4,4,3.
 // 22 leaf
 add('초록 잎사귀',18,22,(x,y)=>{const u=(x-9),v=y;if(v>19.5&&Math.abs(u)<.8)return C.br;const half=Math.sin(Math.min(Math.PI,Math.max(0,(v-1)/18.5*Math.PI)))*7.6;if(Math.abs(u)>half)return;if(Math.abs(u)<.7)return C.mi;if(Math.abs(Math.abs(u)-(v-6)*.5)<.6&&v>6&&Math.abs(u)<5)return C.mi;return u<0?C.gr:C.dg});
 // 23 striped fish
-add('줄무늬 물고기',24,14,(x,y)=>{const body=E(x,y,10,7,8.8,5.6);const tail=x>16.5&&x<23.5&&Math.abs(y-7)<(x-16.5)*.9;if(!body&&!tail)return;if(tail&&!body)return x>20?C.ye:C.or;if(d(x,y,5,6)<1.1)return C.bk;const b=Math.floor((x-1.2)/2.4);return[C.or,C.ye,C.wh,C.or,C.wh,C.bk,C.ye,C.wh][b]??C.or});
+addG('줄무늬 양말',14,22,g=>{g.rect(1,0,8,15,K.W);g.ell(8,17,5.8,4,K.W);g.rect(1,15,8,18,K.W);g.fill((x,y,i,j)=>Math.floor(j/2)%3===0,K.R,[K.W]);g.fill((x,y,i,j)=>Math.floor(j/2)%3===1,K.SK,[K.W]);g.rect(1,0,8,1,K.CR);g.fill((x,y)=>x>10.5&&y>13,K.PK,[K.W,K.R,K.SK]);g.fill((x,y)=>x<3.5&&y>17,K.PK,[K.W,K.R,K.SK])});
 // 24 sheep
 add('구름 양',22,18,(x,y)=>{if(y>14.2&&y<17.6&&[6,9,13,16].some(c=>Math.abs(x-c)<.9))return C.dgy;if(E(x,y,5.4,8.6,3.2,3.4))return d(x,y,4.4,8)<.7||d(x,y,6.6,8)<.7?C.bk:(E(x,y,5.4,10.6,1.4,.7)?C.sm:C.gy);const puffs=[[9,6],[13,5],[17,6.5],[18,10.5],[14,12],[10,12],[8,9.5],[13,8.6]];let r=puffs.reduce((m,[a,b])=>Math.min(m,d(x,y,a,b)),99);if(r<3.6)return r<2?C.wh:C.cr});
 // 25 heart cookie
@@ -71,6 +73,6 @@ const enc=p=>({n:p.n,w:p.w,h:p.h,d:p.cells.map(c=>c<0?'.':String.fromCharCode(97
 const out=P.map(enc);
 console.log('n',out.length);
 for(const p of P){const cnt={};let t=0;p.cells.forEach(c=>{if(c>=0){cnt[c]=(cnt[c]||0)+1;t++}});const mx=Math.max(...Object.values(cnt))/t;if(mx>.45)console.log('DOMINANT',p.n,mx.toFixed(2))}
-require('fs').writeFileSync(process.argv[2],'// Colour-cycle levels (made with tools/gen-cycle.js): two or three colours start in each other\'s spots.\n// Appended after the picture levels; cy:1 makes the level generator lean hard on the colour-cycle gimmick.\nwindow.CLEEZE_PATTERNS=(window.CLEEZE_PATTERNS||[]).concat('+JSON.stringify(out)+');\n');
+require('fs').writeFileSync(process.argv[2],'// Colour-cycle levels (made with tools/gen-cycle.js): two or three colours start in each other\'s spots.\n// They are levels 106-135: placed right before the first picture file numbered 136 or more (patterns/136-*.png ...), else at the end.\n// cy:1 makes the level generator lean hard on the colour-cycle gimmick.\n(function(){const P=window.CLEEZE_PATTERNS=window.CLEEZE_PATTERNS||[];const at=P.findIndex(p=>p.i>135);P.splice(at<0?P.length:at,0,...'+JSON.stringify(out)+');})();\n');
 // ascii previews
 const ch='abcdefghijklmnopqrstu';process.argv[3]&&require("fs").writeFileSync(process.argv[3],P.map(p=>p.n+'\n'+Array.from({length:p.h},(_,y)=>p.cells.slice(y*p.w,y*p.w+p.w).map(c=>c<0?'.':ch[c]).join('')).join('\n')).join('\n\n'));
