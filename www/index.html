@@ -728,7 +728,7 @@ for(const k of Object.keys(SFX)){const f=SFX[k];if(typeof f!=='function')continu
 /* ---------- board render ---------- */
 const sprites=new Map();
 /* ---------- bead designs ---------- */
-const STYLES=[['gloss','동글 광택','n'],['jelly','말랑 젤리','n'],['heart','하트 비즈','n'],['star','별 비즈','n'],['flower','꽃 비즈','n'],['kcm','마시멜로 비즈','mm'],['kcp','푸딩 A 클래식','pud'],['kcpd','푸딩 D 생크림','pud'],['kcpe','푸딩 E 탱글','pud'],['kcat','고양이','cat'],
+const STYLES=[['gloss','동글 광택','n'],['jelly','말랑 젤리','n'],['heart','하트 비즈','n'],['star','별 비즈','n'],['flower','꽃 비즈','n'],['kcm','마시멜로 비즈','mm'],['kcp','푸딩','pud'],['kcpd','생크림 푸딩','pud'],['kcat','고양이','cat'],
  ['gemr','라운드 브릴리언트','gem'],['gems','쿠션 스텝 컷','gem'],['gem','팔각 에메랄드 컷','gem'],
  ['glass','맑은 유리구슬','glass'],['sea','젖빛 바다유리','sea'],
  ['kc','동글 키캡','kc'],['kcj','젤리 키캡','kc']];
@@ -813,10 +813,6 @@ kcpd:(g,x,y,r,c)=>{ // plump flan with whipped cream swirl on top
  flan(g,x,y+a*.2,a,a*.7,a*.95,a*1.35,a*.28);g.fillStyle=c;g.fill();g.save();g.clip();g.fillStyle=mix(c,PDCAR,.7);g.fillRect(x-a,y-a*.6,a*2,a*.38);
  [[-.6,.15],[-.15,.22],[.35,.12],[.7,.2]].forEach(([u,l])=>{g.beginPath();g.ellipse(x+u*a,y-a*.25,a*.1,l*a,0,0,7);g.fill()});const gr=g.createLinearGradient(x-a,0,x+a,0);gr.addColorStop(0,'rgba(255,255,255,.3)');gr.addColorStop(.5,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(0,0,0,.12)');g.fillStyle=gr;g.fillRect(x-a,y-a,a*2,a*2);g.restore();
  g.fillStyle='#fffdf8';[[0,-.62,.32],[-.22,-.55,.22],[.22,-.55,.22],[0,-.82,.2]].forEach(([u,v,s])=>{g.beginPath();g.arc(x+u*a,y+v*a,s*a,0,7);g.fill()});g.fillStyle='rgba(200,170,160,.35)';g.beginPath();g.arc(x+a*.08,y-a*.6,a*.12,0,7);g.fill()},
-kcpe:(g,x,y,r,c)=>{ // glossy jiggly flan: tall, see-through glow, caramel sheen top
- const a=r*.95;flan(g,x,y+a*.05,a,a*.55,a*.9,a*1.7,a*.3);const gr=g.createLinearGradient(0,y-a,0,y+a);gr.addColorStop(0,sh(c,.15));gr.addColorStop(1,sh(c,-.12));g.fillStyle=gr;g.fill();
- g.save();g.clip();const cg=g.createLinearGradient(0,y-a,0,y-a*.3);cg.addColorStop(0,mix(c,PDCAR,.85));cg.addColorStop(1,mix(c,PDCAR,.55));g.fillStyle=cg;g.beginPath();g.moveTo(x-a,y-a);g.lineTo(x+a,y-a);g.lineTo(x+a,y-a*.5);g.bezierCurveTo(x+a*.3,y-a*.2,x-a*.3,y-a*.6,x-a,y-a*.35);g.closePath();g.fill();
- g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.ellipse(x-a*.32,y-a*.05,a*.09,a*.5,0,0,7);g.fill();g.beginPath();g.ellipse(x+a*.1,y-a*.72,a*.2,a*.05,0,0,7);g.fill();g.restore()},
 kcat:(g,x,y,r,c)=>{const a=r*.86;
    [[-1],[1]].forEach(([s])=>{g.beginPath();g.moveTo(x+s*a*.95,y-a*.35);g.lineTo(x+s*a*.75,y-a*1.12);g.lineTo(x+s*a*.25,y-a*.75);g.closePath();g.fillStyle=sh(c,-.12);g.fill();g.beginPath();g.moveTo(x+s*a*.78,y-a*.5);g.lineTo(x+s*a*.72,y-a*.92);g.lineTo(x+s*a*.42,y-a*.7);g.closePath();g.fillStyle=mix(c,'#ffffff',.5);g.fill()});
    rr2(g,x-a,y-a*.72+a*.18,a*2,a*1.72,a*.6);g.fillStyle=sh(c,-.3);g.fill();rr2(g,x-a,y-a*.72,a*2,a*1.7,a*.6);g.fillStyle=sh(c,.08);g.fill();
@@ -838,7 +834,6 @@ function shapePath(g,st,x,y,R){g.beginPath();
   else if(st==='sea'){g.arc(x,y,R*.97,0,7)}
   else if(st==='kcp'){const a=R*.95;flan(g,x,y+a*.1,a,a*.62,a*.95,a*1.5,a*.22)}
   else if(st==='kcpd'){const a=R*.95;flan(g,x,y+a*.2,a,a*.7,a*.95,a*1.35,a*.28);g.moveTo(x+a*.32,y-a*.62);g.arc(x,y-a*.62,a*.32,0,7)}
-  else if(st==='kcpe'){const a=R*.95;flan(g,x,y+a*.05,a,a*.55,a*.9,a*1.7,a*.3)}
   else if(st==='kcat'){const a=R*.86;rrect(g,x-a,y-a*.72,a*2,a*1.72,a*.6);[-1,1].forEach(s=>{g.moveTo(x+s*a*.95,y-a*.35);g.lineTo(x+s*a*.75,y-a*1.12);g.lineTo(x+s*a*.25,y-a*.75);g.closePath()})}
   else if(st==='kcm'){rrect(g,x-R*.95,y-R*.95,R*1.9,R*1.84,R*.66)}
   else if(st==='heart'){g.moveTo(x,y+R*.92);g.bezierCurveTo(x-R*1.35,y+R*.05,x-R*.8,y-R*1.1,x,y-R*.38);g.bezierCurveTo(x+R*.8,y-R*1.1,x+R*1.35,y+R*.05,x,y+R*.92);g.closePath()}
@@ -899,7 +894,7 @@ function paintBead(g,m,r,hex,st){
 // beads already in their right spot are drawn plainer so the ones still to move stand out
 let placedLook='noshadow';
 const PLACED=[['noshadow','그림자만 없앰'],['matte','광택 없이 납작'],['soft','반투명'],['off','구분 안 함']];
-function placedSprite(ci,r){const k='P'+placedLook+style+ci+'_'+r;if(sprites.has(k))return sprites.get(k);const c=document.createElement('canvas'),s=Math.ceil(r*2.2+2),m=s/2,g=c.getContext('2d'),hex=PAL[ci][1],sh=['gem','gems','sea','kcm','kcp','kcpd','kcpe','kcat','heart','star','flower'].includes(style)||isKC(style)?style:'gloss';c.width=c.height=s;
+function placedSprite(ci,r){const k='P'+placedLook+style+ci+'_'+r;if(sprites.has(k))return sprites.get(k);const c=document.createElement('canvas'),s=Math.ceil(r*2.2+2),m=s/2,g=c.getContext('2d'),hex=PAL[ci][1],sh=['gem','gems','sea','kcm','kcp','kcpd','kcat','heart','star','flower'].includes(style)||isKC(style)?style:'gloss';c.width=c.height=s;
   if(placedLook==='noshadow'){NS=true;try{paintBead(g,m,r,hex,style)}finally{NS=false}}
   else if(placedLook==='matte'){shapePath(g,sh,m,m,r*.96);g.fillStyle=hex;g.fill()}
   else if(placedLook==='sunk'){shapePath(g,sh,m,m,r*.88);g.fillStyle=shade(hex,-.06);g.fill();g.save();shapePath(g,sh,m,m,r*.88);g.clip();g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=r*.22;shapePath(g,sh,m,m-r*.06,r*.98);g.stroke();g.restore()}
