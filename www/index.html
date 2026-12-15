@@ -118,6 +118,14 @@ html[data-theme=night]{--bg:#1d1838;--panel:#2c2550;--ink:#fdf2ff;--soft:#b9a9e0
 .gaCap.nor{--cap:var(--pc)}
 .gaCap.rare{--cap:linear-gradient(135deg,#ffe680,#ffb21f 55%,#fff1a8)}
 .gaCap.rare .capIn{filter:drop-shadow(0 0 8px #ffcd3c)}
+.gaCap.sp{--cap:linear-gradient(135deg,#d6c2ff,#8c5ce6 55%,#efe5ff)}
+.gaCap.sp .capIn{filter:drop-shadow(0 0 8px #a77bf0)}
+.gaRes.sp .gaRays{--ray:rgba(167,123,240,.7)}
+.gaRes.sp .gaResIn{border-color:#a77bf0}
+.gaRes.nor .gaTier{background:#e3e0e6;color:#6d6874}
+.gaRes.sp .gaTier{background:linear-gradient(135deg,#c9b0ff,#8c5ce6);color:#fff}
+.gaOdds{margin:2px 0 0;font-size:12px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.gaOdds .grd{font-style:normal}
 .gaCap.leg{--cap:conic-gradient(#ff7ab6,#ffd23f,#7be3a6,#7ad7ff,#b48cff,#ff7ab6)}
 .gaCap.leg .capIn{animation:gaGlow 1.2s linear infinite}
 @keyframes gaGlow{0%{filter:drop-shadow(0 0 10px #ff7ab6)}33%{filter:drop-shadow(0 0 10px #ffd23f)}66%{filter:drop-shadow(0 0 10px #7ad7ff)}100%{filter:drop-shadow(0 0 10px #ff7ab6)}}
@@ -142,7 +150,7 @@ html[data-theme=night]{--bg:#1d1838;--panel:#2c2550;--ink:#fdf2ff;--soft:#b9a9e0
 .gaRes.rare .gaResIn{border-color:#ffcd3c}
 .gaRes.leg .gaResIn{border-color:#ff7ab6;animation:gaPop .6s cubic-bezier(.3,1.7,.5,1) both,gaRain 1.2s linear infinite}
 @keyframes gaPop{0%{transform:scale(0) rotate(-25deg)}100%{transform:scale(1) rotate(0)}}
-.gaTier{font-family:Jua,sans-serif;font-size:14px;padding:2px 12px;border-radius:99px;background:var(--slot);color:var(--soft)}
+.gaTier{font-family:Jua,sans-serif;font-size:16px;padding:3px 14px;border-radius:99px;background:var(--slot);color:var(--soft)}
 .gaRes.rare .gaTier{background:linear-gradient(135deg,#ffe680,#ffb21f);color:#7a4a00}
 .gaRes.leg .gaTier{background:linear-gradient(90deg,#ff7ab6,#ffd23f,#7be3a6,#7ad7ff,#b48cff);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.3)}
 .gaResIn b{font-family:Jua,sans-serif;font-size:22px;line-height:1.2}
@@ -160,7 +168,7 @@ html[data-theme=night]{--bg:#1d1838;--panel:#2c2550;--ink:#fdf2ff;--soft:#b9a9e0
 .pkA:disabled{opacity:.2}
 .pkBox{flex:1;background:var(--panel);border-radius:16px;padding:8px;text-align:center}
 .pkBox canvas{width:100%;height:auto;display:block;border-radius:10px}
-.pkName{display:flex;align-items:baseline;justify-content:center;gap:6px;line-height:1.2;margin-top:8px}.pkName b{font-family:Jua,sans-serif;font-weight:400;font-size:17px;color:var(--ink)}.pkName small{color:var(--soft);font-size:12px}.grd{font-style:normal;font-family:Jua,sans-serif;font-size:12px;padding:1px 8px;border-radius:99px;vertical-align:2px}.grd.no{background:#e3e0e6;color:#6d6874}.grd.ra{background:#ffd84d;color:#7a5200}.grd.sp{background:#a77bf0;color:#fff}
+.pkName{display:flex;align-items:baseline;justify-content:center;gap:6px;line-height:1.2;margin-top:8px}.pkName b{font-family:Jua,sans-serif;font-weight:400;font-size:17px;color:var(--ink)}.pkName small{color:var(--soft);font-size:12px}.grd{font-style:normal;font-family:Jua,sans-serif;font-size:12px;padding:1px 8px;border-radius:99px;vertical-align:2px}.grd.no{background:#e3e0e6;color:#6d6874}.grd.ra{background:#ffd84d;color:#7a5200}.grd.sp{background:#a77bf0;color:#fff}.grd.lg{background:linear-gradient(90deg,#ff7ab6,#ffd23f,#7ad7ff,#b48cff);color:#fff}
 .pkVal{flex:1;min-height:46px;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--panel);color:var(--ink);border:0;border-radius:14px;box-shadow:none;font-family:Jua,sans-serif;font-size:16px;text-align:center;cursor:pointer}
 .pkVal::after{content:'♪';color:var(--acc);font-size:13px;opacity:.7}
 .pkVal:active{transform:scale(.97)}
@@ -380,6 +388,7 @@ html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slide
   <div class="card" style="text-align:center">
     <h2>캡슐 뽑기</h2>
     <p class="gaTop">💎 <span class="gemN">0</span> · 한 번에 40개 · <span id="gaGot"></span></p>
+    <p class="gaOdds"><i class="grd no">일반 60%</i><i class="grd ra">레어 29%</i><i class="grd sp">특수 10%</i><i class="grd lg">전설 1%</i></p>
     <div id="gaStage" class="gaStage">
       <div id="gaMachine" class="gaMachine"><div class="gaDome"><div id="gaBalls"></div><i class="gaShine"></i></div><div class="gaBody"><button id="gaKnob" class="gaKnob" aria-label="손잡이 돌리기"><i></i></button><span class="gaChute"></span></div></div>
       <div id="gaCap" class="gaCap" hidden><div class="capIn"><span class="capT"></span><span class="capB"></span></div></div>
@@ -565,8 +574,8 @@ function nz(f,o={}){if(muted)return;const c=ac();if(!c)return;o={...o,v:(o.v??.3
 function tone(f,o={}){if(muted)return;const c=ac();if(!c)return;o={...o,v:(o.v??.25)*SG*(SGon?1:VS)};const{t=0,d=.12,type='sine',v=.25,f2=0,a=.006}=o,s=c.currentTime+t,os=c.createOscillator(),g=c.createGain();os.type=type;os.frequency.setValueAtTime(f,s);if(f2)os.frequency.exponentialRampToValueAtTime(f2,s+d*.8);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+a);g.gain.exponentialRampToValueAtTime(.0001,s+d);os.connect(g);g.connect(master);os.start(s);os.stop(s+d+.03)}
 const PENT=[523,587,659,784,880,1047,1175,1319,1568,1760,2093];
 // selectable sound sets (menu): one sound per bead placed, and one for finishing a colour
-const PUTS=[['mm_chew','몰캉 쫀득'],['k_cream','크림 도각'],['k_blue','청축'],['k_silent','저소음'],['k_brown','갈축'],['k_pebble','자갈 또각'],['k_pebble2','자갈 또각 + 딸깍'],['g_ssok','보석함 쏙'],['g_ttak','수정 딱'],['gl_jjal','유리구슬 짤랑'],['gl_ttok','맑은 똑'],['s_sand','모래 서걱'],['ppyok','뾱'],['bubble','뽁 버블'],['bell','딸랑 방울'],['marimba','통 마림바']];
-const DONES=[['mm_chewy','쫀득쫀득'],['k_roll','다다닥 띵'],['g_set','보석 세팅 반짝'],['gl_wind','유리 풍경'],['s_stones','조약돌 탑'],['chime','반짝 종소리'],['musicbox','오르골']];
+const PUTS=[['mm_chew','몰캉 쫀득'],['pd_tang','탱글 쏙'],['ct_paw','젤리 발바닥 꾹'],['k_cream','크림 도각'],['k_blue','청축'],['k_silent','저소음'],['k_brown','갈축'],['k_pebble','자갈 또각'],['k_pebble2','자갈 또각 + 딸깍'],['g_ssok','보석함 쏙'],['g_ttak','수정 딱'],['gl_jjal','유리구슬 짤랑'],['gl_ttok','맑은 똑'],['s_sand','모래 서걱'],['ppyok','뾱'],['bubble','뽁 버블'],['bell','딸랑 방울'],['marimba','통 마림바']];
+const DONES=[['mm_chewy','쫀득쫀득'],['pd_shake','푸딩 흔들흔들'],['ct_purr','골골송'],['k_roll','다다닥 띵'],['g_set','보석 세팅 반짝'],['gl_wind','유리 풍경'],['s_stones','조약돌 탑'],['chime','반짝 종소리'],['musicbox','오르골']];
 const LIFTS=[['kpull','키캡 뽑기'],['soft','톡 살짝'],['pong','퐁 동글'],['wood','똑 나무'],['blip','뽀글 방울'],['twinkle','띵 반짝'],['orig','또로롱 (예전)'],['off','소리 없음']];
 let sndLift='soft',sndPut='ppyok',sndDone='chime',gems=0,owned=[],theme='base',shelf='base',effect='base',cleared=[];
 const SFX={
@@ -693,22 +702,28 @@ return{
   l_s_swish:t=>{const k=J();nz(1800*k,{t,q:.9,d:.1,v:.09,a:.04});nz(600*k,{t:t+.07,q:.8,d:.04,v:.12,type:'lowpass'})},
   d_g_set:t=>{[1319,1568,1976,2637].forEach((f,i)=>{nz(4500,{t:t+i*.09,q:3,d:.01,v:.12});ip(f).forEach(([p,a])=>tn(p,{t:t+i*.09,d:.5-i*.05,v:.06*a}))})},
   d_gl_wind:t=>{const N=[2093,2349,2637,3136,3520,4186];for(let i=0;i<6;i++){const f=N[Math.floor(Math.random()*6)],dt=i*.075+Math.random()*.03;nz(6000,{t:t+dt,q:4,d:.006,v:.08});tn(f,{t:t+dt,d:.55,v:.06});tn(f*2.7,{t:t+dt,d:.2,v:.015})}},
+  p_pd_tang:t=>{const k=J(),v=V();sq(t,520*k,.05,.22*v,.004);[0,.035,.065].forEach((dt,i)=>tn(620*k*(i%2?1.12:.95),{t:t+.01+dt,d:.04,v:(.09-.025*i)*v,f2:620*k*(i%2?.95:1.12)}))},
+  l_pd_wobble:t=>{const k=J();[0,.04,.08].forEach((dt,i)=>tn(500*k*(i%2?1.1:.92),{t:t+dt,d:.045,v:.07-.018*i,f2:500*k*(i%2?.92:1.1)}))},
+  d_pd_shake:t=>{for(let i=0;i<5;i++){const f=700-i*60;tn(f*(i%2?1.12:.92),{t:t+i*.09,d:.08,v:.11-.015*i,f2:f*(i%2?.92:1.12)})}tn(1319,{t:t+.5,d:.6,v:.05,type:'triangle',a:.02});tn(1760,{t:t+.58,d:.5,v:.035,type:'triangle',a:.02})},
+  p_ct_paw:t=>{const k=J(),v=V();sq(t,380*k,.06,.26*v,.012);tn(1700*k,{t:t+.03,d:.035,v:.025*v,f2:2200*k})},
+  l_ct_knead:t=>{const k=J();sq(t,420*k,.045,.18,.01);sq(t+.09,460*k,.045,.15,.01)},
+  d_ct_purr:t=>{for(let i=0;i<16;i++)sq(t+i*.045,170+(i%2)*20,.05,.14*(i<12?1:(16-i)/4),.008);tn(1568,{t:t+.75,d:.5,v:.045,type:'triangle',a:.02});tn(2093,{t:t+.83,d:.45,v:.035,type:'triangle',a:.02})},
   d_s_stones:t=>{[0,.14,.28].forEach((dt,i)=>{nz((550+i*120),{t:t+dt,q:.8,d:.05,v:.28,type:'lowpass'});tn(620+i*140,{t:t+dt,d:.06,v:.08,f2:(520+i*120)})});tn(1760,{t:t+.44,d:.7,v:.06});tn(2637,{t:t+.44,d:.4,v:.025})},
 };})();
 for(const k in PVS)SFX[k]=k[0]==='l'?()=>PVS[k](0):(t=0)=>PVS[k](t);
 // loudness trims, measured so every put / pick-up / finish / UI sound plays at about the same loudness
-const LOUD=/*LOUD*/{p_ppyok:0.9,p_k_red:2.55,p_k_type:1.33,d_k_roll:0.36,l_kpull:3.73,p_drop:0.52,p_bubble:0.64,p_squeak:0.99,p_marimba:0.41,p_coin:1.11,p_meow:0.98,p_spring:1.13,p_bell:0.6,d_musicbox:0.34,d_fanfare:0.54,d_ppyorong:0.53,d_chime:0.31,d_harp:0.38,d_tada:0.36,d_powerup:1.33,l_soft:1.61,l_pong:1.3,l_wood:2.35,l_blip:2.07,l_twinkle:1.75,l_orig:1.57,wrong:0.71,boop:1.14,ui:1.65,magic:0.76,win:0.37,p_mm_chew:5.8,l_mm_pok:3.13,d_mm_chewy:2.25,p_k_cream:2.18,p_k_blue:2.23,p_k_silent:1.19,p_k_brown:2.41,p_k_pebble:1.97,p_k_pebble2:1.91,p_g_ssok:1.51,p_g_ttak:0.81,p_gl_jjal:0.63,p_gl_ttok:0.7,p_s_sand:1.7,l_g_rattle:2.73,l_g_shine:1.63,l_gl_jjal:1.72,l_s_swish:2.64,d_g_set:0.54,d_gl_wind:0.44,d_s_stones:0.71,gs_tick:1.51,gs_rattle:2.31,gs_plop:0.56,gs_tap:0.9,gs_open:0.37,gs_tease:0.73,gs_reveal_nor:0.37,gs_reveal_rare:0.37,gs_reveal_leg:0.34}/*/LOUD*/;
+const LOUD=/*LOUD*/{p_ppyok:0.9,p_k_red:2.55,p_k_type:1.33,d_k_roll:0.36,l_kpull:3.73,p_drop:0.52,p_bubble:0.64,p_squeak:0.99,p_marimba:0.41,p_coin:1.11,p_meow:0.98,p_spring:1.13,p_bell:0.6,d_musicbox:0.34,d_fanfare:0.54,d_ppyorong:0.53,d_chime:0.31,d_harp:0.38,d_tada:0.36,d_powerup:1.33,l_soft:1.61,l_pong:1.3,l_wood:2.35,l_blip:2.07,l_twinkle:1.75,l_orig:1.57,wrong:0.71,boop:1.14,ui:1.65,magic:0.76,win:0.37,p_mm_chew:5.8,l_mm_pok:3.13,d_mm_chewy:2.25,p_k_cream:2.18,p_k_blue:2.23,p_k_silent:1.19,p_k_brown:2.41,p_k_pebble:1.97,p_k_pebble2:1.91,p_g_ssok:1.51,p_g_ttak:0.81,p_gl_jjal:0.63,p_gl_ttok:0.7,p_s_sand:1.7,l_g_rattle:2.73,l_g_shine:1.63,l_gl_jjal:1.72,l_s_swish:2.64,d_g_set:0.54,d_gl_wind:0.44,d_s_stones:0.71,p_pd_tang:1.55,l_pd_wobble:1.91,d_pd_shake:0.92,p_ct_paw:3.16,l_ct_knead:4.57,d_ct_purr:1.31,gs_tick:1.51,gs_rattle:2.31,gs_plop:0.56,gs_tap:0.9,gs_open:0.37,gs_tease:0.73,gs_reveal_nor:0.37,gs_reveal_rare:0.37,gs_reveal_sp:0.37,gs_reveal_leg:0.34}/*/LOUD*/;
 for(const k of Object.keys(SFX)){const f=SFX[k];if(typeof f!=='function')continue;SFX[k]=function(...a){if(SGon)return f.apply(this,a);SG=(LOUD[k]||1)*catV(k);SGon=true;try{return f.apply(this,a)}finally{SG=1;SGon=false}}}
 /* ---------- board render ---------- */
 const sprites=new Map();
 /* ---------- bead designs ---------- */
-const STYLES=[['gloss','동글 광택','n'],['jelly','말랑 젤리','n'],['heart','하트 비즈','n'],['star','별 비즈','n'],['flower','꽃 비즈','n'],['kcm','마시멜로 비즈','mm'],
+const STYLES=[['gloss','동글 광택','n'],['jelly','말랑 젤리','n'],['heart','하트 비즈','n'],['star','별 비즈','n'],['flower','꽃 비즈','n'],['kcm','마시멜로 비즈','mm'],['kcp','푸딩','pud'],['kcat','고양이','cat'],
  ['gemr','라운드 브릴리언트','gem'],['gems','쿠션 스텝 컷','gem'],['gem','팔각 에메랄드 컷','gem'],
  ['glass','맑은 유리구슬','glass'],['sea','젖빛 바다유리','sea'],
- ['kc','동글 키캡','kc'],['kcj','젤리 키캡','kc'],['kcp','푸딩 키캡','kc'],['kcat','고양이 키캡','kc']];
+ ['kc','동글 키캡','kc'],['kcj','젤리 키캡','kc']];
 // "special beads" are a bundle: the design picks the family, and the family owns its pick-up, put and finish sounds.
 // Inside a family any design goes with any of its put sounds. Ordinary beads pick their sounds freely from the ordinary lists.
-const FAM={n:'일반 비즈',mm:'☁️ 마시멜로',gem:'💎 보석',glass:'🫧 유리알',sea:'🐚 바다유리',kc:'⌨️ 키캡'};
+const FAM={n:'일반 비즈',mm:'☁️ 마시멜로',gem:'💎 보석',glass:'🫧 유리알',sea:'🐚 바다유리',kc:'⌨️ 키캡',pud:'🍮 푸딩',cat:'🐱 고양이'};
 const famOf=st=>(STYLES.find(x=>x[0]===st)||[0,0,'n'])[2];
 const BUNDLE={
   n:{puts:['ppyok','bubble','bell','marimba'],done:['chime','musicbox'],lift:null},
@@ -716,7 +731,9 @@ const BUNDLE={
   gem:{puts:['g_ssok','g_ttak'],done:['g_set'],lift:p=>p==='g_ttak'?'g_shine':'g_rattle'}, // each gem put sound brings its own pick-up sound
   glass:{puts:['gl_jjal','gl_ttok'],done:['gl_wind'],lift:()=>'gl_jjal'},
   sea:{puts:['s_sand'],done:['s_stones'],lift:()=>'s_swish'},
-  mm:{puts:['mm_chew'],done:['mm_chewy'],lift:()=>'mm_pok'}}; // marshmallow: listed with ordinary beads but has its own sounds
+  mm:{puts:['mm_chew'],done:['mm_chewy'],lift:()=>'mm_pok'},
+  pud:{puts:['pd_tang'],done:['pd_shake'],lift:()=>'pd_wobble'}, // 푸딩·고양이: 키캡에서 분리(12-15), 소리는 후보 1번 임시
+  cat:{puts:['ct_paw'],done:['ct_purr'],lift:()=>'ct_knead'}}; // marshmallow: listed with ordinary beads but has its own sounds
 const putGroup=()=>BUNDLE[famOf(style)].puts,doneGroup=()=>BUNDLE[famOf(style)].done;
 // a special bead brings its first put sound, its done sound and its pick-up sound; its other put sounds are capsule prizes (user 12-15)
 const famOk=k=>{const f=famOf(style),B=BUNDLE[f];return f==='n'?has(k):k===B.puts[0]||B.done.includes(k)||has(k)};
@@ -793,6 +810,8 @@ function shapePath(g,st,x,y,R){g.beginPath();
   if(st==='gem'){for(let k=0;k<8;k++){const a=Math.PI/8+k*Math.PI/4;g.lineTo(x+Math.cos(a)*R,y+Math.sin(a)*R)}g.closePath()}
   else if(st==='gems'){const a=R*.92;rrect(g,x-a,y-a,a*2,a*2,R*.34)}
   else if(st==='sea'){g.arc(x,y,R*.97,0,7)}
+  else if(st==='kcp'){const a=R*.94;rrect(g,x-a,y-a,a*2,a*2,a*.3)}
+  else if(st==='kcat'){const a=R*.86;rrect(g,x-a,y-a*.72,a*2,a*1.72,a*.6);[-1,1].forEach(s=>{g.moveTo(x+s*a*.95,y-a*.35);g.lineTo(x+s*a*.75,y-a*1.12);g.lineTo(x+s*a*.25,y-a*.75);g.closePath()})}
   else if(st==='kcm'){rrect(g,x-R*.95,y-R*.95,R*1.9,R*1.84,R*.66)}
   else if(st==='heart'){g.moveTo(x,y+R*.92);g.bezierCurveTo(x-R*1.35,y+R*.05,x-R*.8,y-R*1.1,x,y-R*.38);g.bezierCurveTo(x+R*.8,y-R*1.1,x+R*1.35,y+R*.05,x,y+R*.92);g.closePath()}
   else if(st==='star'){for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,q=k%2?R*.55:R*1.08;g.lineTo(x+Math.cos(a)*q,y+.08*R+Math.sin(a)*q)}g.closePath()}
@@ -852,7 +871,7 @@ function paintBead(g,m,r,hex,st){
 // beads already in their right spot are drawn plainer so the ones still to move stand out
 let placedLook='noshadow';
 const PLACED=[['noshadow','그림자만 없앰'],['matte','광택 없이 납작'],['soft','반투명'],['off','구분 안 함']];
-function placedSprite(ci,r){const k='P'+placedLook+style+ci+'_'+r;if(sprites.has(k))return sprites.get(k);const c=document.createElement('canvas'),s=Math.ceil(r*2.2+2),m=s/2,g=c.getContext('2d'),hex=PAL[ci][1],sh=['gem','gems','sea','kcm','heart','star','flower'].includes(style)||isKC(style)?style:'gloss';c.width=c.height=s;
+function placedSprite(ci,r){const k='P'+placedLook+style+ci+'_'+r;if(sprites.has(k))return sprites.get(k);const c=document.createElement('canvas'),s=Math.ceil(r*2.2+2),m=s/2,g=c.getContext('2d'),hex=PAL[ci][1],sh=['gem','gems','sea','kcm','kcp','kcat','heart','star','flower'].includes(style)||isKC(style)?style:'gloss';c.width=c.height=s;
   if(placedLook==='noshadow'){NS=true;try{paintBead(g,m,r,hex,style)}finally{NS=false}}
   else if(placedLook==='matte'){shapePath(g,sh,m,m,r*.96);g.fillStyle=hex;g.fill()}
   else if(placedLook==='sunk'){shapePath(g,sh,m,m,r*.88);g.fillStyle=shade(hex,-.06);g.fill();g.save();shapePath(g,sh,m,m,r*.88);g.clip();g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=r*.22;shapePath(g,sh,m,m-r*.06,r*.98);g.stroke();g.restore()}
@@ -1067,7 +1086,7 @@ const PRIZES=[...STYLES.filter(([k])=>!FREE.has(k)).map(([k,n])=>({k,n,t:'style'
   ...PUTS.filter(([k])=>BUNDLE.n.puts.includes(k)&&!FREE.has(k)).map(([k,n])=>({k,n,t:'put',w:3,label:'비즈 넣는 소리'})),
   ...DONES.filter(([k])=>BUNDLE.n.done.includes(k)&&!FREE.has(k)).map(([k,n])=>({k,n,t:'done',w:3,label:'색 완성 소리'})),
   ...LIFTS.filter(([k])=>!FREE.has(k)).map(([k,n])=>({k,n,t:'lift',w:3,label:'비즈 집는 소리'})),
-  ...Object.entries(BUNDLE).filter(([f])=>f!=='n').flatMap(([f,B])=>B.puts.slice(1).map(k=>({k,n:(PUTS.find(x=>x[0]===k)||[,k])[1],t:'put',w:3,label:(FAM[f]||'특수비즈')+' 소리'}))),
+  ...Object.entries(BUNDLE).filter(([f])=>f!=='n').flatMap(([f,B])=>B.puts.slice(1).map(k=>({k,n:(PUTS.find(x=>x[0]===k)||[,k])[1],t:'put',w:3,label:(FAM[f]||'특수비즈')+' 소리',sp:1}))),
   ...THEMES.filter(([k])=>!FREE.has(k)).map(([k,n,c])=>({k,n,c,t:'theme',w:3,label:'배경 테마'})),
   ...SHELVES.filter(([k])=>k!=='base').map(([k,n,c])=>({k:'sh:'+k,n,c,t:'shelf',w:3,label:'선반 꾸미기'})),
   ...EFFECTS.filter(([k])=>k!=='base').map(([k,n])=>({k:'fx:'+k,n,t:'effect',w:3,label:'완성 축하 이펙트'})),
@@ -1078,12 +1097,16 @@ const left_=()=>PRIZES.filter(q=>!owned.includes(q.k)); // prizes not collected 
 let DEV_UNLOCK=(()=>{try{return localStorage.getItem('cleeze.dev')==='1'}catch(e){return false}})();
 const has=k=>DEV_UNLOCK||FREE.has(k)||owned.includes(k);
 function applyTheme(){const d=document.documentElement.dataset;if(theme==='base')delete d.theme;else d.theme=theme;if(shelf==='base')delete d.shelf;else d.shelf=shelf}
-function renderGems(){document.querySelectorAll('.gemN').forEach(e=>e.textContent=gems);$('gaPull').disabled=gems<COST||!left_().length;$('gaGot').textContent=`모은 것 ${PRIZES.filter(p=>owned.includes(p.k)).length} / ${PRIZES.length}`}
+function renderGems(){document.querySelectorAll('.gemN').forEach(e=>e.textContent=gems);$('gaPull').disabled=gems<COST;$('gaGot').textContent=`모은 것 ${PRIZES.filter(p=>owned.includes(p.k)).length} / ${PRIZES.length}`}
 function prizeArt(p){if(p.t==='style'){const c=document.createElement('canvas');c.width=150;c.height=52;const g=c.getContext('2d');[6,12,2].forEach((ci,j)=>g.drawImage(sprite(ci,20,p.k),j*50+1,1));return`<img alt="" src="${c.toDataURL()}" style="width:150px">`}
   if(p.t==='theme'||p.t==='shelf')return`<i class="gaSw" style="background:${p.c}"></i>`;if(p.t==='secret'){const P=SECRETS[p.i];return`<img alt="" src="${picURL({w:P.w,h:P.h,c:P.cells},140)}" style="width:140px">`}if(p.t==='effect')return'<b class="gaNote">✨</b>';return'<b class="gaNote">♪</b>'}
 // Capsule machine: crank the knob -> a capsule (colour = rarity) pops out -> tap it 3 times -> it bursts open.
-const TIER={nor:['일반','#ffc4da'],rare:['레어 ✦','#ffcd3c'],leg:['전설 ✦✦✦','#ff7ab6']};
-const tierOf=p=>p.t==='secret'?'leg':p.t==='style'?'rare':'nor';
+const TIER={nor:['일반','#ffc4da'],rare:['레어 ✦','#ffcd3c'],sp:['특수 ✦✦','#a77bf0'],leg:['전설 ✦✦✦','#ff7ab6']};
+// grades (12-15 proposal): 일반 = sounds/shelves/effects, 레어 = ordinary bead designs + themes, 특수 = special bead designs + their extra sounds, 전설 = secret pictures
+const SPF=new Set(['gem','glass','sea','kc']);
+const tierOf=p=>p.t==='secret'?'leg':p.t==='style'?(SPF.has(famOf(p.k))?'sp':'rare'):p.sp?'sp':p.t==='theme'?'rare':'nor';
+const ODDS=[['nor',60],['rare',29],['sp',10],['leg',1]];
+function rollPrize(){let r=Math.random()*100,t='nor';for(const[k,w]of ODDS){if(r<w){t=k;break}r-=w}let L=PRIZES.filter(p=>tierOf(p)===t);if(!L.length)L=PRIZES;return pick(L)}
 const CAPC=['#ff9cc4','#8fe3c7','#9fd4ff','#ffe27a','#c9b3ff','#ffb98a'];
 let ga=null,gaT=[];
 const gaLater=(f,ms)=>gaT.push(setTimeout(f,ms));
@@ -1094,7 +1117,7 @@ const GS={tick(t=0){tone(1500,{t,d:.025,type:'square',v:.05});tone(520,{t:t+.015
   open(){tone(1600,{d:.12,f2:300,type:'square',v:.06});tone(200,{d:.2,f2:60,v:.25});SFX.magic()},
   tease(){[1319,1568,1976,2637].forEach((f,i)=>tone(f,{t:i*.07,d:.25,v:.07}))},
   reveal(tier){if(tier==='nor'){SFX.win();return}
-    if(tier==='rare'){SFX.win();[1568,1976,2349,2637,3136].forEach((f,i)=>tone(f,{t:.6+i*.06,d:.2,v:.07}));return}
+    if(tier==='rare'||tier==='sp'){SFX.win();[1568,1976,2349,2637,3136].forEach((f,i)=>tone(f,{t:.6+i*.06,d:.2,v:.07}));return}
     [[523,659,784],[587,740,880],[659,831,988],[784,988,1175,1568]].forEach((ch,k)=>ch.forEach(f=>tone(f,{t:k*.18,d:k===3?.9:.2,type:'triangle',v:.1})));
     for(let i=0;i<18;i++)tone(1600+Math.random()*2200,{t:.75+i*.06,d:.14,v:.045})}};
 // capsule machine sounds use the same loudness trims (reveal is trimmed per rarity)
@@ -1104,7 +1127,7 @@ function gaBalls(scatter){$('gaBalls').querySelectorAll('i').forEach(b=>{b.style
 function gaReset(){gaT.forEach(clearTimeout);gaT=[];ga=null;$('gaRes').hidden=true;$('gaCap').hidden=true;$('gaCap').getAnimations().forEach(a=>a.cancel());$('gaFx').innerHTML='';
   $('gaMachine').className='gaMachine';$('gaKnob').style.transform='';$('gaKnob').disabled=false;gaBalls(false);gaHint('손잡이를 돌려봐!',true);$('gaPull').textContent=`뽑기 💎${COST}`;renderGems()}
 function openGacha(){$('gaBalls').innerHTML=CAPC.concat(CAPC).slice(0,11).map((c,k)=>{const r=(k*67)%360;return`<i data-r="${r}" style="--c:${c};left:${6+(k%5)*18+(k>4&&k<10?8:0)}%;top:${k<5?62:k<10?40:20}%"></i>`}).join('');gaReset();$('gaOv').hidden=false}
-function gaBurst(tier,n){const fx=$('gaFx'),cols=tier==='leg'?['#ff7ab6','#ffd23f','#7be3a6','#7ad7ff','#b48cff']:tier==='rare'?['#ffcd3c','#ffe680','#fff','#ffb21f']:['#ff9cc4','#8fe3c7','#9fd4ff','#ffe27a','#fff'];
+function gaBurst(tier,n){const fx=$('gaFx'),cols=tier==='leg'?['#ff7ab6','#ffd23f','#7be3a6','#7ad7ff','#b48cff']:tier==='sp'?['#a77bf0','#d6c2ff','#fff','#7d55d9']:tier==='rare'?['#ffcd3c','#ffe680','#fff','#ffb21f']:['#ff9cc4','#8fe3c7','#9fd4ff','#ffe27a','#fff'];
   const beads=[6,2,12,9,7,5,3,13];let h='';
   for(let k=0;k<n;k++){const a=Math.random()*Math.PI*2,r=70+Math.random()*(tier==='leg'?170:120),c=cols[k%cols.length],s=8+Math.random()*14,d=(.7+Math.random()*.7).toFixed(2)+'s';
     const v=`--x:130px;--y:112px;--dx:${(Math.cos(a)*r)|0}px;--dy:${(Math.sin(a)*r)|0}px;--r:${(Math.random()*540-270)|0}deg;--c:${c};--d:${d};`;
@@ -1117,19 +1140,18 @@ function gaShowPrize(){const{p,isNew,tier}=ga;const R=$('gaRes');R.className='ga
   $('gaNew').textContent=isNew?'NEW!':`이미 있어서 💎${REFUND} 돌려받았어`;$('gaNew').className=isNew?'gaNew':'gaDup';
   $('gaUse').hidden=!isNew;$('gaUse').textContent=p.t==='secret'?'바로 해보기':'바로 쓰기';$('gaUse').onclick=()=>{if(p.t==='style'){style=p.k;renderTray();drawBoard()}else if(p.t==='put'){sndPut=p.k;for(let i=0;i<4;i++)(SFX['p_'+p.k]||SFX.put)(i*.09)}else if(p.t==='done'){sndDone=p.k;(SFX['d_'+p.k]||SFX.done)()}else if(p.t==='lift'){sndLift=p.k;(SFX['l_'+p.k]||SFX.l_soft)(3)}else if(p.t==='shelf'){shelf=p.k.slice(3);applyTheme()}else if(p.t==='effect'){effect=p.k.slice(3);confetti()}else if(p.t==='secret'){$('gaOv').hidden=true;gaReset();playSecret(p.i);return}else{theme=p.k;applyTheme()}save();$('gaUse').hidden=true;toast(`${p.n} 장착!`)};
   R.hidden=false;if(isNew)GS.reveal(tier);else SFX.drop();if(p.t==='put')for(let i=0;i<4;i++)(SFX['p_'+p.k]||SFX.put)(.9+i*.09);if(p.t==='done')(SFX['d_'+p.k]||SFX.done)(1);if(p.t==='lift')setTimeout(()=>(SFX['l_'+p.k]||SFX.l_soft)(3),900);
-  gaHint(isNew?(tier==='leg'?'우와아 전설이야!!':tier==='rare'?'반짝반짝 레어!':'짜잔!'):'아깝다! 다음엔 새 거 나올 거야',false);
-  $('gaPull').textContent=`한 번 더 💎${COST}`;$('gaPull').disabled=gems<COST||!left_().length;$('gaKnob').disabled=false;ga.stage='done'}
+  gaHint(isNew?(tier==='leg'?'우와아 전설이야!!':tier==='sp'?'특수 등급이다!':tier==='rare'?'반짝반짝 레어!':'짜잔!'):'아깝다! 다음엔 새 거 나올 거야',false);
+  $('gaPull').textContent=`한 번 더 💎${COST}`;$('gaPull').disabled=gems<COST;$('gaKnob').disabled=false;ga.stage='done'}
 function gaTap(){if(!ga||ga.stage!=='tap')return;ac();const cap=$('gaCap'),inn=cap.querySelector('.capIn');ga.taps++;
   if(ga.taps<3){GS.tap(ga.taps-1);inn.classList.remove('w1','w2');void inn.offsetWidth;inn.classList.add(ga.taps===1?'w1':'w2');gaBurst(ga.tier,4+ga.taps*3);gaHint('톡! '.repeat(ga.taps)+'●'.repeat(ga.taps)+'○'.repeat(3-ga.taps),false);return}
   ga.stage='open';GS.tap(2);GS.open();
   cap.querySelector('.capT').animate([{transform:'none',opacity:1},{transform:'translate(-60px,-90px) rotate(-70deg)',opacity:0}],{duration:600,easing:'cubic-bezier(.2,.8,.3,1)',fill:'forwards'});
   cap.querySelector('.capB').animate([{transform:'none',opacity:1},{transform:'translate(50px,80px) rotate(50deg)',opacity:0}],{duration:600,easing:'cubic-bezier(.2,.8,.3,1)',fill:'forwards'});
-  const fl=document.createElement('i');fl.className='gaFlash';if(ga.tier!=='nor')fl.style.background=ga.tier==='leg'?'radial-gradient(#fff,#ffd23f,#ff7ab6)':'radial-gradient(#fff,#ffe680)';$('gaStage').appendChild(fl);gaLater(()=>fl.remove(),600);
-  gaBurst(ga.tier,ga.tier==='leg'?46:ga.tier==='rare'?34:24);gaLater(()=>{$('gaCap').hidden=true;gaShowPrize()},260)}
+  const fl=document.createElement('i');fl.className='gaFlash';if(ga.tier!=='nor')fl.style.background=ga.tier==='sp'?'radial-gradient(#fff,#c9b0ff)':ga.tier==='leg'?'radial-gradient(#fff,#ffd23f,#ff7ab6)':'radial-gradient(#fff,#ffe680)';$('gaStage').appendChild(fl);gaLater(()=>fl.remove(),600);
+  gaBurst(ga.tier,ga.tier==='leg'?46:ga.tier!=='nor'?34:24);gaLater(()=>{$('gaCap').hidden=true;gaShowPrize()},260)}
 function pull(){if(ga&&ga.stage!=='done')return;
-  if(!left_().length){SFX.wrong();toast('뽑기 상품을 전부 모았어! 🎉');return}
   if(gems<COST){SFX.wrong();toast(`보석이 ${COST}개 필요해! 판을 깨면 10개씩 받아`);return}
-  gaReset();gems-=COST;const p=pick(left_()); // every prize you don't have yet is equally likely, never a duplicate
+  gaReset();gems-=COST;const p=rollPrize(); // roll the grade first (60/29/10/1), then any prize of that grade; duplicates refund
   const isNew=!owned.includes(p.k);if(isNew)owned.push(p.k);else gems+=REFUND;save();renderGems();
   const tier=tierOf(p);ga={p,isNew,tier,taps:0,stage:'crank'};
   $('gaPull').disabled=true;$('gaKnob').disabled=true;gaHint('드르륵 드르륵…',false);
@@ -1231,7 +1253,7 @@ function renderStyles(){renderSnds();renderMenuCur();const box=$('styles'),ls=ST
   box.querySelectorAll('button[data-st]').forEach(b=>{const g=b.firstChild.getContext('2d');[6,12,2].forEach((ci,j)=>g.drawImage(sprite(ci,20,b.dataset.st),j*48+1,1));b.onclick=()=>{ac();style=b.dataset.st;for(let i=0;i<2;i++)SFX.put(i*.09);save();renderStyles();renderTray();drawBoard()}})}
 
 /* ---------- bead picker (menu, bead tab): browse with arrows, hear it, then 확인 to use it ---------- */
-const LIFTNAME={mm_pok:'폭',kpull:'키캡 뽑기',g_rattle:'달그락',g_shine:'반짝 들기',gl_jjal:'유리 짤',s_swish:'물기 스윽'};
+const LIFTNAME={mm_pok:'폭',pd_wobble:'말랑 흔들',ct_knead:'꾹꾹이',kpull:'키캡 뽑기',g_rattle:'달그락',g_shine:'반짝 들기',gl_jjal:'유리 짤',s_swish:'물기 스윽'};
 let PK=null,pkT0=0;
 // every item is listed; ones not won yet show as ??? (can't be heard or picked) so players wonder what's inside
 const pkLists=()=>{const f=famOf(PK.style),B=BUNDLE[f];return{style:STYLES.map(x=>x[0]),
@@ -1261,7 +1283,7 @@ function pkDraw(){const cv=$('pkCv'),g=cv.getContext('2d'),now=performance.now()
   if(pkT0&&now-pkT0<2800)requestAnimationFrame(pkDraw)}
 function pkRender(){const L=pkLists(),nm=(A,k)=>(A.find(x=>x[0]===k)||[,k])[1],f=famOf(PK.style);
   const q='???',sOk=has(PK.style);
-  $('pkNm').textContent=sOk?nm(STYLES,PK.style):q;{const gd=!sOk?null:f!=='n'&&f!=='mm'?['특수','sp']:FREE.has(PK.style)?['일반','no']:['레어','ra'];$('pkFam').innerHTML=gd?`<i class="grd ${gd[1]}">${gd[0]}</i>`:''}
+  $('pkNm').textContent=sOk?nm(STYLES,PK.style):q;{const gd=!sOk?null:FREE.has(PK.style)?['일반','no']:{sp:['특수','sp'],rare:['레어','ra'],leg:['전설','lg'],nor:['일반','no']}[tierOf({t:'style',k:PK.style})];$('pkFam').innerHTML=gd?`<i class="grd ${gd[1]}">${gd[0]}</i>`:''}
   $('pkLift').textContent=pkHas('lift')?LIFTNAME[PK.lift]||nm(LIFTS,PK.lift):q;$('pkPut').textContent=pkHas('put')?nm(PUTS,PK.put):q;$('pkDone').textContent=pkHas('done')?nm(DONES,PK.done):q;
   ['lift','put','done'].forEach(k=>$('pk'+k[0].toUpperCase()+k.slice(1)).classList.toggle('lk',!pkHas(k)));
   const all=sOk&&pkHas('lift')&&pkHas('put')&&pkHas('done');$('pkOk').disabled=!all;$('pkPlay').disabled=!all;
