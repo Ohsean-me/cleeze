@@ -728,7 +728,7 @@ for(const k of Object.keys(SFX)){const f=SFX[k];if(typeof f!=='function')continu
 /* ---------- board render ---------- */
 const sprites=new Map();
 /* ---------- bead designs ---------- */
-const STYLES=[['gloss','동글 광택','n'],['jelly','말랑 젤리','n'],['heart','하트 비즈','n'],['star','별 비즈','n'],['flower','꽃 비즈','n'],['kcm','마시멜로 비즈','mm'],['kcp','푸딩','pud'],['kcat','고양이','cat'],
+const STYLES=[['gloss','동글 광택','n'],['jelly','말랑 젤리','n'],['heart','하트 비즈','n'],['star','별 비즈','n'],['flower','꽃 비즈','n'],['kcm','마시멜로 비즈','mm'],['kcp','푸딩 A 클래식','pud'],['kcpd','푸딩 D 생크림','pud'],['kcpe','푸딩 E 탱글','pud'],['kcat','고양이','cat'],
  ['gemr','라운드 브릴리언트','gem'],['gems','쿠션 스텝 컷','gem'],['gem','팔각 에메랄드 컷','gem'],
  ['glass','맑은 유리구슬','glass'],['sea','젖빛 바다유리','sea'],
  ['kc','동글 키캡','kc'],['kcj','젤리 키캡','kc']];
@@ -761,6 +761,9 @@ const ring=(n,R,x,y,rot=0)=>[...Array(n)].map((_,k)=>{const a=rot+k*2*Math.PI/n;
 
 function star(g,x,y,s){g.fillStyle='rgba(255,255,255,.95)';g.beginPath();g.moveTo(x,y-s);g.quadraticCurveTo(x,y,x+s,y);g.quadraticCurveTo(x,y,x,y+s);g.quadraticCurveTo(x,y,x-s,y);g.quadraticCurveTo(x,y,x,y-s);g.fill()}
 const rr2=(g,x,y,w,h,q)=>{g.beginPath();g.roundRect(x,y,w,h,q)};
+// pudding (user 12-15: like a real pudding, not a keycap): flan body in the bead colour, caramel on top
+const PDCAR='#8a4a1c';
+
 return{gemr:(g,x,y,r,c)=>{
    g.beginPath();g.arc(x,y+r*.06,r,0,7);g.fillStyle=sh(c,-.35);g.fill();
    g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=c;g.fill();
@@ -798,11 +801,22 @@ sea:(g,x,y,r,c)=>{
    path();g.fillStyle=mix(c,'#ffffff',.35);g.fill();
    g.save();path();g.clip();let s=7;const R2=()=>(s=s*16807%2147483647)/2147483647;for(let k=0;k<40;k++){g.fillStyle=`rgba(255,255,255,${.08+R2()*.12})`;g.beginPath();g.arc(x+(R2()-.5)*2*r,y+(R2()-.5)*2*r,r*(.04+R2()*.06),0,7);g.fill()}
    const gr=g.createLinearGradient(x,y-r,x,y+r);gr.addColorStop(0,'rgba(255,255,255,.35)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r);g.restore()},
-kcp:(g,x,y,r,c)=>{const a=r*.94,q=a*.3;
-   rr2(g,x-a,y-a+a*.2,a*2,a*1.8,q);g.fillStyle='rgba(250,250,255,.75)';g.fill();g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=r*.05;g.stroke();
-   g.fillStyle=rgba(c,.35);rr2(g,x-a*.8,y+a*.35,a*1.6,a*.5,q*.6);g.fill();
-   rr2(g,x-a*.86,y-a,a*1.72,a*1.3,q*.9);g.fillStyle=sh(c,-.12);g.fill();rr2(g,x-a*.72,y-a*.92,a*1.44,a*1.02,q*.7);const gr=g.createLinearGradient(0,y-a,0,y+a*.1);gr.addColorStop(0,sh(c,.25));gr.addColorStop(1,c);g.fillStyle=gr;g.fill();
-   g.fillStyle='rgba(255,255,255,.4)';rr2(g,x-a*.6,y-a*.82,a*.7,a*.14,a*.07);g.fill()},
+kcp:(g,x,y,r,c)=>{ // classic custard flan: body in colour, caramel cap with drips, plate shadow
+ const a=r*.95;g.fillStyle='rgba(120,60,40,.18)';g.beginPath();g.ellipse(x,y+a*.86,a*1.0,a*.2,0,0,7);g.fill();
+ flan(g,x,y+a*.1,a,a*.62,a*.95,a*1.5,a*.22);const gr=g.createLinearGradient(x-a,0,x+a,0);gr.addColorStop(0,sh(c,.25));gr.addColorStop(.6,c);gr.addColorStop(1,sh(c,-.15));g.fillStyle=gr;g.fill();
+ g.save();flan(g,x,y+a*.1,a,a*.62,a*.95,a*1.5,a*.22);g.clip();const cc=mix(c,PDCAR,.75);g.fillStyle=cc;g.beginPath();g.moveTo(x-a,y-a);g.lineTo(x+a,y-a);g.lineTo(x+a,y-a*.42);
+ [[.8,-.42],[.62,-.2],[.45,-.38],[.2,-.3],[0,-.1],[-.2,-.34],[-.42,-.24],[-.62,-.4],[-.8,-.3],[-1,-.42]].forEach(([u,v])=>g.lineTo(x+u*a,y+v*a));g.closePath();g.fill();
+ g.fillStyle='rgba(255,255,255,.5)';g.beginPath();g.ellipse(x-a*.25,y-a*.55,a*.25,a*.07,0,0,7);g.fill();g.restore();
+ g.fillStyle='rgba(255,255,255,.45)';g.beginPath();g.ellipse(x-a*.55,y+a*.25,a*.08,a*.28,.1,0,7);g.fill()},
+kcpd:(g,x,y,r,c)=>{ // plump flan with whipped cream swirl on top
+ const a=r*.95;g.fillStyle='rgba(120,60,40,.16)';g.beginPath();g.ellipse(x,y+a*.88,a*.95,a*.18,0,0,7);g.fill();
+ flan(g,x,y+a*.2,a,a*.7,a*.95,a*1.35,a*.28);g.fillStyle=c;g.fill();g.save();g.clip();g.fillStyle=mix(c,PDCAR,.7);g.fillRect(x-a,y-a*.6,a*2,a*.38);
+ [[-.6,.15],[-.15,.22],[.35,.12],[.7,.2]].forEach(([u,l])=>{g.beginPath();g.ellipse(x+u*a,y-a*.25,a*.1,l*a,0,0,7);g.fill()});const gr=g.createLinearGradient(x-a,0,x+a,0);gr.addColorStop(0,'rgba(255,255,255,.3)');gr.addColorStop(.5,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(0,0,0,.12)');g.fillStyle=gr;g.fillRect(x-a,y-a,a*2,a*2);g.restore();
+ g.fillStyle='#fffdf8';[[0,-.62,.32],[-.22,-.55,.22],[.22,-.55,.22],[0,-.82,.2]].forEach(([u,v,s])=>{g.beginPath();g.arc(x+u*a,y+v*a,s*a,0,7);g.fill()});g.fillStyle='rgba(200,170,160,.35)';g.beginPath();g.arc(x+a*.08,y-a*.6,a*.12,0,7);g.fill()},
+kcpe:(g,x,y,r,c)=>{ // glossy jiggly flan: tall, see-through glow, caramel sheen top
+ const a=r*.95;flan(g,x,y+a*.05,a,a*.55,a*.9,a*1.7,a*.3);const gr=g.createLinearGradient(0,y-a,0,y+a);gr.addColorStop(0,sh(c,.15));gr.addColorStop(1,sh(c,-.12));g.fillStyle=gr;g.fill();
+ g.save();g.clip();const cg=g.createLinearGradient(0,y-a,0,y-a*.3);cg.addColorStop(0,mix(c,PDCAR,.85));cg.addColorStop(1,mix(c,PDCAR,.55));g.fillStyle=cg;g.beginPath();g.moveTo(x-a,y-a);g.lineTo(x+a,y-a);g.lineTo(x+a,y-a*.5);g.bezierCurveTo(x+a*.3,y-a*.2,x-a*.3,y-a*.6,x-a,y-a*.35);g.closePath();g.fill();
+ g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.ellipse(x-a*.32,y-a*.05,a*.09,a*.5,0,0,7);g.fill();g.beginPath();g.ellipse(x+a*.1,y-a*.72,a*.2,a*.05,0,0,7);g.fill();g.restore()},
 kcat:(g,x,y,r,c)=>{const a=r*.86;
    [[-1],[1]].forEach(([s])=>{g.beginPath();g.moveTo(x+s*a*.95,y-a*.35);g.lineTo(x+s*a*.75,y-a*1.12);g.lineTo(x+s*a*.25,y-a*.75);g.closePath();g.fillStyle=sh(c,-.12);g.fill();g.beginPath();g.moveTo(x+s*a*.78,y-a*.5);g.lineTo(x+s*a*.72,y-a*.92);g.lineTo(x+s*a*.42,y-a*.7);g.closePath();g.fillStyle=mix(c,'#ffffff',.5);g.fill()});
    rr2(g,x-a,y-a*.72+a*.18,a*2,a*1.72,a*.6);g.fillStyle=sh(c,-.3);g.fill();rr2(g,x-a,y-a*.72,a*2,a*1.7,a*.6);g.fillStyle=sh(c,.08);g.fill();
@@ -817,11 +831,14 @@ function rrect(g,x,y,w,h,q){g.moveTo(x+q,y);g.arcTo(x+w,y,x+w,y+h,q);g.arcTo(x+w
 let style='gloss';
 function shade(hex,a){const n=parseInt(hex.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;const t=a<0?0:255,p=Math.abs(a);r=Math.round(r+(t-r)*p);g=Math.round(g+(t-g)*p);b=Math.round(b+(t-b)*p);return`rgb(${r},${g},${b})`}
 // empty-spot outline: octagon for the cut-gem style, round for every other style
+function flan(g,x,y,a,topW,botW,h,q){const t=y-h/2,b=y+h/2;g.beginPath();g.moveTo(x-topW+q,t);g.lineTo(x+topW-q,t);g.quadraticCurveTo(x+topW,t,x+topW+q*.15,t+q);g.lineTo(x+botW,b-q);g.quadraticCurveTo(x+botW,b,x+botW-q,b);g.lineTo(x-botW+q,b);g.quadraticCurveTo(x-botW,b,x-botW,b-q);g.lineTo(x-topW-q*.15,t+q);g.quadraticCurveTo(x-topW,t,x-topW+q,t);g.closePath()}
 function shapePath(g,st,x,y,R){g.beginPath();
   if(st==='gem'){for(let k=0;k<8;k++){const a=Math.PI/8+k*Math.PI/4;g.lineTo(x+Math.cos(a)*R,y+Math.sin(a)*R)}g.closePath()}
   else if(st==='gems'){const a=R*.92;rrect(g,x-a,y-a,a*2,a*2,R*.34)}
   else if(st==='sea'){g.arc(x,y,R*.97,0,7)}
-  else if(st==='kcp'){const a=R*.94;rrect(g,x-a,y-a,a*2,a*2,a*.3)}
+  else if(st==='kcp'){const a=R*.95;flan(g,x,y+a*.1,a,a*.62,a*.95,a*1.5,a*.22)}
+  else if(st==='kcpd'){const a=R*.95;flan(g,x,y+a*.2,a,a*.7,a*.95,a*1.35,a*.28);g.moveTo(x+a*.32,y-a*.62);g.arc(x,y-a*.62,a*.32,0,7)}
+  else if(st==='kcpe'){const a=R*.95;flan(g,x,y+a*.05,a,a*.55,a*.9,a*1.7,a*.3)}
   else if(st==='kcat'){const a=R*.86;rrect(g,x-a,y-a*.72,a*2,a*1.72,a*.6);[-1,1].forEach(s=>{g.moveTo(x+s*a*.95,y-a*.35);g.lineTo(x+s*a*.75,y-a*1.12);g.lineTo(x+s*a*.25,y-a*.75);g.closePath()})}
   else if(st==='kcm'){rrect(g,x-R*.95,y-R*.95,R*1.9,R*1.84,R*.66)}
   else if(st==='heart'){g.moveTo(x,y+R*.92);g.bezierCurveTo(x-R*1.35,y+R*.05,x-R*.8,y-R*1.1,x,y-R*.38);g.bezierCurveTo(x+R*.8,y-R*1.1,x+R*1.35,y+R*.05,x,y+R*.92);g.closePath()}
@@ -882,7 +899,7 @@ function paintBead(g,m,r,hex,st){
 // beads already in their right spot are drawn plainer so the ones still to move stand out
 let placedLook='noshadow';
 const PLACED=[['noshadow','그림자만 없앰'],['matte','광택 없이 납작'],['soft','반투명'],['off','구분 안 함']];
-function placedSprite(ci,r){const k='P'+placedLook+style+ci+'_'+r;if(sprites.has(k))return sprites.get(k);const c=document.createElement('canvas'),s=Math.ceil(r*2.2+2),m=s/2,g=c.getContext('2d'),hex=PAL[ci][1],sh=['gem','gems','sea','kcm','kcp','kcat','heart','star','flower'].includes(style)||isKC(style)?style:'gloss';c.width=c.height=s;
+function placedSprite(ci,r){const k='P'+placedLook+style+ci+'_'+r;if(sprites.has(k))return sprites.get(k);const c=document.createElement('canvas'),s=Math.ceil(r*2.2+2),m=s/2,g=c.getContext('2d'),hex=PAL[ci][1],sh=['gem','gems','sea','kcm','kcp','kcpd','kcpe','kcat','heart','star','flower'].includes(style)||isKC(style)?style:'gloss';c.width=c.height=s;
   if(placedLook==='noshadow'){NS=true;try{paintBead(g,m,r,hex,style)}finally{NS=false}}
   else if(placedLook==='matte'){shapePath(g,sh,m,m,r*.96);g.fillStyle=hex;g.fill()}
   else if(placedLook==='sunk'){shapePath(g,sh,m,m,r*.88);g.fillStyle=shade(hex,-.06);g.fill();g.save();shapePath(g,sh,m,m,r*.88);g.clip();g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=r*.22;shapePath(g,sh,m,m-r*.06,r*.98);g.stroke();g.restore()}
@@ -917,7 +934,7 @@ function drawGrid(canvas,w,h,cells,live){
     if((live?S.tgt[i]:ci)<0)continue; // void: not part of the picture
     let sc=1,ox=0,kx=1,ky=1,kd=0,pw=0,pt=0;
     if(an){const t=(now-an.t0)/(an.d||300);if(t<0)sc=0;else if(t<1){if(an.type==='pop'&&isKC(style)){if(t<.4){const e=(t/.4)**2;kd=-c*.6*(1-e);sc=1.14-.1*e}else if(t<.55){sc=1.04}else if(t<.72){const e=(t-.55)/.17;sc=1.02;ky=1-.15*Math.sin(e*Math.PI/2);kx=1+.05*Math.sin(e*Math.PI/2)}else{const e=(t-.72)/.28;ky=.85+.15*e+.05*Math.sin(e*Math.PI);kx=1.05-.05*e}}
-      else if(an.type==='pop'&&style==='kcp'){ // pudding (user 12-15): small pop, then a very slight side-to-side wave that starts at the base and dies out
+      else if(an.type==='pop'&&famOf(style)==='pud'){ // pudding (user 12-15): small pop, then a very slight side-to-side wave that starts at the base and dies out
         const T=t*(an.d||300)/300;sc=T>=1?1:T<.6?1.1*T/.6:1.1-.1*(T-.6)/.4;if(T>.4){const w=(T-.4)/((an.d||300)/300-.4);pw=.055*(1-w)**1.6;pt=w*Math.PI*5}}
       else if(an.type==='pop')sc=t<.6?1.3*t/.6:1.3-.3*(t-.6)/.4;else if(an.type==='wob')sc=1+.15*Math.sin(t*Math.PI);else if(an.type==='lift')sc=t<1?0:1;else if(an.type==='shake')ox=Math.sin(t*30)*c*.12*(1-t)}}
     if(an&&an.type==='ghost'&&now<an.t0+an.d){const sp=sprite(an.c,rs),sz=sp.width/dpr*1.16;g.fillStyle='rgba(60,20,45,.22)';g.beginPath();g.ellipse(cx,cy+c*.2,r*.8,r*.35,0,0,7);g.fill();g.drawImage(sp,cx-sz/2,cy-sz/2-c*.1,sz,sz);continue}
@@ -1003,7 +1020,7 @@ function tap(i){
   combo=now-lastOk<1600?Math.min(combo+2,8):0;lastOk=now;
   const src=sel.idx.splice(0,n),gap=stepMs(n);
   holes.slice(0,n).forEach((p,k)=>{const sk=src[k],from=sel.src==='board'?()=>cellRect(sk):slotRect(sk),dl=k*gap;fly(sel.color,from,()=>cellRect(p),dl);
-    if(sel.src==='board'){S.cur[sk]=-1;if(dl>0)anims.set(sk,{type:'ghost',c:sel.color,t0:now,d:dl})}else{S.tray[sk]=-1;if(dl>0)trayVis.set(sk,{kind:'ghost',c:sel.color,until:now+dl});setTimeout(()=>updSlot(sk),dl)}S.cur[p]=sel.color;anims.set(p,{type:'pop',t0:now+dl+300,d:style==='kcp'?950:300});SFX.put((dl+320)/1000)});
+    if(sel.src==='board'){S.cur[sk]=-1;if(dl>0)anims.set(sk,{type:'ghost',c:sel.color,t0:now,d:dl})}else{S.tray[sk]=-1;if(dl>0)trayVis.set(sk,{kind:'ghost',c:sel.color,until:now+dl});setTimeout(()=>updSlot(sk),dl)}S.cur[p]=sel.color;anims.set(p,{type:'pop',t0:now+dl+300,d:famOf(style)==='pud'?950:300});SFX.put((dl+320)/1000)});
   if(!sel.idx.length){autoNext=sel.src==='tray';sel=null} // a shelf colour used up: pick the next shelf colour once the beads land (user 12-15)
   finish(n*gap+340);
 }
