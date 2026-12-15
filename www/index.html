@@ -574,8 +574,8 @@ function nz(f,o={}){if(muted)return;const c=ac();if(!c)return;o={...o,v:(o.v??.3
 function tone(f,o={}){if(muted)return;const c=ac();if(!c)return;o={...o,v:(o.v??.25)*SG*(SGon?1:VS)};const{t=0,d=.12,type='sine',v=.25,f2=0,a=.006}=o,s=c.currentTime+t,os=c.createOscillator(),g=c.createGain();os.type=type;os.frequency.setValueAtTime(f,s);if(f2)os.frequency.exponentialRampToValueAtTime(f2,s+d*.8);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+a);g.gain.exponentialRampToValueAtTime(.0001,s+d);os.connect(g);g.connect(master);os.start(s);os.stop(s+d+.03)}
 const PENT=[523,587,659,784,880,1047,1175,1319,1568,1760,2093];
 // selectable sound sets (menu): one sound per bead placed, and one for finishing a colour
-const PUTS=[['mm_chew','몰캉 쫀득'],['pd_tang','탱글 쏙'],['ct_paw','젤리 발바닥 꾹'],['k_cream','크림 도각'],['k_blue','청축'],['k_silent','저소음'],['k_brown','갈축'],['k_pebble','자갈 또각'],['k_pebble2','자갈 또각 + 딸깍'],['g_ssok','보석함 쏙'],['g_ttak','수정 딱'],['gl_jjal','유리구슬 짤랑'],['gl_ttok','맑은 똑'],['s_sand','모래 서걱'],['ppyok','뾱'],['bubble','뽁 버블'],['bell','딸랑 방울'],['marimba','통 마림바']];
-const DONES=[['mm_chewy','쫀득쫀득'],['pd_shake','푸딩 흔들흔들'],['ct_purr','골골송'],['k_roll','다다닥 띵'],['g_set','보석 세팅 반짝'],['gl_wind','유리 풍경'],['s_stones','조약돌 탑'],['chime','반짝 종소리'],['musicbox','오르골']];
+const PUTS=[['mm_chew','몰캉 쫀득'],['pd_tang','꾸덕 쑥'],['ct_paw','뽀잉'],['k_cream','크림 도각'],['k_blue','청축'],['k_silent','저소음'],['k_brown','갈축'],['k_pebble','자갈 또각'],['k_pebble2','자갈 또각 + 딸깍'],['g_ssok','보석함 쏙'],['g_ttak','수정 딱'],['gl_jjal','유리구슬 짤랑'],['gl_ttok','맑은 똑'],['s_sand','모래 서걱'],['ppyok','뾱'],['bubble','뽁 버블'],['bell','딸랑 방울'],['marimba','통 마림바']];
+const DONES=[['mm_chewy','쫀득쫀득'],['pd_shake','꾸덕꾸덕'],['ct_purr','냐옹~'],['k_roll','다다닥 띵'],['g_set','보석 세팅 반짝'],['gl_wind','유리 풍경'],['s_stones','조약돌 탑'],['chime','반짝 종소리'],['musicbox','오르골']];
 const LIFTS=[['kpull','키캡 뽑기'],['soft','톡 살짝'],['pong','퐁 동글'],['wood','똑 나무'],['blip','뽀글 방울'],['twinkle','띵 반짝'],['orig','또로롱 (예전)'],['off','소리 없음']];
 let sndLift='soft',sndPut='ppyok',sndDone='chime',gems=0,owned=[],theme='base',shelf='base',effect='base',cleared=[];
 const SFX={
@@ -681,6 +681,11 @@ const snap=(t,v=1)=>{const k=J();nz(2400*k,{t,q:2.5,d:.012,v:KV*.07*v,a:.002});n
 const ip=f=>[1,2.32,3.86].map((m,i)=>[f*m,[1,.45,.2][i]]);  // inharmonic crystal partials
 const crk=(t,n,dur,f0,f1,v,late=0)=>{for(let i=0;i<n;i++){const r=Math.random(),u=late?Math.sqrt(Math.random()):Math.random();nz(f0+r*(f1-f0),{t:t+u*dur,q:2.5,d:.003+Math.random()*.005,v:v*(.4+Math.random()*.6),a:.0004})}};
 const sq=(t,f,d,v,a=.01)=>nz(f,{t,q:.6,d,v,type:'lowpass',a});
+// sticky noise whose filter slides f0 -> f1 (꾸덕/끈적), and a synth meow (saw through two sliding vowel formants)
+function nzs(f0,f1,{t=0,q=1,d=.08,v=.2,type='lowpass',a=.004}={}){if(muted)return;const c=ac();if(!c)return;v*=1.125*SG*(SGon?1:VS);if(!NZ){NZ=c.createBuffer(1,c.sampleRate*.5,c.sampleRate);const dd=NZ.getChannelData(0);for(let i=0;i<dd.length;i++)dd[i]=Math.random()*2-1}const s=c.currentTime+t,src=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();src.buffer=NZ;fl.type=type;fl.Q.value=q;fl.frequency.setValueAtTime(f0,s);fl.frequency.exponentialRampToValueAtTime(f1,s+d);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+a);g.gain.exponentialRampToValueAtTime(.0001,s+d);src.connect(fl);fl.connect(g);g.connect(master);src.start(s,Math.random()*.4);src.stop(s+d+.02)}
+function mew(t,{f0=520,f1=820,f2=480,d=.4,v=.08,fm=1}={}){if(muted)return;const c=ac();if(!c)return;v*=1.125*SG*(SGon?1:VS);if(!NZ){NZ=c.createBuffer(1,c.sampleRate*.5,c.sampleRate);const dd=NZ.getChannelData(0);for(let i=0;i<dd.length;i++)dd[i]=Math.random()*2-1}const s=c.currentTime+t,o=c.createOscillator(),g=c.createGain(),lp=c.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(f0,s);o.frequency.linearRampToValueAtTime(f1,s+d*.3);o.frequency.exponentialRampToValueAtTime(f2,s+d);lp.type='lowpass';lp.frequency.value=3200;
+  [[500,1000,600,1],[1800,1500,1000,.7]].forEach(([a0,a1,a2,m])=>{const b=c.createBiquadFilter(),bg=c.createGain();b.type='bandpass';b.Q.value=5;b.frequency.setValueAtTime(a0*fm,s);b.frequency.linearRampToValueAtTime(a1*fm,s+d*.35);b.frequency.linearRampToValueAtTime(a2*fm,s+d);bg.gain.value=m*2.2;o.connect(b);b.connect(bg);bg.connect(lp)});
+  lp.connect(g);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+.03);g.gain.setValueAtTime(v,s+d*.6);g.gain.exponentialRampToValueAtTime(.0001,s+d);g.connect(master);o.start(s);o.stop(s+d+.02)}
 return{
   p_mm_chew:t=>{const k=J(),v=V();sq(t,680*k,.08,.1*v,.02);crk(t,16,.08,3000,6000,.058*v)}, // 미리보기 A1 (첫 '둥' 작게)
   l_mm_pok:t=>{const k=J();nz(650*k,{t,q:.6,d:.09,v:.22,type:'lowpass',a:.02})},
@@ -702,17 +707,17 @@ return{
   l_s_swish:t=>{const k=J();nz(1800*k,{t,q:.9,d:.1,v:.09,a:.04});nz(600*k,{t:t+.07,q:.8,d:.04,v:.12,type:'lowpass'})},
   d_g_set:t=>{[1319,1568,1976,2637].forEach((f,i)=>{nz(4500,{t:t+i*.09,q:3,d:.01,v:.12});ip(f).forEach(([p,a])=>tn(p,{t:t+i*.09,d:.5-i*.05,v:.06*a}))})},
   d_gl_wind:t=>{const N=[2093,2349,2637,3136,3520,4186];for(let i=0;i<6;i++){const f=N[Math.floor(Math.random()*6)],dt=i*.075+Math.random()*.03;nz(6000,{t:t+dt,q:4,d:.006,v:.08});tn(f,{t:t+dt,d:.55,v:.06});tn(f*2.7,{t:t+dt,d:.2,v:.015})}},
-  p_pd_tang:t=>{const k=J(),v=V();sq(t,520*k,.05,.22*v,.004);[0,.035,.065].forEach((dt,i)=>tn(620*k*(i%2?1.12:.95),{t:t+.01+dt,d:.04,v:(.09-.025*i)*v,f2:620*k*(i%2?.95:1.12)}))},
-  l_pd_wobble:t=>{const k=J();[0,.04,.08].forEach((dt,i)=>tn(500*k*(i%2?1.1:.92),{t:t+dt,d:.045,v:.07-.018*i,f2:500*k*(i%2?.92:1.1)}))},
-  d_pd_shake:t=>{for(let i=0;i<5;i++){const f=700-i*60;tn(f*(i%2?1.12:.92),{t:t+i*.09,d:.08,v:.11-.015*i,f2:f*(i%2?.92:1.12)})}tn(1319,{t:t+.5,d:.6,v:.05,type:'triangle',a:.02});tn(1760,{t:t+.58,d:.5,v:.035,type:'triangle',a:.02})},
-  p_ct_paw:t=>{const k=J(),v=V();sq(t,380*k,.06,.26*v,.012);tn(1700*k,{t:t+.03,d:.035,v:.025*v,f2:2200*k})},
-  l_ct_knead:t=>{const k=J();sq(t,420*k,.045,.18,.01);sq(t+.09,460*k,.045,.15,.01)},
-  d_ct_purr:t=>{for(let i=0;i<16;i++)sq(t+i*.045,170+(i%2)*20,.05,.14*(i<12?1:(16-i)/4),.008);tn(1568,{t:t+.75,d:.5,v:.045,type:'triangle',a:.02});tn(2093,{t:t+.83,d:.45,v:.035,type:'triangle',a:.02})},
+  p_pd_tang:t=>{const k=J(),v=V();nzs(900*k,240*k,{t,q:2,d:.09,v:.34*v});tn(190*k,{t,d:.08,v:.1*v,f2:120*k,a:.006})},
+  l_pd_wobble:t=>{const k=J();nzs(380*k,1600*k,{t,q:1.2,d:.1,v:.16,a:.05});nz(2500*k,{t:t+.095,q:3,d:.008,v:.08})},
+  d_pd_shake:t=>{[0,.16,.32].forEach((dt,i)=>nzs((950-i*80),240,{t:t+dt,q:2,d:.1,v:.3}));[1047,1319,1568].forEach((f,i)=>tn(f,{t:t+.52+i*.07,d:.5,v:.045,type:'triangle',a:.01}))},
+  p_ct_paw:t=>{const k=J(),v=V();tn(300*k,{t,d:.09,v:.15*v,f2:900*k,a:.004});sq(t,400*k,.04,.16*v,.004)},
+  l_ct_knead:t=>{const k=J();tn(500*k,{t,d:.07,v:.09,f2:1300*k,type:'triangle',a:.004})},
+  d_ct_purr:t=>{mew(t,{f0:520,f1:880,f2:470,d:.6,v:.08});[1568,2093].forEach((f,i)=>tn(f,{t:t+.6+i*.08,d:.45,v:.04,type:'triangle',a:.01}))},
   d_s_stones:t=>{[0,.14,.28].forEach((dt,i)=>{nz((550+i*120),{t:t+dt,q:.8,d:.05,v:.28,type:'lowpass'});tn(620+i*140,{t:t+dt,d:.06,v:.08,f2:(520+i*120)})});tn(1760,{t:t+.44,d:.7,v:.06});tn(2637,{t:t+.44,d:.4,v:.025})},
 };})();
 for(const k in PVS)SFX[k]=k[0]==='l'?()=>PVS[k](0):(t=0)=>PVS[k](t);
 // loudness trims, measured so every put / pick-up / finish / UI sound plays at about the same loudness
-const LOUD=/*LOUD*/{p_ppyok:0.9,p_k_red:2.55,p_k_type:1.33,d_k_roll:0.36,l_kpull:3.73,p_drop:0.52,p_bubble:0.64,p_squeak:0.99,p_marimba:0.41,p_coin:1.11,p_meow:0.98,p_spring:1.13,p_bell:0.6,d_musicbox:0.34,d_fanfare:0.54,d_ppyorong:0.53,d_chime:0.31,d_harp:0.38,d_tada:0.36,d_powerup:1.33,l_soft:1.61,l_pong:1.3,l_wood:2.35,l_blip:2.07,l_twinkle:1.75,l_orig:1.57,wrong:0.71,boop:1.14,ui:1.65,magic:0.76,win:0.37,p_mm_chew:5.8,l_mm_pok:3.13,d_mm_chewy:2.25,p_k_cream:2.18,p_k_blue:2.23,p_k_silent:1.19,p_k_brown:2.41,p_k_pebble:1.97,p_k_pebble2:1.91,p_g_ssok:1.51,p_g_ttak:0.81,p_gl_jjal:0.63,p_gl_ttok:0.7,p_s_sand:1.7,l_g_rattle:2.73,l_g_shine:1.63,l_gl_jjal:1.72,l_s_swish:2.64,d_g_set:0.54,d_gl_wind:0.44,d_s_stones:0.71,p_pd_tang:1.55,l_pd_wobble:1.91,d_pd_shake:0.92,p_ct_paw:3.16,l_ct_knead:4.57,d_ct_purr:1.31,gs_tick:1.51,gs_rattle:2.31,gs_plop:0.56,gs_tap:0.9,gs_open:0.37,gs_tease:0.73,gs_reveal_nor:0.37,gs_reveal_rare:0.37,gs_reveal_sp:0.37,gs_reveal_leg:0.34}/*/LOUD*/;
+const LOUD=/*LOUD*/{p_ppyok:0.9,p_k_red:2.55,p_k_type:1.33,d_k_roll:0.36,l_kpull:3.73,p_drop:0.52,p_bubble:0.64,p_squeak:0.99,p_marimba:0.41,p_coin:1.11,p_meow:0.98,p_spring:1.13,p_bell:0.6,d_musicbox:0.34,d_fanfare:0.54,d_ppyorong:0.53,d_chime:0.31,d_harp:0.38,d_tada:0.36,d_powerup:1.33,l_soft:1.61,l_pong:1.3,l_wood:2.35,l_blip:2.07,l_twinkle:1.75,l_orig:1.57,wrong:0.71,boop:1.14,ui:1.65,magic:0.76,win:0.37,p_mm_chew:5.8,l_mm_pok:3.13,d_mm_chewy:2.25,p_k_cream:2.18,p_k_blue:2.23,p_k_silent:1.19,p_k_brown:2.41,p_k_pebble:1.97,p_k_pebble2:1.91,p_g_ssok:1.51,p_g_ttak:0.81,p_gl_jjal:0.63,p_gl_ttok:0.7,p_s_sand:1.7,l_g_rattle:2.73,l_g_shine:1.63,l_gl_jjal:1.72,l_s_swish:2.64,d_g_set:0.54,d_gl_wind:0.44,d_s_stones:0.71,p_pd_tang:0.96,l_pd_wobble:2.42,d_pd_shake:1.07,p_ct_paw:0.94,l_ct_knead:1.9,d_ct_purr:0.3,gs_tick:1.51,gs_rattle:2.31,gs_plop:0.56,gs_tap:0.9,gs_open:0.37,gs_tease:0.73,gs_reveal_nor:0.37,gs_reveal_rare:0.37,gs_reveal_sp:0.37,gs_reveal_leg:0.34}/*/LOUD*/;
 for(const k of Object.keys(SFX)){const f=SFX[k];if(typeof f!=='function')continue;SFX[k]=function(...a){if(SGon)return f.apply(this,a);SG=(LOUD[k]||1)*catV(k);SGon=true;try{return f.apply(this,a)}finally{SG=1;SGon=false}}}
 /* ---------- board render ---------- */
 const sprites=new Map();
@@ -1097,16 +1102,17 @@ const left_=()=>PRIZES.filter(q=>!owned.includes(q.k)); // prizes not collected 
 let DEV_UNLOCK=(()=>{try{return localStorage.getItem('cleeze.dev')==='1'}catch(e){return false}})();
 const has=k=>DEV_UNLOCK||FREE.has(k)||owned.includes(k);
 function applyTheme(){const d=document.documentElement.dataset;if(theme==='base')delete d.theme;else d.theme=theme;if(shelf==='base')delete d.shelf;else d.shelf=shelf}
-function renderGems(){document.querySelectorAll('.gemN').forEach(e=>e.textContent=gems);$('gaPull').disabled=gems<COST;$('gaGot').textContent=`모은 것 ${PRIZES.filter(p=>owned.includes(p.k)).length} / ${PRIZES.length}`}
+function renderGems(){document.querySelectorAll('.gemN').forEach(e=>e.textContent=gems);$('gaPull').disabled=gems<COST||!left_().length;$('gaGot').textContent=`모은 것 ${PRIZES.filter(p=>owned.includes(p.k)).length} / ${PRIZES.length}`}
 function prizeArt(p){if(p.t==='style'){const c=document.createElement('canvas');c.width=150;c.height=52;const g=c.getContext('2d');[6,12,2].forEach((ci,j)=>g.drawImage(sprite(ci,20,p.k),j*50+1,1));return`<img alt="" src="${c.toDataURL()}" style="width:150px">`}
   if(p.t==='theme'||p.t==='shelf')return`<i class="gaSw" style="background:${p.c}"></i>`;if(p.t==='secret'){const P=SECRETS[p.i];return`<img alt="" src="${picURL({w:P.w,h:P.h,c:P.cells},140)}" style="width:140px">`}if(p.t==='effect')return'<b class="gaNote">✨</b>';return'<b class="gaNote">♪</b>'}
 // Capsule machine: crank the knob -> a capsule (colour = rarity) pops out -> tap it 3 times -> it bursts open.
 const TIER={nor:['일반','#ffc4da'],rare:['레어 ✦','#ffcd3c'],sp:['특수 ✦✦','#a77bf0'],leg:['전설 ✦✦✦','#ff7ab6']};
-// grades (12-15 proposal): 일반 = sounds/shelves/effects, 레어 = ordinary bead designs + themes, 특수 = special bead designs + their extra sounds, 전설 = secret pictures
-const SPF=new Set(['gem','glass','sea','kc']);
-const tierOf=p=>p.t==='secret'?'leg':p.t==='style'?(SPF.has(famOf(p.k))?'sp':'rare'):p.sp?'sp':p.t==='theme'?'rare':'nor';
+// grades (user 12-15): 일반 = 젤리·하트·별·꽃 designs, themes, sounds, shelves, effects / 레어 = special beads' extra put sounds /
+// 특수 = 마시멜로·푸딩·고양이 and the special bead designs (보석·유리·바다유리·키캡) / 전설 = secret pictures
+const tierOf=p=>p.t==='secret'?'leg':p.t==='style'?(famOf(p.k)==='n'?'nor':'sp'):p.sp?'rare':'nor';
 const ODDS=[['nor',60],['rare',29],['sp',10],['leg',1]];
-function rollPrize(){let r=Math.random()*100,t='nor';for(const[k,w]of ODDS){if(r<w){t=k;break}r-=w}let L=PRIZES.filter(p=>tierOf(p)===t);if(!L.length)L=PRIZES;return pick(L)}
+// roll the grade first (60/29/10/1, over grades that still have something you don't own), then any prize of it you don't own: never a duplicate
+function rollPrize(){const left=left_(),O=ODDS.filter(([k])=>left.some(p=>tierOf(p)===k)),tot=O.reduce((a,[,w])=>a+w,0);let r=Math.random()*tot,t=O[0][0];for(const[k,w]of O){if(r<w){t=k;break}r-=w}return pick(left.filter(p=>tierOf(p)===t))}
 const CAPC=['#ff9cc4','#8fe3c7','#9fd4ff','#ffe27a','#c9b3ff','#ffb98a'];
 let ga=null,gaT=[];
 const gaLater=(f,ms)=>gaT.push(setTimeout(f,ms));
@@ -1141,7 +1147,7 @@ function gaShowPrize(){const{p,isNew,tier}=ga;const R=$('gaRes');R.className='ga
   $('gaUse').hidden=!isNew;$('gaUse').textContent=p.t==='secret'?'바로 해보기':'바로 쓰기';$('gaUse').onclick=()=>{if(p.t==='style'){style=p.k;renderTray();drawBoard()}else if(p.t==='put'){sndPut=p.k;for(let i=0;i<4;i++)(SFX['p_'+p.k]||SFX.put)(i*.09)}else if(p.t==='done'){sndDone=p.k;(SFX['d_'+p.k]||SFX.done)()}else if(p.t==='lift'){sndLift=p.k;(SFX['l_'+p.k]||SFX.l_soft)(3)}else if(p.t==='shelf'){shelf=p.k.slice(3);applyTheme()}else if(p.t==='effect'){effect=p.k.slice(3);confetti()}else if(p.t==='secret'){$('gaOv').hidden=true;gaReset();playSecret(p.i);return}else{theme=p.k;applyTheme()}save();$('gaUse').hidden=true;toast(`${p.n} 장착!`)};
   R.hidden=false;if(isNew)GS.reveal(tier);else SFX.drop();if(p.t==='put')for(let i=0;i<4;i++)(SFX['p_'+p.k]||SFX.put)(.9+i*.09);if(p.t==='done')(SFX['d_'+p.k]||SFX.done)(1);if(p.t==='lift')setTimeout(()=>(SFX['l_'+p.k]||SFX.l_soft)(3),900);
   gaHint(isNew?(tier==='leg'?'우와아 전설이야!!':tier==='sp'?'특수 등급이다!':tier==='rare'?'반짝반짝 레어!':'짜잔!'):'아깝다! 다음엔 새 거 나올 거야',false);
-  $('gaPull').textContent=`한 번 더 💎${COST}`;$('gaPull').disabled=gems<COST;$('gaKnob').disabled=false;ga.stage='done'}
+  $('gaPull').textContent=`한 번 더 💎${COST}`;$('gaPull').disabled=gems<COST||!left_().length;$('gaKnob').disabled=false;ga.stage='done'}
 function gaTap(){if(!ga||ga.stage!=='tap')return;ac();const cap=$('gaCap'),inn=cap.querySelector('.capIn');ga.taps++;
   if(ga.taps<3){GS.tap(ga.taps-1);inn.classList.remove('w1','w2');void inn.offsetWidth;inn.classList.add(ga.taps===1?'w1':'w2');gaBurst(ga.tier,4+ga.taps*3);gaHint('톡! '.repeat(ga.taps)+'●'.repeat(ga.taps)+'○'.repeat(3-ga.taps),false);return}
   ga.stage='open';GS.tap(2);GS.open();
@@ -1150,8 +1156,9 @@ function gaTap(){if(!ga||ga.stage!=='tap')return;ac();const cap=$('gaCap'),inn=c
   const fl=document.createElement('i');fl.className='gaFlash';if(ga.tier!=='nor')fl.style.background=ga.tier==='sp'?'radial-gradient(#fff,#c9b0ff)':ga.tier==='leg'?'radial-gradient(#fff,#ffd23f,#ff7ab6)':'radial-gradient(#fff,#ffe680)';$('gaStage').appendChild(fl);gaLater(()=>fl.remove(),600);
   gaBurst(ga.tier,ga.tier==='leg'?46:ga.tier!=='nor'?34:24);gaLater(()=>{$('gaCap').hidden=true;gaShowPrize()},260)}
 function pull(){if(ga&&ga.stage!=='done')return;
+  if(!left_().length){SFX.wrong();toast('뽑기 상품을 전부 모았어! 🎉');return}
   if(gems<COST){SFX.wrong();toast(`보석이 ${COST}개 필요해! 판을 깨면 10개씩 받아`);return}
-  gaReset();gems-=COST;const p=rollPrize(); // roll the grade first (60/29/10/1), then any prize of that grade; duplicates refund
+  gaReset();gems-=COST;const p=rollPrize();
   const isNew=!owned.includes(p.k);if(isNew)owned.push(p.k);else gems+=REFUND;save();renderGems();
   const tier=tierOf(p);ga={p,isNew,tier,taps:0,stage:'crank'};
   $('gaPull').disabled=true;$('gaKnob').disabled=true;gaHint('드르륵 드르륵…',false);
@@ -1253,7 +1260,7 @@ function renderStyles(){renderSnds();renderMenuCur();const box=$('styles'),ls=ST
   box.querySelectorAll('button[data-st]').forEach(b=>{const g=b.firstChild.getContext('2d');[6,12,2].forEach((ci,j)=>g.drawImage(sprite(ci,20,b.dataset.st),j*48+1,1));b.onclick=()=>{ac();style=b.dataset.st;for(let i=0;i<2;i++)SFX.put(i*.09);save();renderStyles();renderTray();drawBoard()}})}
 
 /* ---------- bead picker (menu, bead tab): browse with arrows, hear it, then 확인 to use it ---------- */
-const LIFTNAME={mm_pok:'폭',pd_wobble:'말랑 흔들',ct_knead:'꾹꾹이',kpull:'키캡 뽑기',g_rattle:'달그락',g_shine:'반짝 들기',gl_jjal:'유리 짤',s_swish:'물기 스윽'};
+const LIFTNAME={mm_pok:'폭',pd_wobble:'끈적 떼기',ct_knead:'쪼잉 들기',kpull:'키캡 뽑기',g_rattle:'달그락',g_shine:'반짝 들기',gl_jjal:'유리 짤',s_swish:'물기 스윽'};
 let PK=null,pkT0=0;
 // every item is listed; ones not won yet show as ??? (can't be heard or picked) so players wonder what's inside
 const pkLists=()=>{const f=famOf(PK.style),B=BUNDLE[f];return{style:STYLES.map(x=>x[0]),
