@@ -103,6 +103,13 @@ final class Game: ObservableObject {
         }
         snd.vs = Float(vs); snd.vb = Float(vb); snd.muted = muted
         refreshStat()
+        // CI screenshots only (simulator launch argument: -ciScreen game|menu|gacha)
+        switch UserDefaults.standard.string(forKey: "ciScreen") ?? "" {
+        case "game": showStart = false
+        case "menu": showStart = false; menuOpen = true
+        case "gacha": gems = max(gems, 40); gachaOpen = true
+        default: break
+        }
     }
 
     // MARK: persistence
