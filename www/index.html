@@ -1272,7 +1272,7 @@ let clsPick=null;
 function showClass(kind,k){let P,no,st;if(kind==='lv'){P=PICS[(k-1)%PICS.length]();no=`클래스 ${k}`;st=clearedSt[k]}else{P=SECRETS[k];no='전설 도안';st=clearedSt['s'+k]}
   const use=st&&STYLES.some(x=>x[0]===st)?st:'gloss';clsPick={kind,k};
   $('clsNo').textContent=no;$('clsName').textContent=P.name;drawBeadPic($('clsCv'),P,use);$('clsMsg').textContent=kind==='sec'&&!st?'아직 안 깬 전설 도안이야. 도전해 봐!':(WINMSG[P.name]||'한 알 한 알 다 채웠어!');
-  $('clsSt').textContent=st?`그때 쓴 비즈: ${stName(use)}`:'';$('clsPlay').hidden=kind!=='sec';$('clsPop').hidden=false}
+  $('clsSt').textContent='';$('clsPlay').hidden=kind!=='sec';$('clsPop').hidden=false}
 $('clsGrid').addEventListener('click',e=>{const b=e.target.closest('.colIt');if(!b)return;SFX.ui();if(b.dataset.sec)showClass('sec',+b.dataset.sec);else showClass('lv',+b.dataset.lv)});
 $('clsPopClose').onclick=()=>{SFX.ui();$('clsPop').hidden=true};
 $('clsPlay').onclick=()=>{if(!clsPick||clsPick.kind!=='sec')return;$('clsPop').hidden=true;$('clsOv').hidden=true;playSecret(clsPick.k)};
