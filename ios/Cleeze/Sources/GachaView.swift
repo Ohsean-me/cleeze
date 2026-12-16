@@ -47,7 +47,7 @@ struct GachaView: View {
                         odds("특수 10%", Color(hex: "#a77bf0"), .white)
                         odds("전설 1%", Color(hex: "#ff7ab6"), .white)
                     }
-                    stageView(L).frame(width: 260, height: 316)
+                    stageView(L).frame(width: 260, height: 316, alignment: .topLeading)
                     Text(hint).font(Fonts.jua(17)).foregroundColor(Color(L.acc)).frame(minHeight: 22)
                         .scaleEffect(pulse ? 1.08 : 1).animation(pulse ? .easeInOut(duration: 0.5).repeatForever(autoreverses: true) : .default, value: pulse)
                     HStack(spacing: 8) {
@@ -86,7 +86,7 @@ struct GachaView: View {
                     }
                     Ellipse().fill(Color.white.opacity(0.7)).frame(width: 34, height: 60).rotationEffect(.degrees(25)).offset(x: 22, y: 16)
                 }
-                .frame(width: 180, height: 150)
+                .frame(width: 180, height: 150, alignment: .topLeading)
                 .clipShape(UnevenRoundedRect(tl: 90, tr: 90, bl: 20, br: 20))
                 .overlay(UnevenRoundedRect(tl: 90, tr: 90, bl: 20, br: 20).stroke(tease ? Color(hex: "#ffd23f") : Color(L.acc), lineWidth: 4))
                 .shadow(color: tease ? Color(hex: "#ff7ab6") : .clear, radius: 12)
@@ -110,10 +110,10 @@ struct GachaView: View {
                     .offset(x: 56, y: 6)
                     .disabled(!(stage == .idle || stage == .done))
                 }
-                .frame(width: 150, height: 80)
+                .frame(width: 150, height: 80, alignment: .topLeading)
                 .offset(x: 25, y: 146)
             }
-            .frame(width: 200, height: 230)
+            .frame(width: 200, height: 230, alignment: .topLeading)
             .offset(x: 30)
             .opacity(dim ? 0.25 : 1).blur(radius: dim ? 2 : 0)
             .rotationEffect(.degrees(shake ? 3 : 0))
@@ -333,14 +333,14 @@ struct Capsule64: View {
                 UnevenRoundedRect(tl: 32, tr: 32, bl: 4, br: 4).stroke(Color.white, lineWidth: 3)
                 Ellipse().fill(Color.white.opacity(0.75)).frame(width: 14, height: 9).offset(x: 10, y: 6)
             }
-            .frame(width: 64, height: 32)
+            .frame(width: 64, height: 32, alignment: .topLeading)
             .offset(x: halvesOff ? -60 : 0, y: halvesOff ? -90 : 0).rotationEffect(.degrees(halvesOff ? -70 : 0)).opacity(halvesOff ? 0 : 1)
             UnevenRoundedRect(tl: 4, tr: 4, bl: 32, br: 32).fill(Color.white)
                 .overlay(UnevenRoundedRect(tl: 4, tr: 4, bl: 32, br: 32).stroke(Color.white, lineWidth: 3))
                 .frame(width: 64, height: 32).offset(y: 32)
                 .offset(x: halvesOff ? 50 : 0, y: halvesOff ? 80 : 0).rotationEffect(.degrees(halvesOff ? 50 : 0)).opacity(halvesOff ? 0 : 1)
         }
-        .frame(width: 64, height: 64)
+        .frame(width: 64, height: 64, alignment: .top)
         .shadow(color: glowC, radius: 8)
     }
 }

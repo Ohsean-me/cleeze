@@ -73,9 +73,9 @@ jobs:
         continue-on-error: true
         working-directory: ios
         run: |
-          xcodebuild -project Cleeze.xcodeproj -scheme Cleeze -configuration Debug -sdk iphonesimulator \
+          xcodebuild -project Cleeze.xcodeproj -scheme Cleeze -configuration Release -sdk iphonesimulator \
             -derivedDataPath simbuild ARCHS=x86_64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO build > sim.log 2>&1 || { tail -30 sim.log; exit 1; }
-          SIMAPP=simbuild/Build/Products/Debug-iphonesimulator/Cleeze.app
+          SIMAPP=simbuild/Build/Products/Release-iphonesimulator/Cleeze.app
           UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print([x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')][-1])")
           xcrun simctl boot $UDID; xcrun simctl bootstatus $UDID -b
           xcrun simctl install $UDID $SIMAPP
@@ -84,8 +84,14 @@ jobs:
           for S in start game menu gacha; do
             xcrun simctl terminate $UDID com.cleeze.app 2>/dev/null || true
             OUT=$(xcrun simctl launch $UDID com.cleeze.app -ciScreen $S); PID=${OUT##* }
-            sleep 12
+            sleep 15
             xcrun simctl io $UDID screenshot ci-shots/$S.png
+            # main-thread stack (to catch a hang): keep the busiest app frames
+            sample $PID 2 -file /tmp/s_$S.txt >/dev/null 2>&1 || true
+            if [ -f /tmp/s_$S.txt ]; then
+              ST=$(awk '/main-thread/{f=1} f&&/Thread_[0-9]+/&&!/main-thread/{exit} f' /tmp/s_$S.txt | grep -E "Cleeze|SwiftUI|UIKit|AttributeGraph" | sed -E 's/^[ +!:|]*//' | cut -c1-150 | head -45 | tr '\n' '~' | sed 's/~/%0A/g')
+              echo "::notice title=stack-$S::$ST"
+            fi
             if xcrun simctl spawn $UDID launchctl list | grep -q com.cleeze.app; then REPORT="$REPORT $S:running"; else REPORT="$REPORT $S:DIED"; fi
           done
           CR=$(ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i cleeze | head -3 | tr '\n' ' ')
