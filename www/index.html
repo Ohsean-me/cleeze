@@ -480,6 +480,10 @@ const SMAP={'.':-1,g:14,G:13,R:4,r:20,Y:2,W:0,P:5,K:19};
 // one letter per bead, a..u = PAL index, '.' = empty space. The strawberry below is only a fallback.
 const decodePic=p=>({w:p.w,h:p.h,name:p.n,cells:[...p.d].map(ch=>ch==='.'?-1:ch.charCodeAt(0)-97)});
 const SECRETS=(window.CLEEZE_SECRETS||[]).map(decodePic); // secret pictures, won from the capsule machine
+// Cleeze brainrot set (user 12-16): clearing all 8 of these classes opens the legendary group photo
+const BR_SET=['꾸덕꾸덕 푸딩악어','딸깍딸깍 키캡오리','비즈비즈 비즈냥','쏘옥쏘옥 탕후루펭귄','뽀용뽀용 젤리상어','붕붕 식빵비행기','퐁퐁 비누거북','달그락 컵라면문어'];
+const GROUP_SEC=SECRETS.findIndex(P=>P.name==='브레인롯 단체사진');
+const brLevels=()=>(window.CLEEZE_PATTERNS||[]).map((p,i)=>BR_SET.includes(p.n)?i+1:0).filter(Boolean);
 const PICS=(window.CLEEZE_PATTERNS||[]).map(p=>()=>({w:p.w,h:p.h,name:p.n,cyc:p.cy,cells:[...p.d].map(ch=>ch==='.'?-1:ch.charCodeAt(0)-97)}));
 if(!PICS.length)PICS.push(
   ()=>{const c=[];STRAW.forEach((r,y)=>{for(let x=0;x<16;x++){let k=SMAP[r[x]||'.'];if(k===4&&x+y>=19)k=20;if(k===4&&(x-5)**2+(y-7)**2<5)k=5;c.push(k)}});return{w:16,h:16,cells:c,name:'딸기'}});
@@ -1142,6 +1146,7 @@ function win(){
   // every finished board pays 10 gems; a legendary (secret) picture pays 100 only the first time, nothing when replayed from the collection (user 12-16)
   const legSec=S.secret?SECRETS.findIndex(P=>P.name===(S.name||'').split(' · ').pop()):-1,pay=S.secret?(legSec>=0&&!clearedSt['s'+legSec]?100:0):10;gems+=pay;
   if(!S.photo&&!cleared.includes(lv))cleared.push(lv);
+  if(!S.photo&&GROUP_SEC>=0&&!owned.includes('sec:'+GROUP_SEC)){const L=brLevels();if(L.length===BR_SET.length&&L.every(n=>cleared.includes(n))){owned.push('sec:'+GROUP_SEC);setTimeout(()=>{SFX.magic();toast('🔮 브레인롯 여덟 친구 다 모았다! 전설 도안 「브레인롯 단체사진」이 열렸어. 클래스 컬렉션에서 해봐')},1600)}}
   if(!S.photo)clearedSt[lv]=style;const secI=S.secret?SECRETS.findIndex(P=>P.name===(S.name||'').split(' · ').pop()):-1;if(secI>=0)clearedSt['s'+secI]=style;
   const c=document.createElement('canvas');c.style.cssText='width:320px;position:fixed;left:-9999px';document.body.appendChild(c);drawGrid(c,S.w,S.h,S.tgt,false);$('doneImg').src=c.toDataURL();c.remove();
   // the whole picture glows once, then stays on screen to admire; the shelf turns into the "next" panel
@@ -1173,7 +1178,7 @@ const PRIZES=[...STYLES.filter(([k])=>!FREE.has(k)).map(([k,n])=>({k,n,t:'style'
   ...THEMES.filter(([k])=>!FREE.has(k)).map(([k,n,c])=>({k,n,c,t:'theme',w:3,label:'배경 테마'})),
   ...SHELVES.filter(([k])=>k!=='base').map(([k,n,c])=>({k:'sh:'+k,n,c,t:'shelf',w:3,label:'선반 꾸미기'})),
   ...EFFECTS.filter(([k])=>k!=='base').map(([k,n])=>({k:'fx:'+k,n,t:'effect',w:3,label:'완성 축하 이펙트'})),
-  ...SECRETS.map((P,i)=>({k:'sec:'+i,n:P.name,t:'secret',w:1,i,label:'비밀 도안'}))];
+  ...SECRETS.map((P,i)=>({k:'sec:'+i,n:P.name,t:'secret',w:1,i,label:'비밀 도안'})).filter(q=>q.i!==GROUP_SEC)]; // the group photo is never in the capsule: it opens by clearing the whole brainrot set
 const COST=40,REFUND=10;
 const left_=()=>PRIZES.filter(q=>!owned.includes(q.k)); // prizes not collected yet: the capsule only ever gives these
 // developer switch: tap the menu title "Cleeze" 7 times to open (or close) everything. Players see items they haven't won as ???.
