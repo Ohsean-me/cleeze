@@ -246,7 +246,7 @@ struct BeadPicker: View {
                 arrow("style", -1)
                 VStack(spacing: 0) {
                     PickerCanvas(st: st, put: put, kc: D.isKC(st), locked: !game.has(st), playT0: playT0)
-                        .aspectRatio(600 / 170, contentMode: .fit).clipShape(RoundedRectangle(cornerRadius: 10))
+                        .aspectRatio(600.0 / 170.0, contentMode: .fit).clipShape(RoundedRectangle(cornerRadius: 10))
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text(game.has(st) ? D.styleName(st) : "???").font(Fonts.jua(17)).foregroundColor(Color(L.ink))
                         if game.has(st) { grade }

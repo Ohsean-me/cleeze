@@ -20,26 +20,38 @@ struct PillButton: ButtonStyle {
     var kind: Kind = .normal
     var height: CGFloat = 44
     var font: CGFloat = 17
-    @EnvironmentObject var game: Game
     func makeBody(configuration: Configuration) -> some View {
-        let L = game.look
-        let bg: Color = kind == .pri ? Color(L.acc) : kind == .mint ? Color(hex: "#6fd8a8") : Color(L.panel)
-        let fg: Color = kind == .pri ? .white : kind == .mint ? Color(hex: "#14402c") : Color(L.ink)
-        let border: Color = kind == .pri ? Color(L.acc) : kind == .mint ? Color(hex: "#4fc08e") : Color(L.line)
-        let kb = L.keyboard
-        return configuration.label
+        PillBody(label: configuration.label, pressed: configuration.isPressed, kind: kind, height: height, font: font)
+    }
+}
+
+struct PillBody<L: View>: View {
+    let label: L
+    let pressed: Bool
+    let kind: PillButton.Kind
+    let height: CGFloat
+    let font: CGFloat
+    @EnvironmentObject var game: Game
+    var body: some View {
+        let T = game.look
+        let bg: Color = kind == .pri ? Color(T.acc) : kind == .mint ? Color(hex: "#6fd8a8") : Color(T.panel)
+        let fg: Color = kind == .pri ? .white : kind == .mint ? Color(hex: "#14402c") : Color(T.ink)
+        let border: Color = kind == .pri ? Color(T.acc) : kind == .mint ? Color(hex: "#4fc08e") : Color(T.line)
+        let kb = T.keyboard
+        label
             .font(Fonts.jua(font))
             .foregroundColor(fg)
             .padding(.horizontal, 16)
             .frame(minHeight: height)
             .background(
                 RoundedRectangle(cornerRadius: kb ? 14 : 999, style: .continuous).fill(bg)
-                    .shadow(color: kb ? Color(hex: "#b6aec4") : .clear, radius: 0, x: 0, y: configuration.isPressed ? 1 : 4)
+                    .shadow(color: kb ? Color(hex: "#b6aec4") : .clear, radius: 0, x: 0, y: pressed ? 1 : 4)
             )
             .overlay(RoundedRectangle(cornerRadius: kb ? 14 : 999, style: .continuous).stroke(kb ? .clear : border, lineWidth: 2))
-            .scaleEffect(x: configuration.isPressed && !kb ? 0.86 : 1, y: configuration.isPressed && !kb ? 0.8 : 1)
-            .offset(y: configuration.isPressed && kb ? 3 : 0)
-            .animation(configuration.isPressed ? .linear(duration: 0.07) : .interpolatingSpring(stiffness: 300, damping: 9), value: configuration.isPressed)
+            .scaleEffect(x: pressed && !kb ? 0.86 : 1, y: pressed && !kb ? 0.8 : 1)
+            .offset(y: pressed && kb ? 3 : 0)
+            .animation(pressed ? .linear(duration: 0.07) : .interpolatingSpring(stiffness: 300, damping: 9), value: pressed)
+            .contentShape(Rectangle())
     }
 }
 
