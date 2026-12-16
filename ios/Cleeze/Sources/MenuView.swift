@@ -194,7 +194,10 @@ struct FlowLayout: Layout {
 // MARK: bead picker: browse with arrows, hear it, then 확인 to use it
 struct BeadPicker: View {
     @EnvironmentObject var game: Game
-    @State private var st = "gloss", put = "ppyok", done = "chime", lift = "soft"
+    @State private var st = "gloss"
+    @State private var put = "ppyok"
+    @State private var done = "chime"
+    @State private var lift = "soft"
     @State private var playT0: Date? = nil
     let D = GameData.shared
 

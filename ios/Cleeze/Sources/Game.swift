@@ -45,8 +45,13 @@ final class Game: ObservableObject {
     var clearedSt: [String: String] = [:]
     var stash: Board?
     @Published var style = "gloss"
-    @Published var sndLift = "soft", sndPut = "ppyok", sndDone = "chime"
-    @Published var theme = "base", shelf = "base", effect = "base", placedLook = "noshadow"
+    @Published var sndLift = "soft"
+    @Published var sndPut = "ppyok"
+    @Published var sndDone = "chime"
+    @Published var theme = "base"
+    @Published var shelf = "base"
+    @Published var effect = "base"
+    @Published var placedLook = "noshadow"
     @Published var muted = false { didSet { snd.muted = muted } }
     @Published var vs: Double = 1 { didSet { snd.vs = Float(vs) } }
     @Published var vb: Double = 1 { didSet { snd.vb = Float(vb) } }
@@ -67,7 +72,10 @@ final class Game: ObservableObject {
     @Published var confettiID = 0
     @Published var selInfo: (color: Int, n: Int)? = nil
     @Published var leftNow = 0
-    @Published var winText = "", winMsg = "", winGem = "", winNext = "다음 클래스"
+    @Published var winText = ""
+    @Published var winMsg = ""
+    @Published var winGem = ""
+    @Published var winNext = "다음 클래스"
     @Published var trayRev = 0     // bumps when the shelf changes (footer text)
 
     // live board state (read every frame by BoardView, not published)

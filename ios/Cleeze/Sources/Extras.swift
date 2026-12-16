@@ -292,7 +292,10 @@ struct AegyoView: View {
             listening = false
             guard let res = result else { face = "judge"; msg = "여기선 마이크를 못 써. 글로 애교 부려줘!"; return }
             let (loud, avg, sd) = res
-            let score = Int(min(100, (loud > 0.15 ? 30 : 0) + max(0, (avg - 180) / 4) + min(30, sd / 3)).rounded())
+            let a: Double = loud > 0.15 ? 30 : 0
+            let b: Double = max(0, (avg - 180) / 4)
+            let c: Double = min(30, sd / 3)
+            let score = Int(min(100, a + b + c).rounded())
             verdict(score >= 60, score, score >= 60 ? "목소리 톤이 완전 뽀짝했어!" : loud < 0.15 ? "소리가 너무 작아… 더 크게 귀엽게!" : "조금 더 높고 통통 튀게 해봐!")
         }
     }
