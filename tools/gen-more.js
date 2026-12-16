@@ -548,6 +548,8 @@ for (const p of L) if (p.no === '회전목마') p.no = MOVED['회전목마'];
 // look-alike pictures replaced by new subjects (same numbers)
 { const R3 = []; require('./designs3')((no, name, w, h, f) => R3.push({ no, name, w, h, f })); const nos = new Set(R3.map(p => p.no));
   for (let i = L.length - 1; i >= 0; i--) if (nos.has(L[i].no)) L.splice(i, 1); L.push(...R3); L.sort((a, b) => a.no - b.no); }
+{ const R4 = []; require('./designs4')((no, name, w, h, f) => R4.push({ no, name, w, h, f })); const nos = new Set(R4.map(p => p.no));
+  for (let i = L.length - 1; i >= 0; i--) if (nos.has(L[i].no)) L.splice(i, 1); L.push(...R4); L.sort((a, b) => a.no - b.no); }
 if (n !== 301) throw new Error('new picture count is ' + (n - 136));
 
 /* ===== render ===== */
@@ -608,6 +610,13 @@ function stylize(g, no, outline, force) {
     emptyCells.forEach(([, k], n) => (a[k] = n < cut ? A : B));
   } else emptyCells.forEach(([, k, i, j]) => (a[k] = (i % 4 === 1 && j % 4 === 1) || (i % 4 === 3 && j % 4 === 3) ? B : A));
 }
+// bits of picture cut off from the rest (1-2 cells, diagonals count as touching) go: they would start as a lonely bead (user 12-16)
+function dropSpecks(g) {
+  const W = g.w, H = g.h, a = g.a, seen = new Uint8Array(W * H);
+  for (let i = 0; i < W * H; i++) { if (a[i] < 0 || seen[i]) continue; const q = [i], G = []; seen[i] = 1;
+    while (q.length) { const k = q.pop(); G.push(k); const x = k % W, y = k / W | 0; for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) { const X = x + u, Y = y + v; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const j = Y * W + X; if (!seen[j] && a[j] >= 0) { seen[j] = 1; q.push(j); } } }
+    if (G.length < 3) G.forEach(k => (a[k] = -1)); }
+}
 const scaleOf = p => p.no <= 10 || p.w * p.h < 130 ? 1 : p.w * p.h > 520 ? 1 : 1.3;
 const out = [];
 for (const p of L) {
@@ -616,7 +625,7 @@ for (const p of L) {
   const tallH = p.w / p.h > 1.2 ? Math.round(p.w / 1.08) : p.h, oy = Math.floor((tallH - p.h) / 2), wide = tallH > p.h;
   const hard = HARD.has(p.no), g = G(p.w, tallH, s, (plain || full) && !hard && !wide ? 0 : 1, oy); p.f(g); balance(g);
   if (!plain && (!full || hard || wide)) stylize(g, s === 1 && !hard && !wide ? -1 : p.no, hard, wide);
-  balance(g); p.g = g; p.info = check(p, g);
+  balance(g); dropSpecks(g); p.g = g; p.info = check(p, g);
   out.push(p);
 }
 const rgb = PAL.map(h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)));
