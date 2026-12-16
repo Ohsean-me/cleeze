@@ -625,7 +625,7 @@ const PENT=[523,587,659,784,880,1047,1175,1319,1568,1760,2093];
 // selectable sound sets (menu): one sound per bead placed, and one for finishing a colour
 const PUTS=[['mm_chew','몰캉 쫀득'],['pd_tang','쪼옥 쩍'],['ct_paw','뽀용 꾸욱'],['k_cream','크림 도각'],['k_blue','청축'],['k_silent','저소음'],['k_brown','갈축'],['k_pebble','자갈 또각'],['k_pebble2','자갈 또각 + 딸깍'],['g_ssok','보석함 쏙'],['g_ttak','수정 딱'],['gl_jjal','유리구슬 짤랑'],['gl_ttok','맑은 똑'],['s_sand','모래 서걱'],['ppyok','뾱'],['bubble','뽁 버블'],['bell','딸랑 방울'],['marimba','통 마림바']];
 const DONES=[['mm_chewy','쫀득쫀득'],['pd_shake','푸딩 뚜껑 퐁'],['ct_purr','냐아옹'],['k_roll','다다닥 띵'],['g_set','보석 세팅 반짝'],['gl_wind','유리 풍경'],['s_stones','조약돌 탑'],['chime','반짝 종소리'],['musicbox','오르골']];
-const LIFTS=[['kpull','키캡 뽑기'],['soft','톡 살짝'],['pong','퐁 동글'],['wood','똑 나무'],['blip','뽀글 방울'],['twinkle','띵 반짝'],['orig','또로롱 (예전)'],['off','소리 없음']];
+const LIFTS=[['kpull','키캡 뽑기'],['soft','톡 살짝'],['pong','퐁 동글'],['wood','똑 나무'],['blip','뽀글 방울'],['twinkle','띵 반짝'],['off','소리 없음']];
 let sndLift='soft',sndPut='ppyok',sndDone='chime',gems=0,owned=[],theme='base',shelf='base',effect='base',cleared=[],clearedSt={}; // clearedSt: bead design used when each class (or 's'+secret index) was finished
 const SFX={
   put(t=0,low=0){const f=SFX['p_'+effPut()]||SFX.ppyok;f(t,low)},
