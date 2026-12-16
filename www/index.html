@@ -1094,13 +1094,18 @@ cv.addEventListener('pointerup',ptrEnd);cv.addEventListener('pointercancel',ptrE
 cv.addEventListener('wheel',e=>{if(!S)return;e.preventDefault();const rc=cv.getBoundingClientRect();zoomAt(Math.min(4,Math.max(1,view.z*(e.deltaY<0?1.15:1/1.15))),e.clientX-rc.left,e.clientY-rc.top)},{passive:false});
 $('bZoom').onclick=()=>{SFX.ui();const W=cv.clientWidth,H=cv.clientHeight;zoomAt(view.z>1.05?1:2.2,W/2,H/2)};
 // forgiving touch: with beads lifted, a tap that lands next to a matching empty spot still counts
+// finger-friendly taps (user 12-16): a tap that lands on a bead already in place (or an empty/void spot it can't use)
+// goes to the nearest bead or hole that can actually be used, within about a fingertip. Small cells on big boards get a bigger reach.
 function playAt(clientX,clientY){const rc=cv.getBoundingClientRect(),c=baseC*view.z,fx=(clientX-rc.left-view.x)/c,fy=(clientY-rc.top-view.y)/c,x=Math.floor(fx),y=Math.floor(fy);
   if(x<-1||y<-1||x>S.w||y>S.h)return;
-  const ok=j=>sel&&S.cur[j]<0&&S.tgt[j]===sel.color,inb=(X,Y)=>X>=0&&Y>=0&&X<S.w&&Y<S.h;
-  if(sel&&!(inb(x,y)&&ok(y*S.w+x))&&!(inb(x,y)&&S.cur[y*S.w+x]>=0&&wrong(y*S.w+x)&&S.cur[y*S.w+x]!==sel.color)){
-    const R=Math.max(1.1,24/c);let best=-1,bd=1e9;
-    for(let Y=Math.floor(fy-R);Y<=Math.floor(fy+R);Y++)for(let X=Math.floor(fx-R);X<=Math.floor(fx+R);X++){if(!inb(X,Y))continue;const j=Y*S.w+X;if(!ok(j))continue;const d=Math.hypot(X+.5-fx,Y+.5-fy);if(d<=R&&d<bd){bd=d;best=j}}
-    if(best>=0){tap(best);return}}
+  const inb=(X,Y)=>X>=0&&Y>=0&&X<S.w&&Y<S.h,hole=j=>sel&&S.cur[j]<0&&S.tgt[j]===sel.color,stray=j=>S.cur[j]>=0&&wrong(j)&&!(sel&&S.cur[j]===sel.color);
+  const useful=j=>S.tgt[j]>=0&&(hole(j)||stray(j)||(sel&&sel.src==='board'&&sel.idx.includes(j)));
+  if(inb(x,y)&&useful(y*S.w+x)){tap(y*S.w+x);return}
+  const R=Math.max(1.1,28/c);let best=-1,bd=1e9;
+  for(let Y=Math.floor(fy-R);Y<=Math.floor(fy+R);Y++)for(let X=Math.floor(fx-R);X<=Math.floor(fx+R);X++){if(!inb(X,Y))continue;const j=Y*S.w+X;if(!useful(j))continue;
+    const d=Math.hypot(X+.5-fx,Y+.5-fy)-(hole(j)?.15:0); // with a bead in hand, a matching hole wins a near tie
+    if(d<=R&&d<bd){bd=d;best=j}}
+  if(best>=0){tap(best);return}
   if(!inb(x,y))return;tap(y*S.w+x)}
 
 // one line per picture when it's done (patterns/messages.txt -> patterns.js); some point at other pictures (편지 봉투 -> 우체통 ...)
@@ -1463,6 +1468,8 @@ function hideStart(){ac();SFX.magic();const st=$('startOv');st.classList.add('ou
 $('sPlay').onclick=hideStart;$('sPhoto').onclick=()=>{hideStart();setTimeout(openModal,300)};
 // a finished board stays up (with its next-level panel) until the player moves on
 if(load()){compact();renderAll();if(!S.finished&&!leftCount())setTimeout(win,300)}else{startLevel(builtin(),fracFor(lv));firstTip=1}
+// one-time gift (user 12-16): 100 gems for the legendary reward missed in v1.0.40-41. Runs once per install.
+try{if(localStorage.getItem('cleeze.gift1')!=='1'){gems+=100;localStorage.setItem('cleeze.gift1','1');save();renderGems();setTimeout(()=>toast('💎 보석 100개 선물 도착!'),800)}}catch(e){}
 applyTheme();
 showStart();
 }
