@@ -263,9 +263,20 @@ html[data-shelf=gingham] .traySec{background:#fff}html[data-shelf=gingham] .tray
 /* start screen */
 .start{position:fixed;inset:0;z-index:40;background:radial-gradient(circle at 50% 35%,light-dark(#fff4f8,#45284f),var(--bg) 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;transition:opacity .35s,transform .45s cubic-bezier(.5,-.4,.6,1)}
 .start.out{opacity:0;transform:scale(1.15);pointer-events:none}
-.start h1{font-size:72px;line-height:1;margin:6px 0 0;color:var(--acc);letter-spacing:1px;text-shadow:0 5px 0 light-dark(#ffc2d8,#6a2d55);animation:titleBob 2.4s ease-in-out infinite}
+.start h1{font-size:72px;line-height:1;margin:6px 0 22px;color:var(--acc);letter-spacing:1px;text-shadow:0 5px 0 light-dark(#ffc2d8,#6a2d55);animation:titleBob 2.4s ease-in-out infinite}
 .start p{margin:0 0 18px;color:var(--soft);font-size:16px;font-family:"Gothic A1","Noto Sans KR",system-ui,sans-serif;font-weight:500;letter-spacing:-.01em}
 .start button{min-width:230px;min-height:54px;font-size:21px}
+.start .sGa{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);min-width:0;min-height:0;padding:0;background:none;box-shadow:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--ink)}
+.sGaL{font-family:Jua,sans-serif;font-size:17px;background:var(--acc);color:#fff;border-radius:99px;padding:3px 12px;box-shadow:0 3px 0 light-dark(#d93d75,#7a1f45)}
+.sGaM{position:relative;width:62px;height:74px;animation:titleBob 2.4s ease-in-out infinite}
+.sGaM .d{position:absolute;left:3px;top:0;width:56px;height:46px;border-radius:28px 28px 8px 8px;background:light-dark(rgba(255,255,255,.85),rgba(255,255,255,.15));border:3px solid var(--acc);box-sizing:border-box;overflow:hidden}
+.sGaM .d i{position:absolute;width:15px;height:15px;border-radius:50%}
+.sGaM .d i:nth-child(1){left:4px;bottom:2px;background:#ff9cc4}.sGaM .d i:nth-child(2){left:18px;bottom:1px;background:#8fe3c7}.sGaM .d i:nth-child(3){left:32px;bottom:3px;background:#9fd4ff}.sGaM .d i:nth-child(4){left:11px;bottom:14px;background:#ffe27a}.sGaM .d i:nth-child(5){left:25px;bottom:15px;background:#c9b0ff}
+.sGaM .b{position:absolute;left:8px;top:43px;width:46px;height:29px;border-radius:6px 6px 10px 10px;background:var(--acc);box-shadow:0 3px 0 light-dark(#d93d75,#7a1f45)}
+.sGaM .k{position:absolute;left:15px;top:6px;width:16px;height:16px;border-radius:50%;background:#fff}
+.sGaN{font-size:13px;color:var(--soft)}
+.start .lockB{opacity:.75;filter:grayscale(.5)}
+.start .lockB small{display:block;font-size:12px;font-family:"Gothic A1",sans-serif;color:var(--soft)}
 .start .beads{display:flex;gap:6px}
 .start .beads i{width:34px;height:34px;border-radius:0;background:var(--img) center/112% no-repeat;animation:hop 1.1s cubic-bezier(.3,1.6,.5,1) infinite}
 @keyframes hop{0%,100%{transform:translateY(0) scale(1)}12%{transform:translateY(2px) scale(1.15,.85)}40%{transform:translateY(-20px) scale(.92,1.1)}70%{transform:translateY(0) scale(1.08,.94)}}
@@ -333,13 +344,12 @@ html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slide
 <div id="startOv" class="start">
   <div class="beads" id="sBeads"></div>
   <h1>Cleeze</h1>
-  <p>비즈 콕콕, 귀염뽀짝 힐링 컬러링</p>
   <button id="sPlay" class="pri">시작하기</button>
-  <button id="sPhoto">내 사진으로 만들기</button>
-  <button id="sGacha" class="mint">뽑기 <span class="gemChip">💎 <span class="gemN">0</span></span></button>
+  <button id="sPhoto">내 사진으로 도안 만들어보기</button>
   <button id="sLv" hidden style="display:none">클래스 고르기</button>
   <button id="sCls">클래스 컬렉션</button>
   <button id="sCol">사진 컬렉션</button>
+  <button id="sGacha" class="sGa" aria-label="뽑기"><span class="sGaL">뽑기 🍀40</span><span class="sGaM"><i class="d"><i></i><i></i><i></i><i></i><i></i></i><i class="b"><i class="k"></i></i></span><span class="sGaN">🍀 <span class="gemN">0</span></span></button>
 </div>
 <div class="app">
   <div class="top">
@@ -402,7 +412,7 @@ html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slide
 <div id="codeOv" class="ov" hidden>
   <div class="card done codeCard">
     <h2>저장 코드</h2>
-    <p class="codeNote">이 코드를 복사해 두면 다른 폰이나 앱을 다시 깔았을 때 클래스, 보석, 뽑은 것, 설정을 그대로 가져올 수 있어. (하던 판은 처음부터 다시 시작해)</p>
+    <p class="codeNote">이 코드를 복사해 두면 다른 폰이나 앱을 다시 깔았을 때 클래스, 클로버, 뽑은 것, 설정을 그대로 가져올 수 있어. (하던 판은 처음부터 다시 시작해)</p>
     <textarea id="codeOut" readonly rows="3"></textarea>
     <button id="codeCopy" class="pri">복사하기</button>
     <p class="codeNote" style="margin-top:14px">받은 코드 불러오기</p>
@@ -429,16 +439,16 @@ html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slide
 <div id="gaOv" class="ov" hidden style="z-index:45">
   <div class="card" style="text-align:center">
     <h2>캡슐 뽑기</h2>
-    <p class="gaTop">💎 <span class="gemN">0</span> · 한 번에 40개 · <span id="gaGot"></span></p>
+    <p class="gaTop">🍀 <span class="gemN">0</span> · 한 번에 40개 · <span id="gaGot"></span></p>
     <p class="gaOdds"><i class="grd no">일반 60%</i><i class="grd ra">레어 29%</i><i class="grd sp">특수 10%</i><i class="grd lg">전설 1%</i></p>
     <div id="gaStage" class="gaStage">
       <div id="gaMachine" class="gaMachine"><div class="gaDome"><div id="gaBalls"></div><i class="gaShine"></i></div><div class="gaBody"><button id="gaKnob" class="gaKnob" aria-label="손잡이 돌리기"><i></i></button><span class="gaChute"></span></div></div>
       <div id="gaCap" class="gaCap" hidden><div class="capIn"><span class="capT"></span><span class="capB"></span><span class="capGl"></span></div><div class="capTw"><i style="left:-2px;top:10px;font-size:16px">✦</i><i style="right:0;top:-2px;font-size:12px;--dl:.4s">✦</i><i style="right:-4px;bottom:16px;font-size:18px;--dl:.8s">✦</i><i style="left:12px;bottom:-4px;font-size:11px;--dl:.6s">✦</i></div></div>
       <div id="gaFx" class="gaFx"></div>
-      <div id="gaRes" class="gaRes" hidden><i class="gaRays"></i><div class="gaResIn"><span id="gaTier" class="gaTier"></span><div id="gaArt"></div><small id="gaKind"></small><b id="gaName"></b><span id="gaNew"></span><small id="gaReplay" class="gaReplay" hidden>🔊 카드를 누르면 다시 들려줘</small><div class="gaResBtns"><button id="gaUse" class="mint">바로 쓰기</button><button id="gaResClose">닫기</button></div><i class="shm"></i><i class="tw" style="left:-10px;top:-10px">✦</i><i class="tw" style="right:-8px;top:24px;--dl:.3s;font-size:14px">✦</i><i class="tw" style="right:-12px;bottom:-8px;--dl:.7s;font-size:22px">✦</i><i class="tw" style="left:-6px;bottom:30px;--dl:.5s;font-size:13px">✦</i><i class="tw" style="left:46%;top:-14px;--dl:.9s;font-size:15px">✦</i></div></div>
+      <div id="gaRes" class="gaRes" hidden><i class="gaRays"></i><div class="gaResIn"><span id="gaTier" class="gaTier"></span><div id="gaArt"></div><small id="gaKind"></small><b id="gaName"></b><span id="gaNew"></span><div class="gaResBtns"><button id="gaUse" class="mint">바로 적용</button><button id="gaResClose">닫기</button></div><i class="shm"></i><i class="tw" style="left:-10px;top:-10px">✦</i><i class="tw" style="right:-8px;top:24px;--dl:.3s;font-size:14px">✦</i><i class="tw" style="right:-12px;bottom:-8px;--dl:.7s;font-size:22px">✦</i><i class="tw" style="left:-6px;bottom:30px;--dl:.5s;font-size:13px">✦</i><i class="tw" style="left:46%;top:-14px;--dl:.9s;font-size:15px">✦</i></div></div>
     </div>
     <p id="gaHint" class="gaHint"></p>
-    <div class="row" style="justify-content:center;margin-top:12px"><button id="gaPull" class="pri">뽑기 💎40</button><button id="gaClose">닫기</button></div>
+    <div class="row" style="justify-content:center;margin-top:12px"><button id="gaPull" class="pri">뽑기 🍀40</button><button id="gaClose">닫기</button></div>
   </div>
 </div>
 <div id="lvOv" class="ov" hidden style="z-index:45">
@@ -459,7 +469,7 @@ html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slide
   <div class="card clsPopC"><small id="clsNo" class="clsNo"></small><h2 id="clsName"></h2><canvas id="clsCv"></canvas><p id="clsMsg" class="wMsg"></p><small id="clsSt" class="wGem"></small>
     <div class="row" style="justify-content:center;margin-top:8px"><button id="clsPlay" class="mint" hidden>해보기</button><button id="clsPopClose" class="pri">닫기</button></div></div>
 </div>
-<div id="legOv" class="legOv" hidden><i class="legRays"></i><div class="legIn"><b class="legT">✦ 전설 도안 클리어! ✦</b><span id="legName" class="legName"></span><span class="legGem">💎 <b id="legGemN">+0</b></span><small id="legTot"></small><button id="legOk" class="pri">와아!</button></div></div>
+<div id="legOv" class="legOv" hidden><i class="legRays"></i><div class="legIn"><b class="legT">✦ 전설 도안 클리어! ✦</b><span id="legName" class="legName"></span><span class="legGem">🍀 <b id="legGemN">+0</b></span><small id="legTot"></small><button id="legOk" class="pri">와아!</button></div></div>
 <div id="colOv" class="ov" hidden style="z-index:45">
   <div class="card">
     <h2 id="colTitle">사진 컬렉션</h2>
@@ -880,7 +890,8 @@ sea:(g,x,y,r,c)=>{
    const path=()=>{g.beginPath();P.forEach((p,i)=>{const n=P[(i+1)%N],m=[(p[0]+n[0])/2,(p[1]+n[1])/2];i?g.quadraticCurveTo(p[0],p[1],m[0],m[1]):g.moveTo(m[0],m[1])});const p=P[0],n=P[1];g.quadraticCurveTo(p[0],p[1],(p[0]+n[0])/2,(p[1]+n[1])/2);g.closePath()};
    g.save();g.translate(0,r*.07);path();g.fillStyle=rgba(sh(c,-.3).startsWith('rgb')?'#7a6a80':'#000000',.25);g.fill();g.restore();
    // body in the bead's own colour (user 12-17: it was washed out and didn't match the board colour); frost only as a faint fleck and edge
-   const SV='B',lt=0; // user 12-17 pick B: own colour + frosted rimpath();g.fillStyle=lt?mix(c,'#ffffff',lt):c;g.fill();
+   const SV='B',lt=0; // user 12-17 pick B: own colour + frosted rim
+   path();g.fillStyle=lt?mix(c,'#ffffff',lt):c;g.fill();
    g.save();path();g.clip();let s=7;const R2=()=>(s=s*16807%2147483647)/2147483647;const fa=SV==='B'?.06:.1;for(let k=0;k<40;k++){g.fillStyle=`rgba(255,255,255,${fa*.6+R2()*fa})`;g.beginPath();g.arc(x+(R2()-.5)*2*r,y+(R2()-.5)*2*r,r*(.04+R2()*.06),0,7);g.fill()}
    if(SV==='B'){g.strokeStyle='rgba(255,255,255,.45)';g.lineWidth=r*.22;path();g.stroke()}
    const gr=g.createLinearGradient(x,y-r,x,y+r);gr.addColorStop(0,'rgba(255,255,255,.22)');gr.addColorStop(.5,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r);g.restore()},
@@ -1184,14 +1195,14 @@ function win(){
   const c=document.createElement('canvas');c.style.cssText='width:320px;position:fixed;left:-9999px';document.body.appendChild(c);drawGrid(c,S.w,S.h,S.tgt,false);$('doneImg').src=c.toDataURL();c.remove();
   // the whole picture glows once, then stays on screen to admire; the shelf turns into the "next" panel
   const t0=performance.now();new Set(S.tgt).forEach(c=>{if(c>=0)shines.push({c,t0})});kick();
-  const pn=(S.name||'').split(' · ').pop();$('wTxt').textContent=`${pn} 완료!`;$('wMsg').textContent=S.photo&&!S.secret?'세상에 하나뿐인 내 사진 도안 완성! 진짜 작품이야':(WINMSG[pn]||'한 알 한 알 다 채웠어! 오늘도 멋지게 해냈어');$('wGem').textContent=`💎${gems} (+${pay})`;$('wNext').textContent=S.photo?'클래스로 돌아가기':'다음 클래스';
+  const pn=(S.name||'').split(' · ').pop();$('wTxt').textContent=`${pn} 완료!`;$('wMsg').textContent=S.photo&&!S.secret?'세상에 하나뿐인 내 사진 도안 완성! 진짜 작품이야':(WINMSG[pn]||'한 알 한 알 다 채웠어! 오늘도 멋지게 해냈어');$('wGem').textContent=`🍀${gems} (+${pay})`;$('wNext').textContent=S.photo?'클래스로 돌아가기':'다음 클래스';
   S.finished=true;save();renderWin();
   if(S.secret)legendWin((S.name||'').split(' · ').pop(),pay);
 }
 // legendary (secret) picture finished: a big rainbow moment, then the gems counting up (user 12-16)
 function legendWin(name,got){const o=$('legOv');$('legName').textContent=name;$('legGemN').textContent='+0';$('legTot').textContent='';o.hidden=false;
   setTimeout(()=>{GS.reveal('leg');confetti();setTimeout(confetti,700)},250);
-  const t0=performance.now()+600;const step=()=>{const p=Math.min(1,(performance.now()-t0)/900);if(p>0){$('legGemN').textContent='+'+Math.round(got*p)}if(p<1)requestAnimationFrame(step);else{$('legTot').textContent=got?`💎${gems} (+${got})`:'다시 깬 거라 보석은 없어';SFX.ui()}};requestAnimationFrame(step)}
+  const t0=performance.now()+600;const step=()=>{const p=Math.min(1,(performance.now()-t0)/900);if(p>0){$('legGemN').textContent='+'+Math.round(got*p)}if(p<1)requestAnimationFrame(step);else{$('legTot').textContent=got?`🍀${gems} (+${got})`:'다시 깬 거라 클로버는 없어';SFX.ui()}};requestAnimationFrame(step)}
 $('legOk').onclick=()=>{SFX.ui();$('legOv').hidden=true};
 function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;if(!EFFECTS.some(x=>x[0]===effect))effect='base';const cols=[...new Set(S.tgt)].filter(c=>c>=0);for(let k=0;k<40;k++){const d=document.createElement('i');d.className='conf'+(effect==='base'?'':' fx-'+effect);if(effect==='beads')d.style.setProperty('--img',`url(${beadURL(cols[k%cols.length])})`);d.style.left=Math.random()*100+'vw';d.style.setProperty('--c',PAL[cols[k%cols.length]][1]);d.style.setProperty('--dx',(Math.random()*120-60)+'px');d.style.animationDuration=(1.6+Math.random()*1.6)+'s';d.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),4000)}}
 
@@ -1247,7 +1258,7 @@ for(const k of Object.keys(GS)){const f=GS[k];GS[k]=function(...a){const key=k==
 function gaHint(t,pulse){const h=$('gaHint');h.textContent=t;h.classList.toggle('pulse',!!pulse)}
 function gaBalls(scatter){$('gaBalls').querySelectorAll('i').forEach(b=>{b.style.transform=scatter?`translate(${(Math.random()*40-20)|0}px,${(Math.random()*-46)|0}px) rotate(${(Math.random()*360)|0}deg)`:`rotate(${b.dataset.r}deg)`})}
 function gaReset(){gaT.forEach(clearTimeout);gaT=[];ga=null;$('gaRes').hidden=true;$('gaCap').hidden=true;$('gaCap').getAnimations().forEach(a=>a.cancel());$('gaFx').innerHTML='';
-  $('gaMachine').className='gaMachine';$('gaStage').classList.remove('quake','quake2');$('gaKnob').style.transform='';$('gaKnob').disabled=false;gaBalls(false);gaHint('손잡이를 돌려봐!',true);$('gaPull').textContent=`뽑기 💎${COST}`;renderGems()}
+  $('gaMachine').className='gaMachine';$('gaStage').classList.remove('quake','quake2');$('gaKnob').style.transform='';$('gaKnob').disabled=false;gaBalls(false);gaHint('손잡이를 돌려봐!',true);$('gaPull').textContent=`뽑기 🍀${COST}`;renderGems()}
 function openGacha(){$('gaBalls').innerHTML=CAPC.concat(CAPC).slice(0,11).map((c,k)=>{const r=(k*67)%360;return`<i data-r="${r}" style="--c:${c};left:${6+(k%5)*18+(k>4&&k<10?8:0)}%;top:${k<5?62:k<10?40:20}%"></i>`}).join('');gaReset();$('gaOv').hidden=false}
 function gaBurst(tier,n){const fx=$('gaFx'),cols=tier==='leg'?['#ff7ab6','#ffd23f','#7be3a6','#7ad7ff','#b48cff']:tier==='sp'?['#a77bf0','#d6c2ff','#fff','#7d55d9']:tier==='rare'?['#ffcd3c','#ffe680','#fff','#ffb21f']:['#ff9cc4','#8fe3c7','#9fd4ff','#ffe27a','#fff'];
   const beads=[6,2,12,9,7,5,3,13];let h='';
@@ -1261,12 +1272,12 @@ function gaPrizeSnd(p){if(p.t==='put')return d=>{for(let i=0;i<4;i++)(SFX['p_'+p
 function gaQuake(k){const st=$('gaStage');st.classList.remove('quake','quake2');void st.offsetWidth;st.classList.add(k)}
 function gaShowPrize(){const{p,isNew,tier}=ga;const R=$('gaRes');R.className='gaRes '+tier;
   $('gaTier').textContent=TIER[tier][0];$('gaArt').innerHTML=prizeArt(p);$('gaKind').textContent=p.label;$('gaName').textContent=p.n;
-  $('gaNew').textContent=isNew?'NEW!':`이미 있어서 💎${REFUND} 돌려받았어`;$('gaNew').className=isNew?'gaNew':'gaDup';
-  $('gaUse').hidden=!isNew;$('gaUse').textContent=p.t==='secret'?'바로 해보기':'바로 쓰기';$('gaUse').onclick=()=>{if(p.t==='style'){style=p.k;renderTray();drawBoard()}else if(p.t==='put'){sndPut=p.k;for(let i=0;i<4;i++)(SFX['p_'+p.k]||SFX.put)(i*.09)}else if(p.t==='done'){sndDone=p.k;(SFX['d_'+p.k]||SFX.done)()}else if(p.t==='lift'){sndLift=p.k;(SFX['l_'+p.k]||SFX.l_soft)(3)}else if(p.t==='shelf'){shelf=p.k.slice(3);applyTheme()}else if(p.t==='effect'){effect=p.k.slice(3);confetti()}else if(p.t==='secret'){$('gaOv').hidden=true;gaReset();playSecret(p.i);return}else{theme=p.k;applyTheme()}save();$('gaUse').hidden=true;toast(`${p.n} 장착!`)};
-  const snd=gaPrizeSnd(p);$('gaReplay').hidden=!snd;$('gaRes').querySelector('.gaResIn').onclick=e=>{if(e.target.closest('button')||!snd)return;ac();snd(0)};
+  $('gaNew').textContent=isNew?'':`이미 있어서 🍀${REFUND} 돌려받았어`;$('gaNew').hidden=isNew;$('gaNew').className=isNew?'gaNew':'gaDup';
+  $('gaUse').hidden=!isNew;$('gaUse').textContent=p.t==='secret'?'바로 해보기':'바로 적용';$('gaUse').onclick=()=>{if(p.t==='style'){style=p.k;renderTray();drawBoard()}else if(p.t==='put'){sndPut=p.k;for(let i=0;i<4;i++)(SFX['p_'+p.k]||SFX.put)(i*.09)}else if(p.t==='done'){sndDone=p.k;(SFX['d_'+p.k]||SFX.done)()}else if(p.t==='lift'){sndLift=p.k;(SFX['l_'+p.k]||SFX.l_soft)(3)}else if(p.t==='shelf'){shelf=p.k.slice(3);applyTheme()}else if(p.t==='effect'){effect=p.k.slice(3);confetti()}else if(p.t==='secret'){$('gaOv').hidden=true;gaReset();playSecret(p.i);return}else{theme=p.k;applyTheme()}save();$('gaUse').hidden=true;toast(`${p.n} 장착!`)};
+  const snd=gaPrizeSnd(p);$('gaRes').querySelector('.gaResIn').onclick=e=>{if(e.target.closest('button')||!snd)return;ac();snd(0)};
   R.hidden=false;if(isNew)GS.reveal(tier);else SFX.drop();if(snd)snd(p.t==='lift'?.9:p.t==='done'?1:.9);
   gaHint(isNew?(tier==='leg'?'우와아 전설이야!!':tier==='sp'?'특수 등급이다!':tier==='rare'?'반짝반짝 레어!':'짜잔!'):'아깝다! 다음엔 새 거 나올 거야',false);
-  $('gaPull').textContent=`한 번 더 💎${COST}`;$('gaPull').disabled=gems<COST||!left_().length;$('gaKnob').disabled=false;ga.stage='done'}
+  $('gaPull').textContent=`한 번 더 🍀${COST}`;$('gaPull').disabled=gems<COST||!left_().length;$('gaKnob').disabled=false;ga.stage='done'}
 function gaTap(){if(!ga||ga.stage!=='tap')return;ac();const cap=$('gaCap'),inn=cap.querySelector('.capIn');ga.taps++;
   if(ga.taps<3){GS.tap(ga.taps-1);gaQuake('quake');inn.classList.remove('w1','w2');void inn.offsetWidth;inn.classList.add(ga.taps===1?'w1':'w2');gaBurst(ga.tier,4+ga.taps*3);gaHint('톡! '.repeat(ga.taps)+'●'.repeat(ga.taps)+'○'.repeat(3-ga.taps),false);return}
   ga.stage='open';GS.tap(2);GS.open();gaQuake('quake2');cap.classList.remove('wait');
@@ -1276,7 +1287,7 @@ function gaTap(){if(!ga||ga.stage!=='tap')return;ac();const cap=$('gaCap'),inn=c
   gaBurst(ga.tier,ga.tier==='leg'?64:ga.tier!=='nor'?46:30);gaLater(()=>gaBurst(ga.tier,ga.tier==='nor'?10:22),280);gaLater(()=>{$('gaCap').hidden=true;gaShowPrize()},260)}
 function pull(){if(ga&&ga.stage!=='done')return;
   if(!left_().length){SFX.wrong();toast('뽑기 상품을 전부 모았어! 🎉');return}
-  if(gems<COST){SFX.wrong();toast(`보석이 ${COST}개 필요해! 판을 깨면 10개씩 받아`);return}
+  if(gems<COST){SFX.wrong();toast(`클로버가 ${COST}개 필요해! 판을 깨면 10개씩 받아`);return}
   gaReset();gems-=COST;const p=rollPrize();
   const isNew=!owned.includes(p.k);if(isNew)owned.push(p.k);else gems+=REFUND;save();renderGems();
   const tier=tierOf(p);ga={p,isNew,tier,taps:0,stage:'crank'};
@@ -1449,7 +1460,7 @@ $('menuClose').onclick=()=>{SFX.ui();$('menuOv').hidden=true};
 $('bCode').onclick=()=>{SFX.ui();$('codeOut').value=makeCode();$('codeIn').value='';armed=0;$('codeLoad').textContent='불러오기';$('menuOv').hidden=true;$('codeOv').hidden=false};
 $('codeCopy').onclick=async()=>{SFX.ui();const t=$('codeOut');t.select();let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch(e){try{ok=document.execCommand('copy')}catch(e2){}}toast(ok?'복사했어! 메모장이나 카톡 나에게 보내기에 붙여 둬':'코드를 길게 눌러 직접 복사해줘')};
 $('codeLoad').onclick=()=>{const o=readCode($('codeIn').value);if(!o){SFX.ui();toast('코드가 이상해. 끝까지 다 붙여 넣었는지 봐줘');return}
-  if(!armed){armed=1;SFX.ui();$('codeLoad').textContent=`클래스 ${o.lv} · 💎${o.gems|0} 로 덮어쓸까? 한 번 더 눌러`;return}
+  if(!armed){armed=1;SFX.ui();$('codeLoad').textContent=`클래스 ${o.lv} · 🍀${o.gems|0} 로 덮어쓸까? 한 번 더 눌러`;return}
   applyCode(o);$('codeOv').hidden=true;SFX.magic();toast(`불러왔어! 클래스 ${lv}부터 이어서 하자`)};
 $('codeOv').addEventListener('click',e=>{if(e.target.id==='codeOv')$('codeOv').hidden=true})}
 {let n=0,t=0;document.querySelector('#menuOv h2').addEventListener('click',()=>{const now=Date.now();n=now-t<800?n+1:1;t=now;if(n<7)return;n=0;DEV_UNLOCK=!DEV_UNLOCK;try{localStorage.setItem('cleeze.dev',DEV_UNLOCK?'1':'0')}catch(e){}renderStyles();pkInit();toast(DEV_UNLOCK?'개발자 모드: 전부 열림':'개발자 모드 끔: 못 뽑은 건 ???')})}
@@ -1463,7 +1474,7 @@ $('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
 function renderWin(){const fin=!!(S&&S.finished);$('winPanel').hidden=!fin;document.querySelector('.traySec').hidden=fin;if(fin)bounce($('winPanel'))}
 $('wNext').onclick=()=>$('dNext').onclick();
 $('dNext').onclick=()=>{$('doneOv').hidden=true;if(S.photo){backToLevels();return}lv++;SFX.magic();startLevel(builtin(),fracFor(lv))};
-$('dPhoto').onclick=()=>{$('doneOv').hidden=true;if(!S.photo){lv++;stash=null}save();openModal()};
+$('dPhoto').onclick=()=>{if(!photoOpen())return;$('doneOv').hidden=true;if(!S.photo){lv++;stash=null}save();openModal()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();agClose()}});
 new MutationObserver(()=>{sprites.clear();drawBoard()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 
@@ -1525,15 +1536,17 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,.s.b');if
 /* ---------- boot ---------- */
 // start screen: bouncing beads, play / continue, or make one from a photo
 let firstTip=0;
-function showStart(){renderGems();const st=$('startOv');st.hidden=false;st.classList.remove('out');
+const PHOTO_LV=100,photoOpen=()=>DEV_UNLOCK||cleared.includes(PHOTO_LV);
+function lockPhoto(){const b=$('sPhoto'),o=photoOpen();b.classList.toggle('lockB',!o);b.innerHTML=o?'내 사진으로 도안 만들어보기':'🔒 내 사진으로 도안 만들어보기<small>Class 100</small>';$('dPhoto').hidden=!o}
+function showStart(){renderGems();lockPhoto();const st=$('startOv');st.hidden=false;st.classList.remove('out');
   $('sBeads').innerHTML=[6,2,12,9,7,5,3].map((c,k)=>`<i style="--img:url(${beadURL(c)});animation-delay:${k*.09}s"></i>`).join('');
   const started=S&&!S.photo&&leftCount()<S.total;$('sPlay').textContent=S&&S.photo?'사진 도안 이어하기':started?`이어하기 · 클래스 ${lv}`:`클래스 ${lv} 시작`}
 function hideStart(){ac();SFX.magic();const st=$('startOv');st.classList.add('out');setTimeout(()=>{st.hidden=true;drawBoard()},450);if(firstTip){firstTip=0;setTimeout(()=>toast('비즈를 톡 집어서 선반이나 같은 배경색 빈자리에 놓아줘'),600)}}
-$('sPlay').onclick=hideStart;$('sPhoto').onclick=()=>{hideStart();setTimeout(openModal,300)};
+$('sPlay').onclick=hideStart;$('sPhoto').onclick=()=>{if(!photoOpen()){SFX.ui();toast('Class 100을 깨면 열려!');return}hideStart();setTimeout(openModal,300)};
 // a finished board stays up (with its next-level panel) until the player moves on
 if(load()){compact();renderAll();if(!S.finished&&!leftCount())setTimeout(win,300)}else{startLevel(builtin(),fracFor(lv));firstTip=1}
 // one-time gift (user 12-16): 100 gems for the legendary reward missed in v1.0.40-41. Runs once per install.
-try{if(localStorage.getItem('cleeze.gift1')!=='1'){gems+=100;localStorage.setItem('cleeze.gift1','1');save();renderGems();setTimeout(()=>toast('💎 보석 100개 선물 도착!'),800)}}catch(e){}
+try{if(localStorage.getItem('cleeze.gift1')!=='1'){gems+=100;localStorage.setItem('cleeze.gift1','1');save();renderGems();setTimeout(()=>toast('🍀 클로버 100개 선물 도착!'),800)}}catch(e){}
 applyTheme();
 showStart();
 }
