@@ -690,8 +690,8 @@ function nz(f,o={}){if(muted)return;const c=ac();if(!c)return;o={...o,v:(o.v??.3
 function tone(f,o={}){if(muted)return;const c=ac();if(!c)return;o={...o,v:(o.v??.25)*SG*(SGon?1:VS)};const{t=0,d=.12,type='sine',v=.25,f2=0,a=.006}=o,s=c.currentTime+t,os=c.createOscillator(),g=c.createGain();os.type=type;os.frequency.setValueAtTime(f,s);if(f2)os.frequency.exponentialRampToValueAtTime(f2,s+d*.8);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+a);g.gain.exponentialRampToValueAtTime(.0001,s+d);os.connect(g);g.connect(master);os.start(s);os.stop(s+d+.03)}
 const PENT=[523,587,659,784,880,1047,1175,1319,1568,1760,2093];
 // selectable sound sets (menu): one sound per bead placed, and one for finishing a colour
-const PUTS=[['mm_chew','몰캉 쫀득'],['pd_tang','쪼옥 쩍'],['ct_paw','뽀용 꾸욱'],['k_cream','크림 도각'],['k_blue','청축'],['k_silent','저소음'],['k_brown','갈축'],['k_pebble','자갈 또각'],['k_pebble2','자갈 또각 + 딸깍'],['g_ssok','보석함 쏙'],['g_ttak','수정 딱'],['gl_jjal','유리구슬 짤랑'],['gl_ttok','맑은 똑'],['s_sand','모래 서걱'],['ppyok','뾱'],['bubble','뽁 버블'],['bell','딸랑 방울'],['marimba','통 마림바']];
-const DONES=[['mm_chewy','쫀득쫀득'],['pd_shake','푸딩 뚜껑 퐁'],['ct_purr','냐아옹'],['k_roll','다다닥 띵'],['g_set','보석 세팅 반짝'],['gl_wind','유리 풍경'],['s_stones','조약돌 탑'],['chime','반짝 종소리'],['musicbox','오르골']];
+const PUTS=[['mm_chew','몰캉 쫀득'],['pd_tang','쪼옥 쩍'],['ct_paw','뽀용 꾸욱'],['k_cream','크림 도각'],['k_blue','청축'],['k_silent','저소음'],['k_brown','갈축'],['k_pebble','자갈 또각'],['k_pebble2','자갈 또각 + 딸깍'],['g_ssok','보석함 쏙'],['g_ttak','수정 딱'],['gl_jjal','유리구슬 짤랑'],['gl_ttok','맑은 똑'],['s_sand','모래 서걱'],['wd_knock','원목 노크 콩'],['ppyok','뾱'],['bubble','뽁 버블'],['bell','딸랑 방울'],['marimba','통 마림바']];
+const DONES=[['mm_chewy','쫀득쫀득'],['pd_shake','푸딩 뚜껑 퐁'],['ct_purr','냐아옹'],['k_roll','다다닥 띵'],['g_set','보석 세팅 반짝'],['gl_wind','유리 풍경'],['s_stones','조약돌 탑'],['wd_beat','우드블록 박자'],['chime','반짝 종소리'],['musicbox','오르골']];
 const LIFTS=[['kpull','키캡 뽑기'],['soft','톡 살짝'],['pong','퐁 동글'],['wood','똑 나무'],['blip','뽀글 방울'],['twinkle','띵 반짝'],['off','소리 없음']];
 let seaOld=false,sndMem={},sndLift='soft',sndPut='ppyok',sndDone='chime',gems=0,owned=[],theme='base',shelf='base',effect='base',cleared=[],clearedSt={}; // clearedSt: bead design used when each class (or 's'+secret index) was finished
 const SFX={
@@ -792,6 +792,7 @@ const PVS=(()=>{
 function nz(f,{t=0,q=1,d=.04,v=.3,type='bandpass',a=.001}={}){if(muted)return;const c=ac();if(!c)return;v*=1.125*SG*(SGon?1:VS);if(!NZ){NZ=c.createBuffer(1,c.sampleRate*.5,c.sampleRate);const dd=NZ.getChannelData(0);for(let i=0;i<dd.length;i++)dd[i]=Math.random()*2-1}const s=c.currentTime+t,src=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();src.buffer=NZ;fl.type=type;fl.frequency.value=f;fl.Q.value=q;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+a);g.gain.exponentialRampToValueAtTime(.0001,s+d);src.connect(fl);fl.connect(g);g.connect(master);src.start(s,Math.random()*.4);src.stop(s+d+.02)}
 function tn(f,{t=0,d=.1,v=.1,type='sine',f2=0,a=.002}={}){if(muted)return;const c=ac();if(!c)return;v*=1.125*SG*(SGon?1:VS);const s=c.currentTime+t,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,s);if(f2)o.frequency.exponentialRampToValueAtTime(f2,s+d);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+a);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g);g.connect(master);o.start(s);o.stop(s+d+.02)}
 const J=()=>1+(Math.random()-.5)*.14,V=()=>.8+Math.random()*.35;
+const knock=(t,modes,{v=2.5,body=0,bodyD=.05}={})=>{const k=J(),vv=V()*v;modes.forEach(([f,q,d,a])=>nz(f*k,{t,q,d,v:a*vv}));if(body)nz(body*k,{t,q:.7,d:bodyD,v:.35*vv,type:'lowpass',a:.002})}; // wood knocks: noise through narrow filters, no plain beeps
 const KV=3.4;
 const pebble=t=>{const k=J(),v=V();nz(1500*k,{t,q:2,d:.028,v:.4*v});tn(1700*k,{t,d:.04,v:.06*v});nz(2300*k,{t:t+.034,q:2,d:.02,v:.22*v});tn(2100*k,{t:t+.034,d:.03,v:.035*v})};
 const snap=(t,v=1)=>{const k=J();nz(2400*k,{t,q:2.5,d:.012,v:KV*.07*v,a:.002});nz(1400*k,{t:t+.004,q:2,d:.016,v:KV*.05*v,a:.002})};
@@ -836,22 +837,24 @@ return{
   p_ct_paw:t=>{const k=J(),v=V();tn(560*k,{t,d:.05,v:.08*v,f2:400*k,a:.004});sq(t+.04,380*k,.07,.2*v,.012);tn(300*k,{t:t+.05,d:.06,v:.05*v,f2:260*k})},
   l_ct_knead:t=>{const k=J();sq(t,420*k,.04,.16,.006);tn(360*k,{t:t+.02,d:.07,v:.1,f2:740*k,a:.004})},
   d_ct_purr:t=>{smp('m_short',t,{v:.7,j:0})},
+  p_wd_knock:t=>knock(t,[[380,14,.09,1],[900,10,.05,.4],[1650,6,.02,.2]],{body:380,bodyD:.07}),
+  d_wd_beat:t=>{[[0,980],[.13,980],[.26,1250],[.33,1250],[.48,1500]].forEach(([dt,f],i)=>{tn(f,{t:t+dt,d:.06,v:i===4?.2:.15,type:'triangle'});nz(f*2.2,{t:t+dt,q:4,d:.01,v:.16})})},
   d_s_stones:t=>{[0,.14,.28].forEach((dt,i)=>{nz((550+i*120),{t:t+dt,q:.8,d:.05,v:.28,type:'lowpass'});tn(620+i*140,{t:t+dt,d:.06,v:.08,f2:(520+i*120)})});tn(1760,{t:t+.44,d:.7,v:.06});tn(2637,{t:t+.44,d:.4,v:.025})},
 };})();
 for(const k in PVS)SFX[k]=k[0]==='l'?()=>PVS[k](0):(t=0)=>PVS[k](t);
 // loudness trims, measured so every put / pick-up / finish / UI sound plays at about the same loudness
-const LOUD=/*LOUD*/{p_ppyok:0.9,p_k_red:2.55,p_k_type:1.33,d_k_roll:0.36,l_kpull:3.73,p_drop:0.52,p_bubble:0.64,p_squeak:0.99,p_marimba:0.41,p_coin:1.11,p_meow:0.98,p_spring:1.13,p_bell:0.6,d_musicbox:0.34,d_fanfare:0.54,d_ppyorong:0.53,d_chime:0.31,d_harp:0.38,d_tada:0.36,d_powerup:1.33,l_soft:1.61,l_pong:1.3,l_wood:2.35,l_blip:2.07,l_twinkle:1.75,l_orig:1.57,wrong:0.71,boop:1.14,ui:1.65,magic:0.76,win:0.37,p_mm_chew:5.8,l_mm_pok:3.13,d_mm_chewy:2.25,p_k_cream:2.18,p_k_blue:2.23,p_k_silent:1.19,p_k_brown:2.41,p_k_pebble:1.97,p_k_pebble2:1.91,p_g_ssok:1.51,p_g_ttak:0.81,p_gl_jjal:0.63,p_gl_ttok:0.7,p_s_sand:1.7,l_g_rattle:2.73,l_g_shine:1.63,l_gl_jjal:1.72,l_s_swish:2.64,d_g_set:0.54,d_gl_wind:0.44,d_s_stones:0.71,p_pd_tang:1.13,l_pd_wobble:0.43,d_pd_shake:0.17,p_ct_paw:1.69,l_ct_knead:1.33,d_ct_purr:0.13,gs_tick:1.51,gs_rattle:2.31,gs_plop:0.56,gs_tap:0.9,gs_open:0.37,gs_tease:0.73,gs_reveal_nor:0.37,gs_reveal_rare:0.37,gs_reveal_sp:0.37,gs_reveal_leg:0.34}/*/LOUD*/;
+const LOUD=/*LOUD*/{p_wd_knock:1.38,d_wd_beat:0.69,p_ppyok:0.9,p_k_red:2.55,p_k_type:1.33,d_k_roll:0.36,l_kpull:3.73,p_drop:0.52,p_bubble:0.64,p_squeak:0.99,p_marimba:0.41,p_coin:1.11,p_meow:0.98,p_spring:1.13,p_bell:0.6,d_musicbox:0.34,d_fanfare:0.54,d_ppyorong:0.53,d_chime:0.31,d_harp:0.38,d_tada:0.36,d_powerup:1.33,l_soft:1.61,l_pong:1.3,l_wood:2.35,l_blip:2.07,l_twinkle:1.75,l_orig:1.57,wrong:0.71,boop:1.14,ui:1.65,magic:0.76,win:0.37,p_mm_chew:5.8,l_mm_pok:3.13,d_mm_chewy:2.25,p_k_cream:2.18,p_k_blue:2.23,p_k_silent:1.19,p_k_brown:2.41,p_k_pebble:1.97,p_k_pebble2:1.91,p_g_ssok:1.51,p_g_ttak:0.81,p_gl_jjal:0.63,p_gl_ttok:0.7,p_s_sand:1.7,l_g_rattle:2.73,l_g_shine:1.63,l_gl_jjal:1.72,l_s_swish:2.64,d_g_set:0.54,d_gl_wind:0.44,d_s_stones:0.71,p_pd_tang:1.13,l_pd_wobble:0.43,d_pd_shake:0.17,p_ct_paw:1.69,l_ct_knead:1.33,d_ct_purr:0.13,gs_tick:1.51,gs_rattle:2.31,gs_plop:0.56,gs_tap:0.9,gs_open:0.37,gs_tease:0.73,gs_reveal_nor:0.37,gs_reveal_rare:0.37,gs_reveal_sp:0.37,gs_reveal_leg:0.34}/*/LOUD*/;
 for(const k of Object.keys(SFX)){const f=SFX[k];if(typeof f!=='function')continue;SFX[k]=function(...a){if(SGon)return f.apply(this,a);SG=(LOUD[k]||1)*catV(k);SGon=true;try{return f.apply(this,a)}finally{SG=1;SGon=false}}}
 /* ---------- board render ---------- */
 const sprites=new Map();
 /* ---------- bead designs ---------- */
 const STYLES=[['gloss','동글 광택','n'],['jelly','말랑 젤리','n'],['heart','하트 비즈','n'],['star','별 비즈','n'],['flower','꽃 비즈','n'],['kcm','마시멜로 비즈','mm'],['kcp','푸딩','pud'],['kcpd','생크림 푸딩','pud'],['kcat','고양이','cat'],
  ['gemr','라운드 브릴리언트','gem'],['gems','쿠션 스텝 컷','gem'],['gem','팔각 에메랄드 컷','gem'],
- ['glass','맑은 유리구슬','glass'],['sea','젖빛 바다유리','sea'],
+ ['glass','맑은 유리구슬','glass'],['sea','젖빛 바다유리','sea'],['wdlog','오래된 통나무','wd'],
  ['kc','동글 키캡','kc'],['kcj','젤리 키캡','kc']];
 // "special beads" are a bundle: the design picks the family, and the family owns its pick-up, put and finish sounds.
 // Inside a family any design goes with any of its put sounds. Ordinary beads pick their sounds freely from the ordinary lists.
-const FAM={n:'일반 비즈',mm:'☁️ 마시멜로',gem:'💎 보석',glass:'🫧 유리알',sea:'🐚 바다유리',kc:'⌨️ 키캡',pud:'🍮 푸딩',cat:'🐱 고양이'};
+const FAM={n:'일반 비즈',mm:'☁️ 마시멜로',gem:'💎 보석',glass:'🫧 유리알',sea:'🐚 바다유리',wd:'🪵 나무',kc:'⌨️ 키캡',pud:'🍮 푸딩',cat:'🐱 고양이'};
 const famOf=st=>(STYLES.find(x=>x[0]===st)||[0,0,'n'])[2];
 const BUNDLE={
   n:{puts:['ppyok','bubble','bell','marimba'],done:['chime','musicbox'],lift:null},
@@ -859,6 +862,7 @@ const BUNDLE={
   gem:{puts:['g_ssok','g_ttak'],done:['g_set'],lift:p=>p==='g_ttak'?'g_shine':'g_rattle'}, // each gem put sound brings its own pick-up sound
   glass:{puts:['gl_jjal','gl_ttok'],done:['gl_wind'],lift:()=>'gl_jjal'},
   sea:{puts:['s_sand'],done:['s_stones'],lift:()=>'s_swish'},
+  wd:{puts:['wd_knock'],done:['wd_beat'],lift:()=>'wood'}, // 나무 (user 12-17): pick-up is the ordinary 똑 나무
   mm:{puts:['mm_chew'],done:['mm_chewy'],lift:()=>'mm_pok'},
   pud:{puts:['pd_tang'],done:['pd_shake'],lift:()=>'pd_wobble'}, // 푸딩·고양이: 키캡에서 분리(12-15), 소리는 후보 1번 임시
   cat:{puts:['ct_paw'],done:['ct_purr'],lift:()=>'ct_knead'}}; // marshmallow: listed with ordinary beads but has its own sounds
@@ -867,6 +871,24 @@ const putGroup=()=>BUNDLE[famOf(style)].puts,doneGroup=()=>BUNDLE[famOf(style)].
 const famOk=k=>{const f=famOf(style),B=BUNDLE[f];return f==='n'?has(k):k===B.puts[0]||B.done.includes(k)||has(k)};
 const effPut=()=>{const G=putGroup().filter(famOk);return G.includes(sndPut)?sndPut:G[0]},effDone=()=>{const G=doneGroup().filter(famOk);return G.includes(sndDone)?sndDone:G[0]},effLift=()=>{const b=BUNDLE[famOf(style)];return b.lift?b.lift(effPut()):has(sndLift)?sndLift:'soft'};
 const isKC=st=>famOf(st)==='kc'||st==='kcc'||st==='kcl';
+/* 나무 bead "오래된 통나무" (user 12-17 picked 5차 1): bumpy irregular log slice, living rings, matte, no shine */
+const WDhx=h=>{const n=parseInt(h.slice(1),16);return[n>>16,(n>>8)&255,n&255]};
+const WDhex=(a,b,t)=>{const A=WDhx(a),B=WDhx(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+const WDrgba=(h,a)=>{const n=WDhx(h);return`rgba(${n[0]},${n[1]},${n[2]},${a})`};
+const W5rng=seed=>{let s=seed;return()=>(s=s*16807%2147483647)/2147483647};
+const W5shape=seed=>{const r=W5rng(seed);const H=[];for(let f=2;f<=11;f++)H.push([f,(.05/Math.pow(f,.75))*(.5+r()),r()*7]);return H};
+const W5path=(g,x,y,r,H,{ph=0,jit=0}={})=>{g.beginPath();for(let i=0;i<=120;i++){const an=i/120*Math.PI*2;let q=1;H.forEach(([f,a,p])=>q+=a*Math.sin(f*an+p+ph*f*.07));q+=jit*Math.sin(an*7+ph);g.lineTo(x+Math.cos(an)*q*r,y+Math.sin(an)*q*r)}g.closePath()};
+const W5fit=H=>.95/(1+H.reduce((s,h)=>s+h[1],0)*.75);
+const WLOG_H=W5shape(101),WLOG_K=W5fit(WLOG_H);
+function woodLog(g,x,y,r,c){const seed=101,o={k:7},H=WLOG_H,R0=r*WLOG_K,base=WDhex(c,'#9a7a5a',o.tint||.42),dull=WDhex(base,'#8a8a80',o.gray||.18);
+  W5path(g,x,y,R0,H);g.fillStyle=WDhex(dull,'#3c2a1c',o.barkD||.5);g.fill();
+  const RI=R0*(o.bark||.86);W5path(g,x,y,RI,H,{ph:1});g.fillStyle=dull;g.fill();
+  g.save();g.clip();const cx=x+(o.cx||0)*r,cy=y+(o.cy||0)*r;
+  const cg=g.createRadialGradient(cx,cy,0,cx,cy,RI);cg.addColorStop(0,WDhex(dull,'#ffffff',.18));cg.addColorStop(1,WDhex(dull,'#000000',.08));g.fillStyle=cg;g.fillRect(x-r,y-r,2*r,2*r);
+  const K=o.k||6;for(let i=1;i<=K;i++){const q=RI*(1.1)*i/(K+.4);g.strokeStyle=WDrgba(WDhex(dull,'#2a1a10',.55),i%2?.38:.22);g.lineWidth=Math.max(.8,r*(i%2?.035:.02));W5path(g,cx,cy,q,H,{ph:i*1.3,jit:.025});g.stroke()}
+  g.beginPath();g.arc(cx,cy,r*.045,0,7);g.fillStyle=WDhex(dull,'#2a1a10',.45);g.fill();
+  g.restore();
+  W5path(g,x,y,R0,H);g.save();g.clip();g.strokeStyle=WDrgba('#1e140c',.35);g.lineWidth=r*.025;const rb=W5rng(seed+5);for(let j=0;j<30;j++){const an=j/30*Math.PI*2+rb()*.1;g.beginPath();g.moveTo(x+Math.cos(an)*RI*.98,y+Math.sin(an)*RI*.98);g.lineTo(x+Math.cos(an+.04)*R0*1.3,y+Math.sin(an+.04)*R0*1.3);g.stroke()}g.restore()}
 /* ---------- special bead designs (gem, glass, sea glass, extra keycaps): drawn around (x,y) with radius r ---------- */
 const XD=(()=>{
 function hx(h){const n=parseInt(h.slice(1),16);return[n>>16,(n>>8)&255,n&255]}
@@ -910,6 +932,7 @@ glass:(g,x,y,r,c)=>{ // user 12-16 pick A: deep, nearly solid glass so the colou
    g.strokeStyle=sh(c,-.35);g.lineWidth=r*.12;g.beginPath();g.arc(x,y,r*.94,0,7);g.stroke();
    g.fillStyle='rgba(255,255,255,.92)';g.beginPath();g.ellipse(x-r*.35,y-r*.4,r*.28,r*.15,-.7,0,7);g.fill();
    g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.arc(x+r*.38,y+r*.42,r*.09,0,7);g.fill()},
+wdlog:(g,x,y,r,c)=>woodLog(g,x,y,r,c),
 sea:(g,x,y,r,c)=>{
    // round pebble with a slightly rough, nibbled edge (fixed pattern, so every bead looks the same)
    const N=26,P=[...Array(N)].map((_,k)=>{const a=k*2*Math.PI/N,w=Math.abs(Math.sin(k*12.9898+3.1)*43758.5453)%1,q=r*(.93+.07*w);return[x+Math.cos(a)*q,y+Math.sin(a)*q]});
@@ -956,6 +979,7 @@ function shapePath(g,st,x,y,R){g.beginPath();
   if(st==='gem'){for(let k=0;k<8;k++){const a=Math.PI/8+k*Math.PI/4;g.lineTo(x+Math.cos(a)*R,y+Math.sin(a)*R)}g.closePath()}
   else if(st==='gems'){const a=R*.92;rrect(g,x-a,y-a,a*2,a*2,R*.34)}
   else if(st==='sea'){g.arc(x,y,R*.97,0,7)}
+  else if(st==='wdlog'){W5path(g,x,y,R*WLOG_K,WLOG_H);g.moveTo(x,y)}
   else if(st==='kcp'){const a=R*.95;flan(g,x,y+a*.1,a,a*.62,a*.95,a*1.5,a*.22)}
   else if(st==='kcpd'){const a=R*.95;flan(g,x,y+a*.2,a,a*.7,a*.95,a*1.35,a*.28);g.moveTo(x+a*.32,y-a*.62);g.arc(x,y-a*.62,a*.32,0,7)}
   else if(st==='kcat'){const a=R*.86;rrect(g,x-a,y-a*.72,a*2,a*1.72,a*.6);[-1,1].forEach(s=>{g.moveTo(x+s*a*.95,y-a*.35);g.lineTo(x+s*a*.75,y-a*1.12);g.lineTo(x+s*a*.25,y-a*.75);g.closePath()})}
@@ -1022,7 +1046,7 @@ let placedLook='noshadow';
 function placedPrev(look){const C=32,c=document.createElement('canvas'),R=Math.round(C*.43),dpr=2;c.width=3*C*dpr;c.height=C*dpr;const g=c.getContext('2d');g.scale(dpr,dpr);const ci=[6,9,13],keep=placedLook;placedLook=look;
   ci.forEach((k,i)=>{g.fillStyle=BGC[k];g.fillRect(i*C,0,C,C);const sp=i<2?placedSprite(k,R*dpr):sprite(2,R*dpr),sz=sp.width/dpr;g.drawImage(sp,i*C+C/2-sz/2,C/2-sz/2,sz,sz)});placedLook=keep;return c.toDataURL()}
 const PLACED=[['noshadow','그림자만 없앰'],['matte','광택 없이 납작'],['off','구분 안 함']]; // 반투명 removed (user 12-17)
-function placedSprite(ci,r){const k='P'+placedLook+style+ci+'_'+r;if(sprites.has(k))return sprites.get(k);const c=document.createElement('canvas'),s=Math.ceil(r*2.2+2),m=s/2,g=c.getContext('2d'),hex=PAL[ci][1],sh=['gem','gems','sea','kcm','kcp','kcpd','kcat','heart','star','flower'].includes(style)||isKC(style)?style:'gloss';c.width=c.height=s;
+function placedSprite(ci,r){const k='P'+placedLook+style+ci+'_'+r;if(sprites.has(k))return sprites.get(k);const c=document.createElement('canvas'),s=Math.ceil(r*2.2+2),m=s/2,g=c.getContext('2d'),hex=PAL[ci][1],sh=['gem','gems','sea','wdlog','kcm','kcp','kcpd','kcat','heart','star','flower'].includes(style)||isKC(style)?style:'gloss';c.width=c.height=s;
   if(placedLook==='noshadow'){NS=true;try{paintBead(g,m,r,hex,style)}finally{NS=false}}
   else if(placedLook==='matte'){shapePath(g,sh,m,m,r*.96);g.fillStyle=hex;g.fill()}
   else if(placedLook==='sunk'){shapePath(g,sh,m,m,r*.88);g.fillStyle=shade(hex,-.06);g.fill();g.save();shapePath(g,sh,m,m,r*.88);g.clip();g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=r*.22;shapePath(g,sh,m,m-r*.06,r*.98);g.stroke();g.restore()}
@@ -1504,7 +1528,7 @@ function renderStyles(){renderSnds();renderMenuCur();const box=$('styles'),ls=ST
   box.querySelectorAll('button[data-st]').forEach(b=>{const g=b.firstChild.getContext('2d');[6,12,2].forEach((ci,j)=>g.drawImage(sprite(ci,20,b.dataset.st),j*48+1,1));b.onclick=()=>{ac();style=b.dataset.st;for(let i=0;i<2;i++)SFX.put(i*.09);save();renderStyles();renderTray();drawBoard()}})}
 
 /* ---------- bead picker (menu, bead tab): browse with arrows, hear it, then 확인 to use it ---------- */
-const LIFTNAME={mm_pok:'폭',pd_wobble:'꿀렁 들기',ct_knead:'꾹 뽀잉',kpull:'키캡 뽑기',g_rattle:'달그락',g_shine:'반짝 들기',gl_jjal:'유리 짤',s_swish:'물기 스윽'};
+const LIFTNAME={wood:'똑 나무',mm_pok:'폭',pd_wobble:'꿀렁 들기',ct_knead:'꾹 뽀잉',kpull:'키캡 뽑기',g_rattle:'달그락',g_shine:'반짝 들기',gl_jjal:'유리 짤',s_swish:'물기 스윽'};
 let PK=null,pkT0=0;
 // every item is listed; ones not won yet show as ??? (can't be heard or picked) so players wonder what's inside
 const pkLists=()=>{const f=famOf(PK.style),B=BUNDLE[f],st=STYLES.map(x=>x[0]);return{style:[...st.filter(k=>has(k)),...st.filter(k=>!has(k))], // designs you own come first (user 12-17)
