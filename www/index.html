@@ -266,7 +266,8 @@ html[data-shelf=gingham] .traySec{background:#fff}html[data-shelf=gingham] .tray
 .start h1{font-size:72px;line-height:1;margin:6px 0 22px;color:var(--acc);letter-spacing:1px;text-shadow:0 5px 0 light-dark(#ffc2d8,#6a2d55);animation:titleBob 2.4s ease-in-out infinite}
 .start p{margin:0 0 18px;color:var(--soft);font-size:16px;font-family:"Gothic A1","Noto Sans KR",system-ui,sans-serif;font-weight:500;letter-spacing:-.01em}
 .start button{min-width:230px;min-height:54px;font-size:21px}
-.start .sGa{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);min-width:0;min-height:0;padding:0;background:none;box-shadow:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--ink)}
+.start .sGa,.start .sGa:active,.start .sGa:hover,.start .sGa.boing{transform:none!important;animation:none!important}
+.start .sGa{position:absolute;left:0;right:0;margin:0 auto;width:fit-content;bottom:max(14px,env(safe-area-inset-bottom));min-width:0;min-height:0;padding:0;background:none;box-shadow:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--ink)}
 .sGaL{font-family:Jua,sans-serif;font-size:17px;background:var(--acc);color:#fff;border-radius:99px;padding:3px 12px;box-shadow:0 3px 0 light-dark(#d93d75,#7a1f45)}
 .sGaM{position:relative;width:62px;height:74px;animation:titleBob 2.4s ease-in-out infinite}
 .sGaM .d{position:absolute;left:3px;top:0;width:56px;height:46px;border-radius:28px 28px 8px 8px;background:light-dark(rgba(255,255,255,.85),rgba(255,255,255,.15));border:3px solid var(--acc);box-sizing:border-box;overflow:hidden}
@@ -429,7 +430,7 @@ html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slide
     <div class="sl">
       <label>판 크기 <b><span id="vN">28</span>칸</b><input type="range" id="rN" min="16" max="48" step="2" value="28"></label>
       <label>색 개수 <b><span id="vK">10</span>색</b><input type="range" id="rK" min="3" max="16" value="10"></label>
-      <label>비즈 뭉침 <b><span id="vH">6</span></b><input type="range" id="rH" min="2" max="12" value="6"></label>
+      <label>비즈 뭉침 <b><span id="vH">6</span> <small style="font-size:12px;color:var(--soft);font-weight:400">(숫자가 클수록 많이 뭉쳐있어요)</small></b><input type="range" id="rH" min="2" max="12" value="6"></label>
     </div>
     <p class="note">사진은 이 기기 안에서만 변환되고 어디에도 올라가지 않아.</p>
     <div class="row"><button id="mCancel">닫기</button><button id="mGo" class="pri" disabled>이 그림으로 시작!</button></div>
