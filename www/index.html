@@ -1111,21 +1111,21 @@ function win(){
   if(S.finished)return;S.finished=true;zoomHome(); // the finished picture comes back to full size (user 12-15)
  confetti();done++;
   if(S.photo&&!S.secret)addToCollection(); // every finished photo board is kept in the collection
-  // every finished board pays 10 gems; every legendary (secret) picture pays 100, every time (user 12-16)
-  const pay=S.secret?100:10;gems+=pay;
+  // every finished board pays 10 gems; a legendary (secret) picture pays 100 only the first time, nothing when replayed from the collection (user 12-16)
+  const legSec=S.secret?SECRETS.findIndex(P=>P.name===(S.name||'').split(' · ').pop()):-1,pay=S.secret?(legSec>=0&&!clearedSt['s'+legSec]?100:0):10;gems+=pay;
   if(!S.photo&&!cleared.includes(lv))cleared.push(lv);
   if(!S.photo)clearedSt[lv]=style;const secI=S.secret?SECRETS.findIndex(P=>P.name===(S.name||'').split(' · ').pop()):-1;if(secI>=0)clearedSt['s'+secI]=style;
   const c=document.createElement('canvas');c.style.cssText='width:320px;position:fixed;left:-9999px';document.body.appendChild(c);drawGrid(c,S.w,S.h,S.tgt,false);$('doneImg').src=c.toDataURL();c.remove();
   // the whole picture glows once, then stays on screen to admire; the shelf turns into the "next" panel
   const t0=performance.now();new Set(S.tgt).forEach(c=>{if(c>=0)shines.push({c,t0})});kick();
-  const pn=(S.name||'').split(' · ').pop();$('wTxt').textContent=`${pn} 완료!`;$('wMsg').textContent=S.photo&&!S.secret?'세상에 하나뿐인 내 사진 도안 완성! 진짜 작품이야':(WINMSG[pn]||'한 알 한 알 다 채웠어! 오늘도 멋지게 해냈어');$('wGem').textContent=`💎+${pay} (지금 ${gems}개)`;$('wNext').textContent=S.photo?'클래스로 돌아가기':'다음 클래스';
+  const pn=(S.name||'').split(' · ').pop();$('wTxt').textContent=`${pn} 완료!`;$('wMsg').textContent=S.photo&&!S.secret?'세상에 하나뿐인 내 사진 도안 완성! 진짜 작품이야':(WINMSG[pn]||'한 알 한 알 다 채웠어! 오늘도 멋지게 해냈어');$('wGem').textContent=pay?`💎+${pay} (지금 ${gems}개)`:'보석은 처음 깰 때만 받아';$('wNext').textContent=S.photo?'클래스로 돌아가기':'다음 클래스';
   S.finished=true;save();renderWin();
   if(S.secret)legendWin((S.name||'').split(' · ').pop(),pay);
 }
 // legendary (secret) picture finished: a big rainbow moment, then the gems counting up (user 12-16)
 function legendWin(name,got){const o=$('legOv');$('legName').textContent=name;$('legGemN').textContent='+0';$('legTot').textContent='';o.hidden=false;
   setTimeout(()=>{GS.reveal('leg');confetti();setTimeout(confetti,700)},250);
-  const t0=performance.now()+600;const step=()=>{const p=Math.min(1,(performance.now()-t0)/900);if(p>0){$('legGemN').textContent='+'+Math.round(got*p)}if(p<1)requestAnimationFrame(step);else{$('legTot').textContent=`지금 보석 ${gems}개`;SFX.ui()}};requestAnimationFrame(step)}
+  const t0=performance.now()+600;const step=()=>{const p=Math.min(1,(performance.now()-t0)/900);if(p>0){$('legGemN').textContent='+'+Math.round(got*p)}if(p<1)requestAnimationFrame(step);else{$('legTot').textContent=got?`지금 보석 ${gems}개`:'다시 깬 거라 보석은 없어';SFX.ui()}};requestAnimationFrame(step)}
 $('legOk').onclick=()=>{SFX.ui();$('legOv').hidden=true};
 function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;if(!EFFECTS.some(x=>x[0]===effect))effect='base';const cols=[...new Set(S.tgt)].filter(c=>c>=0);for(let k=0;k<40;k++){const d=document.createElement('i');d.className='conf'+(effect==='base'?'':' fx-'+effect);if(effect==='beads')d.style.setProperty('--img',`url(${beadURL(cols[k%cols.length])})`);d.style.left=Math.random()*100+'vw';d.style.setProperty('--c',PAL[cols[k%cols.length]][1]);d.style.setProperty('--dx',(Math.random()*120-60)+'px');d.style.animationDuration=(1.6+Math.random()*1.6)+'s';d.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),4000)}}
 
