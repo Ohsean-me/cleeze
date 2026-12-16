@@ -198,6 +198,7 @@ html[data-theme=night]{--bg:#1d1838;--panel:#2c2550;--ink:#fdf2ff;--soft:#b9a9e0
 .pkRow{display:flex;align-items:center;gap:8px}
 .pkA{flex:none;width:36px;min-width:36px;min-height:44px;padding:0;border:0;border-radius:12px;background:transparent;color:var(--acc);font-size:16px;box-shadow:none}
 .pkA:disabled{opacity:.2}
+.pkTg{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 8px;font-size:14px;color:var(--ink);cursor:pointer}.pkTg[hidden]{display:none}.pkTg input{width:20px;height:20px;accent-color:var(--acc);margin:0}
 .pkBox{flex:1;background:var(--panel);border-radius:16px;padding:8px;text-align:center}
 .pkBox canvas{width:100%;height:auto;display:block;border-radius:10px}
 .pkName{display:flex;align-items:baseline;justify-content:center;gap:6px;line-height:1.2;margin-top:8px}.pkName b{font-family:Jua,sans-serif;font-weight:400;font-size:17px;color:var(--ink)}.pkName small{color:var(--soft);font-size:12px}.grd{font-style:normal;font-family:Jua,sans-serif;font-size:12px;padding:1px 8px;border-radius:99px;vertical-align:2px}.grd.no{background:#e3e0e6;color:#6d6874}.grd.ra{background:#ffd84d;color:#7a5200}.grd.sp{background:#a77bf0;color:#fff}.grd.lg{background:linear-gradient(90deg,#ff7ab6,#ffd23f,#7ad7ff,#b48cff);color:#fff}
@@ -372,6 +373,7 @@ html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slide
     <div class="menuCol" data-pane="bead">
       <div class="picker" id="picker">
         <p class="pkH">비즈 디자인</p>
+        <label class="pkTg" id="pkSea" hidden><input type="checkbox" id="pkSeaOld"> 예전 젖빛 디자인으로 보기</label>
         <div class="pkRow"><button class="pkA" data-s="style" data-d="-1" aria-label="이전 디자인">◀</button><div class="pkBox"><canvas id="pkCv" width="600" height="170"></canvas><div class="pkName"><small id="pkFam"></small><b id="pkNm"></b></div></div><button class="pkA" data-s="style" data-d="1" aria-label="다음 디자인">▶</button></div>
         <p class="pkH">집는 소리</p>
         <div class="pkRow"><button class="pkA" data-s="lift" data-d="-1" aria-label="이전 집는 소리">◀</button><button class="pkVal" id="pkLift" aria-label="집는 소리 들어보기"></button><button class="pkA" data-s="lift" data-d="1" aria-label="다음 집는 소리">▶</button></div>
@@ -503,10 +505,14 @@ html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slide
 
 <script src="patterns.js"></script>
 <script src="patterns-cycle.js"></script>
+<script src="patterns-pastel.js"></script>
 <script>if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())document.documentElement.classList.add('native')</script>
 <script>
 {
 const PAL=[['흰색','#fbfaf7'],['크림','#fff0c2'],['노랑','#ffd23f'],['주황','#ff9a3c'],['빨강','#ee4545'],['딸기우유','#ffa8c0'],['핑크','#ff5f9c'],['라벤더','#c8a8ff'],['보라','#8757d6'],['하늘','#8fd4ff'],['파랑','#3b7ddd'],['남색','#283a7a'],['민트','#8ce8c6'],['초록','#4bbd68'],['진초록','#2b7a4b'],['베이지','#e9c59c'],['갈색','#98613d'],['회색','#b6b6c0'],['진회색','#5d5f70'],['검정','#24242c'],['버건디','#a8283d']];
+// macaron pastel set (user 12-17): every colour mixed with 40% white, used only by pastel pictures (pa:1, colour index + 21)
+const BASE_N=PAL.length;PAL.push(...PAL.slice(0,BASE_N).map(([n,h])=>['파스텔 '+n,'#'+[1,3,5].map(i=>{const v=parseInt(h.substr(i,2),16);return Math.round(v+(255-v)*.4).toString(16).padStart(2,'0')}).join('')]));
+const PVB=Math.max(0,...(window.CLEEZE_PATTERNS||[]).map(p=>p.pa?p.v|0:0)); // newest pastel batch in this build
 const PV=4,KEY='bizkongkong.v3',BASE=48,SPARE=0,MAX=72;
 const $=id=>document.getElementById(id);
 const cv=$('cv'),wrap=$('wrap'),trayEl=$('tray');let peek=false;
@@ -527,7 +533,12 @@ const SECRETS=(window.CLEEZE_SECRETS||[]).map(decodePic); // secret pictures, wo
 const BR_SET=['꾸덕꾸덕 푸딩악어','딸깍딸깍 키캡오리','비즈비즈 비즈냥','쏘옥쏘옥 탕후루펭귄','뽀용뽀용 젤리상어','붕붕 식빵비행기','퐁퐁 비누거북','달그락 컵라면문어'];
 const GROUP_SEC=SECRETS.findIndex(P=>P.name==='브레인롯 단체사진');
 const brLevels=()=>(window.CLEEZE_PATTERNS||[]).map((p,i)=>BR_SET.includes(p.n)?i+1:0).filter(Boolean);
-const PICS=(window.CLEEZE_PATTERNS||[]).map(p=>()=>({w:p.w,h:p.h,name:p.n,cyc:p.cy,cells:[...p.d].map(ch=>ch==='.'?-1:ch.charCodeAt(0)-97)}));
+const PICS=(window.CLEEZE_PATTERNS||[]).map(p=>()=>({w:p.w,h:p.h,name:p.n,cyc:p.cy,pa:p.pa,cells:[...p.d].map(ch=>ch==='.'?-1:ch.charCodeAt(0)-97+(p.pa?BASE_N:0))}));
+// pastel pictures slot in between the old classes. A save from before a batch keeps playing the same pictures:
+// its class numbers are moved to where those pictures are now (user 12-17)
+function lvMap(oldV){const P=window.CLEEZE_PATTERNS||[],keep=[];P.forEach((p,i)=>{if(!p.pa||(p.v|0)<=oldV)keep.push(i+1)});return n=>n>=1&&n<=keep.length?keep[n-1]:n+(P.length-keep.length)}
+function migrateLv(oldV){if(oldV>=PVB)return;const m=lvMap(oldV),ren=x=>{if(x&&!x.photo&&typeof x.name==='string')x.name=x.name.replace(/^클래스 \d+/,'클래스 '+lv)};
+  lv=m(lv);cleared=cleared.map(m);const st={};for(const k in clearedSt)st[/^\d+$/.test(k)?m(+k):k]=clearedSt[k];clearedSt=st;ren(S);ren(stash)}
 if(!PICS.length)PICS.push(
   ()=>{const c=[];STRAW.forEach((r,y)=>{for(let x=0;x<16;x++){let k=SMAP[r[x]||'.'];if(k===4&&x+y>=19)k=20;if(k===4&&(x-5)**2+(y-7)**2<5)k=5;c.push(k)}});return{w:16,h:16,cells:c,name:'딸기'}});
 
@@ -536,7 +547,7 @@ function convert(img,N,K){
   const s=Math.min(img.width,img.height),sx=(img.width-s)/2,sy=(img.height-s)/2,M=4,T=N*M;
   const c=document.createElement('canvas');c.width=c.height=T;const g=c.getContext('2d');
   g.fillStyle='#fff';g.fillRect(0,0,T,T);g.imageSmoothingQuality='high';g.drawImage(img,sx,sy,s,s,0,0,T,T);
-  const d=g.getImageData(0,0,T,T).data,labs=[],all=PAL.map((_,i)=>i),cnt=new Array(PAL.length).fill(0);
+  const d=g.getImageData(0,0,T,T).data,labs=[],all=PAL.slice(0,BASE_N).map((_,i)=>i),cnt=new Array(PAL.length).fill(0);
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){let r=0,gg=0,b=0;for(let j=0;j<M;j++)for(let i=0;i<M;i++){const k=((y*M+j)*T+x*M+i)*4;r+=d[k];gg+=d[k+1];b+=d[k+2]}const n=M*M,l=rgb2lab(r/n,gg/n,b/n);labs.push(l);cnt[nearest(l,all)]++}
   const keep=all.filter(i=>cnt[i]>0).sort((a,b)=>cnt[b]-cnt[a]).slice(0,K);
   return{w:N,h:N,cells:labs.map(l=>nearest(l,keep)),name:'내 사진'};
@@ -669,7 +680,7 @@ const PENT=[523,587,659,784,880,1047,1175,1319,1568,1760,2093];
 const PUTS=[['mm_chew','몰캉 쫀득'],['pd_tang','쪼옥 쩍'],['ct_paw','뽀용 꾸욱'],['k_cream','크림 도각'],['k_blue','청축'],['k_silent','저소음'],['k_brown','갈축'],['k_pebble','자갈 또각'],['k_pebble2','자갈 또각 + 딸깍'],['g_ssok','보석함 쏙'],['g_ttak','수정 딱'],['gl_jjal','유리구슬 짤랑'],['gl_ttok','맑은 똑'],['s_sand','모래 서걱'],['ppyok','뾱'],['bubble','뽁 버블'],['bell','딸랑 방울'],['marimba','통 마림바']];
 const DONES=[['mm_chewy','쫀득쫀득'],['pd_shake','푸딩 뚜껑 퐁'],['ct_purr','냐아옹'],['k_roll','다다닥 띵'],['g_set','보석 세팅 반짝'],['gl_wind','유리 풍경'],['s_stones','조약돌 탑'],['chime','반짝 종소리'],['musicbox','오르골']];
 const LIFTS=[['kpull','키캡 뽑기'],['soft','톡 살짝'],['pong','퐁 동글'],['wood','똑 나무'],['blip','뽀글 방울'],['twinkle','띵 반짝'],['off','소리 없음']];
-let sndLift='soft',sndPut='ppyok',sndDone='chime',gems=0,owned=[],theme='base',shelf='base',effect='base',cleared=[],clearedSt={}; // clearedSt: bead design used when each class (or 's'+secret index) was finished
+let seaOld=false,sndMem={},sndLift='soft',sndPut='ppyok',sndDone='chime',gems=0,owned=[],theme='base',shelf='base',effect='base',cleared=[],clearedSt={}; // clearedSt: bead design used when each class (or 's'+secret index) was finished
 const SFX={
   put(t=0,low=0){const f=SFX['p_'+effPut()]||SFX.ppyok;f(t,low)},
   done(t=0){(SFX['d_'+effDone()]||SFX.ppyorong)(t)},
@@ -733,8 +744,9 @@ let shines=[]; // finished colours that glow once: {c, t0}
 let S=null,lv=1,done=0,anims=new Map(),busy=0,hintUntil=0,lastOk=0,combo=0;
 let stash=null; // the level-mode board kept aside while playing a photo board
 (()=>{try{if(localStorage.getItem('cleeze.wipe')!=='1'){Object.keys(localStorage).filter(k=>k.startsWith('cleeze')||k.startsWith('bizkongkong')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('cleeze.wipe','1')}}catch(e){}})(); // one-time full reset to a fresh install (user 12-15)
-function save(){try{localStorage.setItem(KEY,JSON.stringify({pv:PV,S,lv,done,muted,style,stash,sndLift,sndPut,sndDone,gems,owned,theme,shelf,effect,placedLook,cleared,cst:clearedSt,vs:VS,vb:VB}))}catch(e){}}
-function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o){if(typeof o.vs==='number')VS=Math.min(1,Math.max(0,o.vs));if(typeof o.vb==='number')VB=Math.min(1,Math.max(0,o.vb))}if(o&&o.S&&o.S.tgt&&o.pv!==PV){ // level list was rebuilt: start levels again from 1, keep gems, prizes and settings
+function save(){try{localStorage.setItem(KEY,JSON.stringify({pv:PV,S,lv,done,muted,style,stash,sndLift,sndPut,sndDone,gems,owned,theme,shelf,effect,placedLook,cleared,cst:clearedSt,vs:VS,vb:VB,seaOld,sm:sndMem,pvb:PVB}))}catch(e){}}
+let savedPvb=PVB;
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o){savedPvb=o.pvb|0;seaOld=!!o.seaOld;if(o.sm&&typeof o.sm==='object')sndMem=o.sm;if(typeof o.vs==='number')VS=Math.min(1,Math.max(0,o.vs));if(typeof o.vb==='number')VB=Math.min(1,Math.max(0,o.vb))}if(o&&o.S&&o.S.tgt&&o.pv!==PV){ // level list was rebuilt: start levels again from 1, keep gems, prizes and settings
     gems=o.gems|0;owned=Array.isArray(o.owned)?o.owned:[];done=o.done||0;muted=!!o.muted;if(STYLES.some(x=>x[0]===o.style))style=o.style;if(typeof o.theme==='string')theme=o.theme;if(typeof o.shelf==='string')shelf=o.shelf;if(PLACED.some(x=>x[0]===o.placedLook))placedLook=o.placedLook;if(typeof o.effect==='string')effect=o.effect;if(PUTS.some(x=>x[0]===o.sndPut))sndPut=o.sndPut;if(LIFTS.some(x=>x[0]===o.sndLift))sndLift=o.sndLift;if(DONES.some(x=>x[0]===o.sndDone))sndDone=o.sndDone;
     lv=1;cleared=[];clearedSt={};stash=null;S=null;return false}
   if(o&&o.S&&o.S.tgt){S=o.S;lv=o.lv||1;done=o.done||0;muted=!!o.muted;stash=o.stash&&o.stash.tgt?o.stash:null;if(STYLES.some(x=>x[0]===o.style))style=o.style;gems=o.gems|0;owned=Array.isArray(o.owned)?o.owned:[];if(typeof o.theme==='string')theme=o.theme;if(typeof o.shelf==='string')shelf=o.shelf;clearedSt=o.cst&&typeof o.cst==='object'?o.cst:{};cleared=Array.isArray(o.cleared)?o.cleared:Array.from({length:Math.max(0,(o.lv||1)-1)},(_,k)=>k+1);if(PLACED.some(x=>x[0]===o.placedLook))placedLook=o.placedLook;if(typeof o.effect==='string')effect=o.effect;if(PUTS.some(x=>x[0]===o.sndPut))sndPut=o.sndPut;if(LIFTS.some(x=>x[0]===o.sndLift))sndLift=o.sndLift;if(DONES.some(x=>x[0]===o.sndDone))sndDone=o.sndDone;return true}}catch(e){}return false}
@@ -744,13 +756,13 @@ const wrong=i=>S.cur[i]>=0&&S.cur[i]!==S.tgt[i];
 const ckSum=t=>{let h=7;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return h.toString(36).slice(-4).padStart(4,'0')};
 const ranges=a=>{const s=[...new Set(a)].sort((x,y)=>x-y),o=[];for(const n of s){const L=o[o.length-1];if(L&&L[1]===n-1)L[1]=n;else o.push([n,n])}return o.map(([a,b])=>a===b?a:a+'~'+b).join(',')};
 const unranges=t=>(t||'').split(',').filter(Boolean).flatMap(p=>{const[a,b]=p.split('~').map(Number);return b?Array.from({length:b-a+1},(_,k)=>a+k):[a]}).filter(n=>n>0);
-function makeCode(){const o={v:1,c:ranges(cleared),lv,done,gems,owned,style,sndLift,sndPut,sndDone,theme,shelf,effect,placedLook,vs:VS,vb:VB};const b=btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o))));return'CLZ1-'+b+'-'+ckSum(b)}
+function makeCode(){const o={v:1,c:ranges(cleared),lv,done,gems,owned,style,sndLift,sndPut,sndDone,theme,shelf,effect,placedLook,vs:VS,vb:VB,seaOld,sm:sndMem,pvb:PVB};const b=btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o))));return'CLZ1-'+b+'-'+ckSum(b)}
 function readCode(t){const m=/CLZ1-([A-Za-z0-9+/=]+)-([0-9a-z]{4})/.exec((t||'').replace(/\s+/g,''));if(!m||ckSum(m[1])!==m[2])return null;
   try{const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1]),c=>c.charCodeAt(0))));return o&&o.v===1?o:null}catch(e){return null}}
-function applyCode(o){lv=Math.max(1,o.lv|0);done=o.done|0;gems=Math.max(0,o.gems|0);owned=Array.isArray(o.owned)?o.owned.filter(k=>typeof k==='string'):[];cleared=unranges(o.c);
+function applyCode(o){seaOld=!!o.seaOld;if(o.sm&&typeof o.sm==='object')sndMem=o.sm;lv=Math.max(1,o.lv|0);done=o.done|0;gems=Math.max(0,o.gems|0);owned=Array.isArray(o.owned)?o.owned.filter(k=>typeof k==='string'):[];cleared=unranges(o.c);
   if(STYLES.some(x=>x[0]===o.style))style=o.style;if(PUTS.some(x=>x[0]===o.sndPut))sndPut=o.sndPut;if(LIFTS.some(x=>x[0]===o.sndLift))sndLift=o.sndLift;if(DONES.some(x=>x[0]===o.sndDone))sndDone=o.sndDone;
   if(typeof o.theme==='string')theme=o.theme;if(typeof o.shelf==='string')shelf=o.shelf;if(typeof o.effect==='string')effect=o.effect;if(PLACED.some(x=>x[0]===o.placedLook))placedLook=o.placedLook;if(typeof o.vs==='number')VS=Math.min(1,Math.max(0,o.vs));if(typeof o.vb==='number')VB=Math.min(1,Math.max(0,o.vb));
-  stash=null;applyTheme();startLevel(builtin(),fracFor(lv));renderGems();renderStyles()}
+  stash=null;S=null;migrateLv(o.pvb|0);applyTheme();startLevel(builtin(),fracFor(lv));renderGems();renderStyles()}
 const leftCount=()=>S.cur.reduce((a,c,i)=>a+(c!==S.tgt[i]),0);
 const colorDone=c=>S.tgt.every((t,i)=>t!==c||S.cur[i]===c);
 function startLevel(P,frac){sel=null;autoNext=false;view.z=1;view.x=view.y=0;S=makeLevel(P,frac);S.total=leftCount();S.awarded=[...new Set(S.tgt)].filter(c=>c>=0&&colorDone(c));anims.clear();trayVis.clear();busy=0;save();renderAll()}
@@ -890,6 +902,10 @@ sea:(g,x,y,r,c)=>{
    const N=26,P=[...Array(N)].map((_,k)=>{const a=k*2*Math.PI/N,w=Math.abs(Math.sin(k*12.9898+3.1)*43758.5453)%1,q=r*(.93+.07*w);return[x+Math.cos(a)*q,y+Math.sin(a)*q]});
    const path=()=>{g.beginPath();P.forEach((p,i)=>{const n=P[(i+1)%N],m=[(p[0]+n[0])/2,(p[1]+n[1])/2];i?g.quadraticCurveTo(p[0],p[1],m[0],m[1]):g.moveTo(m[0],m[1])});const p=P[0],n=P[1];g.quadraticCurveTo(p[0],p[1],(p[0]+n[0])/2,(p[1]+n[1])/2);g.closePath()};
    g.save();g.translate(0,r*.07);path();g.fillStyle=rgba(sh(c,-.3).startsWith('rgb')?'#7a6a80':'#000000',.25);g.fill();g.restore();
+   if(seaOld){ // 예전 젖빛 (user 12-17: pick with the toggle in the bead menu): pastel body, stronger frost
+     path();g.fillStyle=mix(c,'#ffffff',.35);g.fill();
+     g.save();path();g.clip();let s=7;const R2=()=>(s=s*16807%2147483647)/2147483647;for(let k=0;k<40;k++){g.fillStyle=`rgba(255,255,255,${.08+R2()*.12})`;g.beginPath();g.arc(x+(R2()-.5)*2*r,y+(R2()-.5)*2*r,r*(.04+R2()*.06),0,7);g.fill()}
+     const gr=g.createLinearGradient(x,y-r,x,y+r);gr.addColorStop(0,'rgba(255,255,255,.35)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r);g.restore();return}
    // body in the bead's own colour (user 12-17: it was washed out and didn't match the board colour); frost only as a faint fleck and edge
    const SV='B',lt=0; // user 12-17 pick B: own colour + frosted rim
    path();g.fillStyle=lt?mix(c,'#ffffff',lt):c;g.fill();
@@ -1187,7 +1203,8 @@ function zoomHome(ms=650){const z0=view.z,x0=view.x,y0=view.y;if(z0<=1.01)return
 function win(){
   if(S.finished)return;S.finished=true;zoomHome(); // the finished picture comes back to full size (user 12-15)
  confetti();done++;
-  if(S.photo&&!S.secret)addToCollection(); // every finished photo board is kept in the collection
+  if(S.photo&&!S.secret&&!S.back)addToCollection();
+  if(S.back){if(!cleared.includes(S.back))cleared.push(S.back);clearedSt[S.back]=style} // every finished photo board is kept in the collection
   // every finished board pays 10 gems; a legendary (secret) picture pays 100 only the first time, nothing when replayed from the collection (user 12-16)
   const legSec=S.secret?SECRETS.findIndex(P=>P.name===(S.name||'').split(' · ').pop()):-1,pay=S.secret?(legSec>=0&&!clearedSt['s'+legSec]?100:0):10;gems+=pay;
   if(!S.photo&&!cleared.includes(lv))cleared.push(lv);
@@ -1196,7 +1213,7 @@ function win(){
   const c=document.createElement('canvas');c.style.cssText='width:320px;position:fixed;left:-9999px';document.body.appendChild(c);drawGrid(c,S.w,S.h,S.tgt,false);$('doneImg').src=c.toDataURL();c.remove();
   // the whole picture glows once, then stays on screen to admire; the shelf turns into the "next" panel
   const t0=performance.now();new Set(S.tgt).forEach(c=>{if(c>=0)shines.push({c,t0})});kick();
-  const pn=(S.name||'').split(' · ').pop();$('wTxt').textContent=`${pn} 완료!`;$('wMsg').textContent=S.photo&&!S.secret?'세상에 하나뿐인 내 사진 도안 완성! 진짜 작품이야':(WINMSG[pn]||'한 알 한 알 다 채웠어! 오늘도 멋지게 해냈어');$('wGem').textContent=`🍀${gems} (+${pay})`;$('wNext').textContent=S.photo?'클래스로 돌아가기':'다음 클래스';
+  const pn=(S.name||'').split(' · ').pop();$('wTxt').textContent=`${pn} 완료!`;$('wMsg').textContent=S.photo&&!S.secret&&!S.back?'세상에 하나뿐인 내 사진 도안 완성! 진짜 작품이야':(WINMSG[pn]||'한 알 한 알 다 채웠어! 오늘도 멋지게 해냈어');$('wGem').textContent=`🍀${gems} (+${pay})`;$('wNext').textContent=S.photo?'클래스로 돌아가기':'다음 클래스';
   S.finished=true;save();renderWin();
   if(S.secret)legendWin((S.name||'').split(' · ').pop(),pay);
 }
@@ -1343,6 +1360,9 @@ $('sLv').onclick=()=>{ac();SFX.ui();openLevels()};
 const stName=k=>(STYLES.find(x=>x[0]===k)||[,'동글 광택'])[1];
 function openClasses(){const L=[...cleared].sort((a,b)=>a-b);let h='';
   h+=L.length?L.map(k=>{const pi=(k-1)%PICS.length;if(!picThumb[pi]){const P=PICS[pi]();picThumb[pi]=picURL({w:P.w,h:P.h,c:P.cells},110)}const nm=PICS[pi]().name;return`<button class="colIt" data-lv="${k}"><img alt="" src="${picThumb[pi]}"><span>클래스 ${k}<br><b class="clsTag">${nm}</b></span></button>`}).join(''):'<p class="colEmpty">아직 깬 클래스가 없어!<br>판을 완성하면 여기 하나씩 모여 ✨</p>';
+  // pictures added before where you are now (new pastel ones): play them from here, first clear pays 10 like any class (user 12-17)
+  const miss=[];for(let k=1;k<Math.min(lv,PICS.length+1);k++)if(!cleared.includes(k))miss.push(k);
+  if(miss.length){h=`<p class="secH">새 도안 🌸 (해보면 🍀10)</p>`+miss.map(k=>{const pi=k-1;if(!picThumb[pi]){const P=PICS[pi]();picThumb[pi]=picURL({w:P.w,h:P.h,c:P.cells},110)}return`<button class="colIt" data-new="${k}"><img alt="" src="${picThumb[pi]}"><span>클래스 ${k}<br><b class="clsTag">${PICS[pi]().name}</b></span></button>`}).join('')+(L.length?`<p class="secH">깬 클래스</p>`:'')+h}
   const own=SECRETS.map((P,i)=>[P,i]).filter(([,i])=>has('sec:'+i));
   if(own.length){h+=`<p class="secH">전설 도안 ✦</p>`;own.forEach(([P,i])=>{h+=`<button class="colIt" data-sec="${i}"><img alt="" src="${picURL({w:P.w,h:P.h,c:P.cells},110)}"><span>${clearedSt['s'+i]?'✓ ':''}${P.name}</span></button>`})}
   $('clsGrid').innerHTML=h;$('clsTitle').textContent=`클래스 컬렉션 ${L.length?L.length+'개':''}`;$('clsOv').hidden=false}
@@ -1351,13 +1371,14 @@ function drawBeadPic(cv,P,st){const W=300,dpr=Math.min(2,window.devicePixelRatio
   const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);const r=c*.46*dpr;
   for(let i=0;i<P.cells.length;i++){const ci=P.cells[i];if(ci<0)continue;const sp=sprite(ci,r,st),sz=sp.width/dpr;g.drawImage(sp,(i%P.w)*c+c/2-sz/2,((i/P.w)|0)*c+c/2-sz/2,sz,sz)}}
 let clsPick=null;
-function showClass(kind,k){let P,no,st;if(kind==='lv'){P=PICS[(k-1)%PICS.length]();no=`클래스 ${k}`;st=clearedSt[k]}else{P=SECRETS[k];no='전설 도안';st=clearedSt['s'+k]}
+function showClass(kind,k){let P,no,st;if(kind==='new'){P=PICS[k-1]();no=`클래스 ${k} · 새 도안`;st=style}else if(kind==='lv'){P=PICS[(k-1)%PICS.length]();no=`클래스 ${k}`;st=clearedSt[k]}else{P=SECRETS[k];no='전설 도안';st=clearedSt['s'+k]}
   const use=st&&STYLES.some(x=>x[0]===st)?st:'gloss';clsPick={kind,k};
-  $('clsNo').textContent=no;$('clsName').textContent=P.name;drawBeadPic($('clsCv'),P,use);$('clsMsg').textContent=kind==='sec'&&!st?'아직 안 깬 전설 도안이야. 도전해 봐!':(WINMSG[P.name]||'한 알 한 알 다 채웠어!');
-  $('clsSt').textContent='';$('clsPlay').hidden=kind!=='sec';$('clsPop').hidden=false}
-$('clsGrid').addEventListener('click',e=>{const b=e.target.closest('.colIt');if(!b)return;SFX.ui();if(b.dataset.sec)showClass('sec',+b.dataset.sec);else showClass('lv',+b.dataset.lv)});
+  $('clsNo').textContent=no;$('clsName').textContent=P.name;drawBeadPic($('clsCv'),P,use);$('clsMsg').textContent=kind==='new'?'아직 안 해본 새 도안이야. 처음 깨면 🍀10!':kind==='sec'&&!st?'아직 안 깬 전설 도안이야. 도전해 봐!':(WINMSG[P.name]||'한 알 한 알 다 채웠어!');
+  $('clsSt').textContent='';$('clsPlay').hidden=kind!=='sec'&&kind!=='new';$('clsPop').hidden=false}
+$('clsGrid').addEventListener('click',e=>{const b=e.target.closest('.colIt');if(!b)return;SFX.ui();if(b.dataset.sec)showClass('sec',+b.dataset.sec);else if(b.dataset.new)showClass('new',+b.dataset.new);else showClass('lv',+b.dataset.lv)});
 $('clsPopClose').onclick=()=>{SFX.ui();$('clsPop').hidden=true};
-$('clsPlay').onclick=()=>{if(!clsPick||clsPick.kind!=='sec')return;$('clsPop').hidden=true;$('clsOv').hidden=true;playSecret(clsPick.k)};
+$('clsPlay').onclick=()=>{if(!clsPick||(clsPick.kind!=='sec'&&clsPick.kind!=='new'))return;$('clsPop').hidden=true;$('clsOv').hidden=true;if(clsPick.kind==='new')playBack(clsPick.k);else playSecret(clsPick.k)};
+function playBack(k){const P=PICS[k-1];if(!P)return;$('doneOv').hidden=true;SFX.magic();if(S&&!S.photo){if(S.finished)lv++;else stash=S}const Q=P();startLevel({...Q,name:`클래스 ${k} · ${Q.name}`},fracFor(k));S.photo=true;S.back=k;save();hideStart()}
 $('clsClose').onclick=()=>{$('clsOv').hidden=true};
 $('sCls').onclick=()=>{ac();SFX.ui();openClasses()};
 
@@ -1427,7 +1448,7 @@ function pkInit(){pkT0=0;PK={style,put:effPut(),done:effDone(),lift:effLift()};p
 function pkLocked(g){g.clearRect(0,0,600,170);for(let i=0;i<6;i++){const x=50+i*100;g.fillStyle='#e9e4ee';g.fillRect(x-50,0,100,170);
   [48,133].forEach(y=>{g.beginPath();g.arc(x,y,y<100?30:27,0,7);g.fillStyle=y<100?'#bdb6c8':'#d6d0de';g.fill();if(y<100){g.fillStyle='#fff';g.font='bold 30px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('?',x,y+1)}})}}
 function pkDraw(){const cv=$('pkCv'),g=cv.getContext('2d'),now=performance.now(),R=34,st=PK.style,kc=isKC(st);g.clearRect(0,0,cv.width,cv.height);if(!has(st)){pkLocked(g);return}
-  const cols=[...Array(6)].map((_,i)=>Math.floor((i+.5)*PAL.length/6)),bead=(ci,x,y,r,sx=1,sy=1)=>{const sp=sprite(ci,r,st),s=r*2.2+2;g.save();g.translate(x,y);g.scale(sx,sy);g.drawImage(sp,-s/2,-s/2,s,s);g.restore()};
+  const cols=[...Array(6)].map((_,i)=>Math.floor((i+.5)*BASE_N/6)),bead=(ci,x,y,r,sx=1,sy=1)=>{const sp=sprite(ci,r,st),s=r*2.2+2;g.save();g.translate(x,y);g.scale(sx,sy);g.drawImage(sp,-s/2,-s/2,s,s);g.restore()};
   cols.forEach((ci,i)=>{const x=50+i*100;g.fillStyle=BGC[ci];g.fillRect(x-50,0,100,96);
     // 들어보기: the bead being picked rises and swells (like a pick on the board), then sinks back after the last bead is in (user 12-15)
     if(i===1&&pkT0){const el=now-pkT0,end=250+6*130+300,up=el<end?Math.min(1,el/180):Math.max(0,1-(el-end)/200),o=1-(1-up)**2,w=el<220?Math.sin(el/220*Math.PI)*.08:0;
@@ -1442,19 +1463,20 @@ function pkDraw(){const cv=$('pkCv'),g=cv.getContext('2d'),now=performance.now()
     else{const p=Math.min(1,t),b=p<.6?1.25*p/.6:1.25-.25*(p-.6)/.4;bead(ci,x,y,Math.round(R*.82),b,b)}}
   const gt=(now-t0-6*130-200)/700;if(pkT0&&gt>0&&gt<1){g.fillStyle=`rgba(255,255,255,${.6*Math.sin(Math.PI*gt)})`;g.fillRect(0,96,600,74)}
   if(pkT0&&now-pkT0<2800)requestAnimationFrame(pkDraw)}
-function pkRender(){const L=pkLists(),nm=(A,k)=>(A.find(x=>x[0]===k)||[,k])[1],f=famOf(PK.style);
+function pkRender(){$('pkSea').hidden=PK.style!=='sea';$('pkSeaOld').checked=seaOld;const L=pkLists(),nm=(A,k)=>(A.find(x=>x[0]===k)||[,k])[1],f=famOf(PK.style);
   const q='???',sOk=has(PK.style);
   $('pkNm').textContent=sOk?nm(STYLES,PK.style):q;{const gd=!sOk?null:FREE.has(PK.style)?['일반','no']:{sp:['특수','sp'],rare:['레어','ra'],leg:['전설','lg'],nor:['일반','no']}[tierOf({t:'style',k:PK.style})];$('pkFam').innerHTML=gd?`<i class="grd ${gd[1]}">${gd[0]}</i>`:''}
   $('pkLift').textContent=pkHas('lift')?LIFTNAME[PK.lift]||nm(LIFTS,PK.lift):q;$('pkPut').textContent=pkHas('put')?nm(PUTS,PK.put):q;$('pkDone').textContent=pkHas('done')?nm(DONES,PK.done):q;
   ['lift','put','done'].forEach(k=>$('pk'+k[0].toUpperCase()+k.slice(1)).classList.toggle('lk',!pkHas(k)));
   const all=sOk&&pkHas('lift')&&pkHas('put')&&pkHas('done');$('pkOk').disabled=!all;$('pkPlay').disabled=!all;
   document.querySelectorAll('#picker .pkA').forEach(b=>{const A=L[b.dataset.s],i=A.indexOf(PK[b.dataset.s]),j=i+ +b.dataset.d;b.disabled=A.length<2||j<0||j>=A.length});pkDraw()}
-document.querySelectorAll('#picker .pkA').forEach(b=>b.onclick=()=>{ac();const s=b.dataset.s,L=pkLists()[s],i=L.indexOf(PK[s]);const j=i+ +b.dataset.d;if(j<0||j>=L.length)return;PK[s]=L[j];pkFix();pkRender();
+document.querySelectorAll('#picker .pkA').forEach(b=>b.onclick=()=>{ac();const s=b.dataset.s,L=pkLists()[s],i=L.indexOf(PK[s]);const j=i+ +b.dataset.d;if(j<0||j>=L.length)return;PK[s]=L[j];if(s==='style'&&sndMem[PK.style]){const m=sndMem[PK.style];PK.put=m.put;PK.done=m.done;if(m.lift)PK.lift=m.lift}pkFix();pkRender();
   if(!pkHas(s)||s==='style'&&!pkHas('put')){SFX.ui();return}
   if(s==='style'){pkT0=0;for(let i=0;i<2;i++)(SFX['p_'+PK.put]||SFX.ppyok)(i*.09)}else if(s==='lift')(SFX['l_'+PK.lift]||SFX.l_soft)(4);else if(s==='put')for(let i=0;i<3;i++)(SFX['p_'+PK.put]||SFX.ppyok)(i*.1);else (SFX['d_'+PK.done]||SFX.d_chime)()});
 $('pkLift').onclick=()=>{ac();if(!pkHas('lift'))return pkLockMsg();(SFX['l_'+PK.lift]||SFX.l_soft)(4)};$('pkPut').onclick=()=>{ac();if(!pkHas('put'))return pkLockMsg();for(let i=0;i<3;i++)(SFX['p_'+PK.put]||SFX.ppyok)(i*.12)};$('pkDone').onclick=()=>{ac();if(!pkHas('done'))return pkLockMsg();(SFX['d_'+PK.done]||SFX.d_chime)()};
+$('pkSeaOld').onchange=e=>{seaOld=e.target.checked;sprites.clear();urls.clear();save();SFX.ui();pkDraw();renderTray();drawBoard()};
 $('pkPlay').onclick=()=>{ac();pkT0=performance.now();(SFX['l_'+PK.lift]||SFX.l_soft)(4);const kc=isKC(PK.style);for(let i=0;i<6;i++)(SFX['p_'+PK.put]||SFX.ppyok)(.25+i*.13+(kc?.06:.03),i%2);(SFX['d_'+PK.done]||SFX.d_chime)(.25+6*.13+.2);pkDraw()};
-$('pkOk').onclick=()=>{style=PK.style;sndPut=PK.put;sndDone=PK.done;if(!BUNDLE[famOf(style)].lift)sndLift=PK.lift;save();renderStyles();renderTray();drawBoard();SFX.ui();$('menuOv').hidden=true;toast(`${(STYLES.find(x=>x[0]===style)||[,''])[1]}(으)로 바꿨어!`)};
+$('pkOk').onclick=()=>{style=PK.style;sndPut=PK.put;sndDone=PK.done;if(!BUNDLE[famOf(style)].lift)sndLift=PK.lift;sndMem[style]={put:PK.put,done:PK.done,lift:PK.lift};save();renderStyles();renderTray();drawBoard();SFX.ui();$('menuOv').hidden=true;toast(`${(STYLES.find(x=>x[0]===style)||[,''])[1]}(으)로 바꿨어!`)};
 $('bMenu').onclick=()=>{SFX.ui();renderStyles();pkInit();$('bBack').hidden=!(S&&S.photo);$('menuOv').hidden=false};
 $('menuClose').onclick=()=>{SFX.ui();$('menuOv').hidden=true};
 {let armed=0;
@@ -1541,11 +1563,12 @@ const PHOTO_LV=100,photoOpen=()=>DEV_UNLOCK||cleared.includes(PHOTO_LV);
 function lockPhoto(){const b=$('sPhoto'),o=photoOpen();b.classList.toggle('lockB',!o);b.innerHTML=o?'내 사진으로 도안 만들어보기':'🔒 내 사진으로 도안 만들어보기<small>Class 100</small>';$('dPhoto').hidden=!o}
 function showStart(){renderGems();lockPhoto();const st=$('startOv');st.hidden=false;st.classList.remove('out');
   $('sBeads').innerHTML=[6,2,12,9,7,5,3].map((c,k)=>`<i style="--img:url(${beadURL(c)});animation-delay:${k*.09}s"></i>`).join('');
-  const started=S&&!S.photo&&leftCount()<S.total;$('sPlay').textContent=S&&S.photo?'사진 도안 이어하기':started?`이어하기 · 클래스 ${lv}`:`클래스 ${lv} 시작`}
+  const started=S&&!S.photo&&leftCount()<S.total;$('sPlay').textContent=S&&S.photo?(S.back?'새 도안 이어하기':S.secret?'전설 도안 이어하기':'사진 도안 이어하기'):started?`이어하기 · 클래스 ${lv}`:`클래스 ${lv} 시작`}
 function hideStart(){ac();SFX.magic();const st=$('startOv');st.classList.add('out');setTimeout(()=>{st.hidden=true;drawBoard()},450);if(firstTip){firstTip=0;setTimeout(()=>toast('비즈를 톡 집어서 선반이나 같은 배경색 빈자리에 놓아줘'),600)}}
 $('sPlay').onclick=hideStart;$('sPhoto').onclick=()=>{if(!photoOpen()){SFX.ui();toast('Class 100을 깨면 열려!');return}hideStart();setTimeout(openModal,300)};
 // a finished board stays up (with its next-level panel) until the player moves on
-if(load()){compact();renderAll();if(!S.finished&&!leftCount())setTimeout(win,300)}else{startLevel(builtin(),fracFor(lv));firstTip=1}
+const loaded=load();if(loaded&&savedPvb<PVB){migrateLv(savedPvb);save()}
+if(loaded){compact();renderAll();if(!S.finished&&!leftCount())setTimeout(win,300)}else{startLevel(builtin(),fracFor(lv));firstTip=1}
 // one-time gift (user 12-16): 100 gems for the legendary reward missed in v1.0.40-41. Runs once per install.
 try{if(localStorage.getItem('cleeze.gift1')!=='1'){gems+=100;localStorage.setItem('cleeze.gift1','1');save();renderGems();setTimeout(()=>toast('🍀 클로버 100개 선물 도착!'),800)}}catch(e){}
 applyTheme();
