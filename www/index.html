@@ -17,6 +17,8 @@
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffe1ec,#2b1832);--panel:light-dark(#fffaf4,#3b2345);--ink:light-dark(#4b2a3b,#ffeaf3);--soft:light-dark(#9a6781,#d8a7c2);--acc:#ff5592;--accInk:#fff;--board:light-dark(#f7f1ff,#231a31);--peg:light-dark(#ddd0f1,#4a3d60);--line:light-dark(#f4c6d8,#5a3a63);--slot:light-dark(#f6e6d6,#2a1931)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+html[data-mode=light]{color-scheme:light}html[data-mode=dark]{color-scheme:dark}
+.modeRow{display:flex;align-items:center;gap:6px;padding:6px 8px 6px 16px;border-radius:999px;background:var(--panel);border:2px solid var(--line)}.modeRow span{font-family:Jua,sans-serif;font-size:17px;margin-right:auto}.modeRow button{min-height:38px;min-width:0;padding:0 14px;font-size:15px}.modeRow button.on{background:var(--acc);color:#fff}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 h1,h2,button{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400}
@@ -208,7 +210,9 @@ html[data-theme=night]{--bg:#1d1838;--panel:#2c2550;--ink:#fdf2ff;--soft:#b9a9e0
 .pkBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}.pkBtns button{min-height:50px;font-size:18px}
 .volRow{display:flex;align-items:center;gap:10px;padding:6px 16px;border-radius:999px;background:var(--panel);color:var(--ink);border:2px solid var(--line);font-size:17px}
 .volRow span{min-width:52px;font-family:Jua,sans-serif}.volRow b{min-width:38px;text-align:right;font-weight:normal;color:var(--soft)}
+.plB{display:flex;flex-direction:column;align-items:center;gap:4px;height:auto!important;padding:8px!important}.plB img{width:120px;height:32px;border-radius:8px}
 .volRow input{flex:1;accent-color:var(--acc);height:28px}
+.pkVol{margin:6px 0 0 44px;padding:2px 14px;font-size:14px;border-width:0}.pkVol span{min-width:34px;font-size:13px;color:var(--soft)}
 .muteBtn{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px}
 .tgl{position:relative;display:inline-flex;align-items:center;width:64px;height:30px;border-radius:99px;background:var(--line);font-style:normal;transition:background .2s}
 .tgl b{position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s}
@@ -377,10 +381,13 @@ html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slide
         <div class="pkRow"><button class="pkA" data-s="style" data-d="-1" aria-label="이전 디자인">◀</button><div class="pkBox"><canvas id="pkCv" width="600" height="170"></canvas><div class="pkName"><small id="pkFam"></small><b id="pkNm"></b></div></div><button class="pkA" data-s="style" data-d="1" aria-label="다음 디자인">▶</button></div>
         <p class="pkH">집는 소리</p>
         <div class="pkRow"><button class="pkA" data-s="lift" data-d="-1" aria-label="이전 집는 소리">◀</button><button class="pkVal" id="pkLift" aria-label="집는 소리 들어보기"></button><button class="pkA" data-s="lift" data-d="1" aria-label="다음 집는 소리">▶</button></div>
+        <label class="volRow pkVol"><span>음량</span><input class="vcR" data-k="lift" type="range" min="0" max="150" step="5"><b class="vcV" data-k="lift"></b></label>
         <p class="pkH">넣는 소리</p>
         <div class="pkRow"><button class="pkA" data-s="put" data-d="-1" aria-label="이전 넣는 소리">◀</button><button class="pkVal" id="pkPut" aria-label="넣는 소리 들어보기"></button><button class="pkA" data-s="put" data-d="1" aria-label="다음 넣는 소리">▶</button></div>
+        <label class="volRow pkVol"><span>음량</span><input class="vcR" data-k="put" type="range" min="0" max="150" step="5"><b class="vcV" data-k="put"></b></label>
         <p class="pkH">완성 소리</p>
         <div class="pkRow"><button class="pkA" data-s="done" data-d="-1" aria-label="이전 완성 소리">◀</button><button class="pkVal" id="pkDone" aria-label="완성 소리 들어보기"></button><button class="pkA" data-s="done" data-d="1" aria-label="다음 완성 소리">▶</button></div>
+        <label class="volRow pkVol"><span>음량</span><input class="vcR" data-k="done" type="range" min="0" max="150" step="5"><b class="vcV" data-k="done"></b></label>
         <div class="pkBtns"><button id="pkPlay">들어보기</button><button id="pkOk" class="pri">확인</button></div>
       </div>
       <div hidden style="display:none"><!-- old pickers, kept so the older menu code still has its targets -->
@@ -401,6 +408,7 @@ html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slide
       <button id="bMute" class="muteBtn" aria-pressed="true"><span>소리</span><i class="tgl"><b></b><em>ON</em></i></button>
       <label class="volRow"><span>효과음</span><input id="volS" type="range" min="0" max="100" step="5"><b id="volSv"></b></label>
       <label class="volRow"><span>버튼음</span><input id="volB" type="range" min="0" max="100" step="5"><b id="volBv"></b></label>
+      <div class="modeRow"><span>화면</span><button data-m="auto">자동</button><button data-m="light">밝게</button><button data-m="dark">어둡게</button></div>
       <button id="bCode">저장 코드 (다른 폰으로 옮기기)</button>
     </div>
     <div class="menuCol">
@@ -670,7 +678,9 @@ let combo2=0;
 let NZ=null;const KV=3.4; // keycap sounds sit at about the same loudness as the other bead sounds
 const jit=()=>1+(Math.random()-.5)*.16,vj=()=>.8+Math.random()*.35; // tiny pitch wobble so repeats don't sound copy-pasted
 let SG=1,SGon=false,VS=1,VB=1; // VS = sound effect volume, VB = button/start sound volume (menu 기타 tab)
-const BTNK=new Set(['ui','magic']);const catV=k=>BTNK.has(k)?VB:VS; // loudness trim of the sound being played (see LOUD)
+let VC={lift:1,put:1,done:1}; // per-sound volume from the bead picker sliders (user 12-17)
+const sndCat=k=>/^(p_|put$|ppyok$)/.test(k)?'put':/^(d_|done$)/.test(k)?'done':/^(l_|lift$)/.test(k)?'lift':null;
+const BTNK=new Set(['ui','magic']);const catV=k=>BTNK.has(k)?VB:VS*(VC[sndCat(k)]??1); // loudness trim of the sound being played (see LOUD)
 function nz(f,o={}){if(muted)return;const c=ac();if(!c)return;o={...o,v:(o.v??.3)*SG*(SGon?1:VS)};if(!NZ){NZ=c.createBuffer(1,c.sampleRate*.5,c.sampleRate);const d=NZ.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
   const{t=0,q=1,d=.04,v=.3,type='bandpass',a=.001}=o,s=c.currentTime+t,src=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();src.buffer=NZ;fl.type=type;fl.frequency.value=f;fl.Q.value=q;
   g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+a);g.gain.exponentialRampToValueAtTime(.0001,s+d);src.connect(fl);fl.connect(g);g.connect(master);src.start(s,Math.random()*.4);src.stop(s+d+.02)}
@@ -744,9 +754,9 @@ let shines=[]; // finished colours that glow once: {c, t0}
 let S=null,lv=1,done=0,anims=new Map(),busy=0,hintUntil=0,lastOk=0,combo=0;
 let stash=null; // the level-mode board kept aside while playing a photo board
 (()=>{try{if(localStorage.getItem('cleeze.wipe')!=='1'){Object.keys(localStorage).filter(k=>k.startsWith('cleeze')||k.startsWith('bizkongkong')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('cleeze.wipe','1')}}catch(e){}})(); // one-time full reset to a fresh install (user 12-15)
-function save(){try{localStorage.setItem(KEY,JSON.stringify({pv:PV,S,lv,done,muted,style,stash,sndLift,sndPut,sndDone,gems,owned,theme,shelf,effect,placedLook,cleared,cst:clearedSt,vs:VS,vb:VB,seaOld,sm:sndMem,pvb:PVB}))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({pv:PV,S,lv,done,muted,style,stash,sndLift,sndPut,sndDone,gems,owned,theme,shelf,effect,placedLook,cleared,cst:clearedSt,vs:VS,vb:VB,vc:VC,seaOld,sm:sndMem,pvb:PVB}))}catch(e){}}
 let savedPvb=PVB;
-function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o){savedPvb=o.pvb|0;seaOld=!!o.seaOld;if(o.sm&&typeof o.sm==='object')sndMem=o.sm;if(typeof o.vs==='number')VS=Math.min(1,Math.max(0,o.vs));if(typeof o.vb==='number')VB=Math.min(1,Math.max(0,o.vb))}if(o&&o.S&&o.S.tgt&&o.pv!==PV){ // level list was rebuilt: start levels again from 1, keep gems, prizes and settings
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o){savedPvb=o.pvb|0;if(o.vc&&typeof o.vc==='object')VC={...VC,...o.vc};seaOld=!!o.seaOld;if(o.sm&&typeof o.sm==='object')sndMem=o.sm;if(typeof o.vs==='number')VS=Math.min(1,Math.max(0,o.vs));if(typeof o.vb==='number')VB=Math.min(1,Math.max(0,o.vb))}if(o&&o.S&&o.S.tgt&&o.pv!==PV){ // level list was rebuilt: start levels again from 1, keep gems, prizes and settings
     gems=o.gems|0;owned=Array.isArray(o.owned)?o.owned:[];done=o.done||0;muted=!!o.muted;if(STYLES.some(x=>x[0]===o.style))style=o.style;if(typeof o.theme==='string')theme=o.theme;if(typeof o.shelf==='string')shelf=o.shelf;if(PLACED.some(x=>x[0]===o.placedLook))placedLook=o.placedLook;if(typeof o.effect==='string')effect=o.effect;if(PUTS.some(x=>x[0]===o.sndPut))sndPut=o.sndPut;if(LIFTS.some(x=>x[0]===o.sndLift))sndLift=o.sndLift;if(DONES.some(x=>x[0]===o.sndDone))sndDone=o.sndDone;
     lv=1;cleared=[];clearedSt={};stash=null;S=null;return false}
   if(o&&o.S&&o.S.tgt){S=o.S;lv=o.lv||1;done=o.done||0;muted=!!o.muted;stash=o.stash&&o.stash.tgt?o.stash:null;if(STYLES.some(x=>x[0]===o.style))style=o.style;gems=o.gems|0;owned=Array.isArray(o.owned)?o.owned:[];if(typeof o.theme==='string')theme=o.theme;if(typeof o.shelf==='string')shelf=o.shelf;clearedSt=o.cst&&typeof o.cst==='object'?o.cst:{};cleared=Array.isArray(o.cleared)?o.cleared:Array.from({length:Math.max(0,(o.lv||1)-1)},(_,k)=>k+1);if(PLACED.some(x=>x[0]===o.placedLook))placedLook=o.placedLook;if(typeof o.effect==='string')effect=o.effect;if(PUTS.some(x=>x[0]===o.sndPut))sndPut=o.sndPut;if(LIFTS.some(x=>x[0]===o.sndLift))sndLift=o.sndLift;if(DONES.some(x=>x[0]===o.sndDone))sndDone=o.sndDone;return true}}catch(e){}return false}
@@ -756,10 +766,10 @@ const wrong=i=>S.cur[i]>=0&&S.cur[i]!==S.tgt[i];
 const ckSum=t=>{let h=7;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return h.toString(36).slice(-4).padStart(4,'0')};
 const ranges=a=>{const s=[...new Set(a)].sort((x,y)=>x-y),o=[];for(const n of s){const L=o[o.length-1];if(L&&L[1]===n-1)L[1]=n;else o.push([n,n])}return o.map(([a,b])=>a===b?a:a+'~'+b).join(',')};
 const unranges=t=>(t||'').split(',').filter(Boolean).flatMap(p=>{const[a,b]=p.split('~').map(Number);return b?Array.from({length:b-a+1},(_,k)=>a+k):[a]}).filter(n=>n>0);
-function makeCode(){const o={v:1,c:ranges(cleared),lv,done,gems,owned,style,sndLift,sndPut,sndDone,theme,shelf,effect,placedLook,vs:VS,vb:VB,seaOld,sm:sndMem,pvb:PVB};const b=btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o))));return'CLZ1-'+b+'-'+ckSum(b)}
+function makeCode(){const o={v:1,c:ranges(cleared),lv,done,gems,owned,style,sndLift,sndPut,sndDone,theme,shelf,effect,placedLook,vs:VS,vb:VB,vc:VC,seaOld,sm:sndMem,pvb:PVB};const b=btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o))));return'CLZ1-'+b+'-'+ckSum(b)}
 function readCode(t){const m=/CLZ1-([A-Za-z0-9+/=]+)-([0-9a-z]{4})/.exec((t||'').replace(/\s+/g,''));if(!m||ckSum(m[1])!==m[2])return null;
   try{const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1]),c=>c.charCodeAt(0))));return o&&o.v===1?o:null}catch(e){return null}}
-function applyCode(o){seaOld=!!o.seaOld;if(o.sm&&typeof o.sm==='object')sndMem=o.sm;lv=Math.max(1,o.lv|0);done=o.done|0;gems=Math.max(0,o.gems|0);owned=Array.isArray(o.owned)?o.owned.filter(k=>typeof k==='string'):[];cleared=unranges(o.c);
+function applyCode(o){if(o.vc&&typeof o.vc==='object')VC={...VC,...o.vc};seaOld=!!o.seaOld;if(o.sm&&typeof o.sm==='object')sndMem=o.sm;lv=Math.max(1,o.lv|0);done=o.done|0;gems=Math.max(0,o.gems|0);owned=Array.isArray(o.owned)?o.owned.filter(k=>typeof k==='string'):[];cleared=unranges(o.c);
   if(STYLES.some(x=>x[0]===o.style))style=o.style;if(PUTS.some(x=>x[0]===o.sndPut))sndPut=o.sndPut;if(LIFTS.some(x=>x[0]===o.sndLift))sndLift=o.sndLift;if(DONES.some(x=>x[0]===o.sndDone))sndDone=o.sndDone;
   if(typeof o.theme==='string')theme=o.theme;if(typeof o.shelf==='string')shelf=o.shelf;if(typeof o.effect==='string')effect=o.effect;if(PLACED.some(x=>x[0]===o.placedLook))placedLook=o.placedLook;if(typeof o.vs==='number')VS=Math.min(1,Math.max(0,o.vs));if(typeof o.vb==='number')VB=Math.min(1,Math.max(0,o.vb));
   stash=null;S=null;migrateLv(o.pvb|0);applyTheme();startLevel(builtin(),fracFor(lv));renderGems();renderStyles()}
@@ -1005,6 +1015,9 @@ function paintBead(g,m,r,hex,st){
 }
 // beads already in their right spot are drawn plainer so the ones still to move stand out
 let placedLook='noshadow';
+// menu preview of a placed-bead look (user 12-17): left two beads in their spots with this look, right one ordinary bead not in place
+function placedPrev(look){const c=document.createElement('canvas'),R=15,dpr=2;c.width=150*dpr;c.height=40*dpr;const g=c.getContext('2d');g.scale(dpr,dpr);const ci=[6,9,13],keep=placedLook;placedLook=look;
+  ci.forEach((k,i)=>{g.fillStyle=BGC[k];g.fillRect(i*50,0,50,40);const sp=i<2?placedSprite(k,R*dpr):sprite(i===2?2:k,R*dpr),sz=sp.width/dpr;g.drawImage(sp,i*50+25-sz/2,20-sz/2,sz,sz)});placedLook=keep;return c.toDataURL()}
 const PLACED=[['noshadow','그림자만 없앰'],['matte','광택 없이 납작'],['soft','반투명'],['off','구분 안 함']];
 function placedSprite(ci,r){const k='P'+placedLook+style+ci+'_'+r;if(sprites.has(k))return sprites.get(k);const c=document.createElement('canvas'),s=Math.ceil(r*2.2+2),m=s/2,g=c.getContext('2d'),hex=PAL[ci][1],sh=['gem','gems','sea','kcm','kcp','kcpd','kcat','heart','star','flower'].includes(style)||isKC(style)?style:'gloss';c.width=c.height=s;
   if(placedLook==='noshadow'){NS=true;try{paintBead(g,m,r,hex,style)}finally{NS=false}}
@@ -1386,8 +1399,10 @@ $('sCls').onclick=()=>{ac();SFX.ui();openClasses()};
 $('bPlus').onclick=()=>{if(S.tray.length>=MAX)return;SFX.ui();agOpen()};
 const pk=v=>{peek=v;drawBoard()};
 $('bMute').onclick=()=>{muted=!muted;save();renderAll();SFX.ui()};
-function renderVol(){$('volS').value=Math.round(VS*100);$('volB').value=Math.round(VB*100);$('volSv').textContent=Math.round(VS*100)+'%';$('volBv').textContent=Math.round(VB*100)+'%'}
+function renderVC(){document.querySelectorAll('.vcR').forEach(r=>{r.value=Math.round(VC[r.dataset.k]*100)});document.querySelectorAll('.vcV').forEach(b=>{b.textContent=Math.round(VC[b.dataset.k]*100)+'%'})}
+function renderVol(){renderVC();$('volS').value=Math.round(VS*100);$('volB').value=Math.round(VB*100);$('volSv').textContent=Math.round(VS*100)+'%';$('volBv').textContent=Math.round(VB*100)+'%'}
 let volT=0;const volTry=f=>{clearTimeout(volT);volT=setTimeout(f,120)};
+document.querySelectorAll('.vcR').forEach(r=>r.oninput=()=>{const k=r.dataset.k;VC[k]=r.value/100;renderVC();save();volTry(()=>{if(k==='lift')(SFX['l_'+PK.lift]||SFX.l_soft)(4);else if(k==='put')(SFX['p_'+PK.put]||SFX.ppyok)();else (SFX['d_'+PK.done]||SFX.d_chime)()})});
 $('volS').oninput=e=>{VS=e.target.value/100;renderVol();save();volTry(()=>SFX.put())};
 $('volB').oninput=e=>{VB=e.target.value/100;renderVol();save();volTry(()=>SFX.ui())};
 new ResizeObserver(()=>drawBoard()).observe(wrap);
@@ -1422,7 +1437,7 @@ function renderSnds(){if($('cur-styles'))setTimeout(renderMenuCur);
   ['themes','shelves','effects'].forEach(id=>$(id).querySelectorAll('button[data-lk]').forEach(b=>b.onclick=e=>{e.stopImmediatePropagation();pkLockMsg()}));
   $('shelves').querySelectorAll('button:not([data-lk])').forEach(b=>b.onclick=()=>{shelf=b.dataset.k;applyTheme();save();renderSnds();SFX.ui()});
   $('effects').querySelectorAll('button:not([data-lk])').forEach(b=>b.onclick=()=>{effect=b.dataset.k;save();renderSnds();confetti()});
-  $('placed').innerHTML=PLACED.map(([k,n])=>`<button data-k="${k}" class="${k===placedLook?'on':''}">${n}</button>`).join('');
+  $('placed').innerHTML=PLACED.map(([k,n])=>`<button data-k="${k}" class="plB ${k===placedLook?'on':''}"><img alt="" src="${placedPrev(k)}">${n}</button>`).join('');
   $('placed').querySelectorAll('button').forEach(b=>b.onclick=()=>{placedLook=b.dataset.k;save();renderSnds();drawBoard();SFX.ui()});
   $('themes').querySelectorAll('button:not([data-lk])').forEach(b=>b.onclick=()=>{theme=b.dataset.k;applyTheme();save();renderSnds();SFX.ui()});
   $('sndPut').querySelectorAll('button').forEach(b=>b.onclick=()=>{ac();sndPut=b.dataset.k;save();renderSnds();for(let i=0;i<4;i++)SFX.put(i*.09)});
@@ -1438,13 +1453,14 @@ function renderStyles(){renderSnds();renderMenuCur();const box=$('styles'),ls=ST
 const LIFTNAME={mm_pok:'폭',pd_wobble:'꿀렁 들기',ct_knead:'꾹 뽀잉',kpull:'키캡 뽑기',g_rattle:'달그락',g_shine:'반짝 들기',gl_jjal:'유리 짤',s_swish:'물기 스윽'};
 let PK=null,pkT0=0;
 // every item is listed; ones not won yet show as ??? (can't be heard or picked) so players wonder what's inside
-const pkLists=()=>{const f=famOf(PK.style),B=BUNDLE[f];return{style:STYLES.map(x=>x[0]),
+const pkLists=()=>{const f=famOf(PK.style),B=BUNDLE[f],st=STYLES.map(x=>x[0]);return{style:[...st.filter(k=>has(k)),...st.filter(k=>!has(k))], // designs you own come first (user 12-17)
+
   lift:B.lift?[B.lift(PK.put)]:LIFTS.map(x=>x[0]).filter(k=>k!=='kpull'),put:B.puts.slice(),done:B.done.slice()}};
 // a special bead's own sounds come with the bead; ordinary pick-up sounds are always free
 const pkHas=s=>{const f=famOf(PK.style);if(s==='style')return has(PK.style);if(f!=='n'){if(!has(PK.style))return false;if(s==='done')return true;return PK.put===BUNDLE[f].puts[0]||has(PK.put)}return has(PK[s])};
 const pkLockMsg=()=>{SFX.ui()};
 function pkFix(){const L=pkLists();if(!L.put.includes(PK.put))PK.put=L.put[0];if(!L.done.includes(PK.done))PK.done=L.done[0];const L2=pkLists();if(!L2.lift.includes(PK.lift))PK.lift=BUNDLE[famOf(PK.style)].lift?L2.lift[0]:(L2.lift.includes(sndLift)?sndLift:L2.lift[0])}
-function pkInit(){pkT0=0;PK={style,put:effPut(),done:effDone(),lift:effLift()};pkFix();pkRender()}
+function pkInit(){pkT0=0;renderVC();PK={style,put:effPut(),done:effDone(),lift:effLift()};pkFix();pkRender()}
 function pkLocked(g){g.clearRect(0,0,600,170);for(let i=0;i<6;i++){const x=50+i*100;g.fillStyle='#e9e4ee';g.fillRect(x-50,0,100,170);
   [48,133].forEach(y=>{g.beginPath();g.arc(x,y,y<100?30:27,0,7);g.fillStyle=y<100?'#bdb6c8':'#d6d0de';g.fill();if(y<100){g.fillStyle='#fff';g.font='bold 30px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('?',x,y+1)}})}}
 function pkDraw(){const cv=$('pkCv'),g=cv.getContext('2d'),now=performance.now(),R=34,st=PK.style,kc=isKC(st);g.clearRect(0,0,cv.width,cv.height);if(!has(st)){pkLocked(g);return}
@@ -1499,7 +1515,10 @@ $('wNext').onclick=()=>$('dNext').onclick();
 $('dNext').onclick=()=>{$('doneOv').hidden=true;if(S.photo){backToLevels();return}lv++;SFX.magic();startLevel(builtin(),fracFor(lv))};
 $('dPhoto').onclick=()=>{if(!photoOpen())return;$('doneOv').hidden=true;if(!S.photo){lv++;stash=null}save();openModal()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();agClose()}});
-new MutationObserver(()=>{sprites.clear();drawBoard()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+new MutationObserver(()=>{sprites.clear();urls.clear();drawBoard();if(typeof renderTray==='function')renderTray()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-mode']});
+// screen mode (user 12-17): 자동 follows the phone, or always light / always dark
+function setMode(m){try{localStorage.setItem('cleeze.mode',m)}catch(e){}if(m==='auto')delete document.documentElement.dataset.mode;else document.documentElement.dataset.mode=m;document.querySelectorAll('.modeRow button').forEach(b=>b.classList.toggle('on',b.dataset.m===m))}
+document.querySelectorAll('.modeRow button').forEach(b=>b.onclick=()=>{SFX.ui();setMode(b.dataset.m)});setMode((()=>{try{return localStorage.getItem('cleeze.mode')||'auto'}catch(e){return 'auto'}})());
 
 /* ---------- aegyo judge (replaces watching an ad) ---------- */
 let dict=null,samp=null,listening=false,heard='';
