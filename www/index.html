@@ -44,7 +44,7 @@ html.native .app{padding-top:calc(max(env(safe-area-inset-top),28px) + 14px);pad
 .top #sLeft{font-size:17px}
 .gear.home{background:#9fd8ff;border-color:#6fbbe8}
 .gear{width:44px;padding:0;display:grid;place-items:center;border-radius:14px;background:#ffb98a;border-color:#f39a63;color:#fff}
-.wrap{flex:1;min-height:0;display:grid;place-items:center;position:relative}
+.wrap{flex:1;min-height:0;overflow:hidden;display:grid;place-items:center;position:relative}
 .selTag{position:static;margin:0 auto;display:flex;align-items:center;gap:6px;padding:4px 12px 4px 6px;border-radius:999px;background:var(--ink);color:var(--panel);font-family:Jua,sans-serif;font-size:15px;pointer-events:none;z-index:3;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.15)}
 .selTag[hidden]{display:none}
 .selTag i{width:24px;height:24px;background:var(--img) center/112% no-repeat}
@@ -62,6 +62,7 @@ canvas#cv{display:block;border-radius:0;cursor:pointer}
 .mtabs button.on{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
 .styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;align-content:start;flex:none}
 .styles button{height:78px;min-height:0;align-content:center;padding:8px 4px;border-radius:16px;display:grid;gap:4px;justify-items:center;font-size:14px}
+.xBtn{position:sticky;top:0;float:right;z-index:3;width:40px;height:40px;min-width:0;min-height:0;padding:0;margin:-4px -4px 0 0;border-radius:50%;font-size:18px;line-height:1;display:grid;place-items:center}
 .snds{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .snds button{min-height:36px;font-size:14px;padding:0 12px}
 .snds button.on{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
@@ -210,7 +211,8 @@ html[data-theme=night]{--bg:#1d1838;--panel:#2c2550;--ink:#fdf2ff;--soft:#b9a9e0
 .pkBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}.pkBtns button{min-height:50px;font-size:18px}
 .volRow{display:flex;align-items:center;gap:10px;padding:6px 16px;border-radius:999px;background:var(--panel);color:var(--ink);border:2px solid var(--line);font-size:17px}
 .volRow span{min-width:52px;font-family:Jua,sans-serif}.volRow b{min-width:38px;text-align:right;font-weight:normal;color:var(--soft)}
-.plB{display:flex;flex-direction:column;align-items:center;gap:4px;height:auto!important;padding:8px!important}.plB img{width:120px;height:32px;border-radius:8px}
+#placed{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#placed .plB{display:flex;flex-direction:column;align-items:center;gap:4px;height:auto!important;min-height:0;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;color:var(--ink)!important;font-size:12px}
+#placed .plB img{width:100%;height:auto;aspect-ratio:3/1;border-radius:6px;border:3px solid transparent;box-sizing:border-box}#placed .plB.on img{border-color:var(--acc)}#placed .plB.on{color:var(--acc)!important;font-weight:700}
 .volRow input{flex:1;accent-color:var(--acc);height:28px}
 .pkVol{margin:2px 44px 0;padding:0 4px;gap:6px;font-size:12px;border:0;background:none;border-radius:0}.pkVol span{min-width:0;font:12px "Gowun Dodum",sans-serif;color:var(--soft)}.pkVol input{height:16px}.pkVol b{min-width:34px;font-size:11px}
 /* slim menu (user 12-17): the bead tab fits on one screen without scrolling */
@@ -475,10 +477,9 @@ html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slide
 </div>
 <div id="clsOv" class="ov" hidden style="z-index:45">
   <div class="card">
-    <h2 id="clsTitle">클래스 컬렉션</h2>
+    <button id="clsClose" class="xBtn" aria-label="닫기">✕</button><h2 id="clsTitle">클래스 컬렉션</h2>
     <div id="clsGrid" class="colGrid"></div>
-    <div class="row" style="justify-content:center;margin-top:12px"><button id="clsClose" class="pri">닫기</button></div>
-  </div>
+      </div>
 </div>
 <div id="clsPop" class="ov" hidden style="z-index:46">
   <div class="card clsPopC"><small id="clsNo" class="clsNo"></small><h2 id="clsName"></h2><canvas id="clsCv"></canvas><p id="clsMsg" class="wMsg"></p><small id="clsSt" class="wGem"></small>
@@ -487,11 +488,10 @@ html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slide
 <div id="legOv" class="legOv" hidden><i class="legRays"></i><div class="legIn"><b class="legT">✦ 전설 도안 클리어! ✦</b><span id="legName" class="legName"></span><span class="legGem">🍀 <b id="legGemN">+0</b></span><small id="legTot"></small><button id="legOk" class="pri">와아!</button></div></div>
 <div id="colOv" class="ov" hidden style="z-index:45">
   <div class="card">
-    <h2 id="colTitle">사진 컬렉션</h2>
+    <button id="colClose" class="xBtn" aria-label="닫기">✕</button><h2 id="colTitle">사진 컬렉션</h2>
     <div id="colGrid" class="colGrid"></div>
     <div id="colBig" hidden style="text-align:center"><img id="colBigImg" alt="완성한 사진 비즈" style="width:100%;max-width:320px"><p id="colBigTxt"></p><button id="colBack">목록으로</button></div>
-    <div class="row" style="justify-content:center;margin-top:12px"><button id="colClose" class="pri">닫기</button></div>
-  </div>
+      </div>
 </div>
 <div id="doneOv" class="ov" hidden>
   <div class="card done">
@@ -1020,9 +1020,9 @@ function paintBead(g,m,r,hex,st){
 // beads already in their right spot are drawn plainer so the ones still to move stand out
 let placedLook='noshadow';
 // menu preview of a placed-bead look (user 12-17): left two beads in their spots with this look, right one ordinary bead not in place
-function placedPrev(look){const c=document.createElement('canvas'),R=15,dpr=2;c.width=150*dpr;c.height=40*dpr;const g=c.getContext('2d');g.scale(dpr,dpr);const ci=[6,9,13],keep=placedLook;placedLook=look;
-  ci.forEach((k,i)=>{g.fillStyle=BGC[k];g.fillRect(i*50,0,50,40);const sp=i<2?placedSprite(k,R*dpr):sprite(i===2?2:k,R*dpr),sz=sp.width/dpr;g.drawImage(sp,i*50+25-sz/2,20-sz/2,sz,sz)});placedLook=keep;return c.toDataURL()}
-const PLACED=[['noshadow','그림자만 없앰'],['matte','광택 없이 납작'],['soft','반투명'],['off','구분 안 함']];
+function placedPrev(look){const C=32,c=document.createElement('canvas'),R=Math.round(C*.43),dpr=2;c.width=3*C*dpr;c.height=C*dpr;const g=c.getContext('2d');g.scale(dpr,dpr);const ci=[6,9,13],keep=placedLook;placedLook=look;
+  ci.forEach((k,i)=>{g.fillStyle=BGC[k];g.fillRect(i*C,0,C,C);const sp=i<2?placedSprite(k,R*dpr):sprite(2,R*dpr),sz=sp.width/dpr;g.drawImage(sp,i*C+C/2-sz/2,C/2-sz/2,sz,sz)});placedLook=keep;return c.toDataURL()}
+const PLACED=[['noshadow','그림자만 없앰'],['matte','광택 없이 납작'],['off','구분 안 함']]; // 반투명 removed (user 12-17)
 function placedSprite(ci,r){const k='P'+placedLook+style+ci+'_'+r;if(sprites.has(k))return sprites.get(k);const c=document.createElement('canvas'),s=Math.ceil(r*2.2+2),m=s/2,g=c.getContext('2d'),hex=PAL[ci][1],sh=['gem','gems','sea','kcm','kcp','kcpd','kcat','heart','star','flower'].includes(style)||isKC(style)?style:'gloss';c.width=c.height=s;
   if(placedLook==='noshadow'){NS=true;try{paintBead(g,m,r,hex,style)}finally{NS=false}}
   else if(placedLook==='matte'){shapePath(g,sh,m,m,r*.96);g.fillStyle=hex;g.fill()}
@@ -1084,7 +1084,7 @@ function drawSwitch(g,x,y,r,k,p=0){const a=r*.8,q=a*.22,dy=a*.14*p,sy=1-.1*p; //
   g.beginPath();rrect(g,-a,-a,a*2,a*2,q);g.fillStyle='rgba(255,255,255,.55)';g.fill();g.strokeStyle='rgba(0,0,0,.18)';g.lineWidth=Math.max(1,r*.05);g.stroke();
   const L=a*1.15*(1-.2*p),T=a*.46;g.beginPath();g.rect(-T/2,-L/2,T,L);g.rect(-L/2,-T/2,L,T);g.strokeStyle=shade(h,-.5);g.lineWidth=Math.max(1.5,r*.11);g.stroke();g.fillStyle=h;g.fill();
   g.restore()}
-function fit(){const W=Math.floor(wrap.clientWidth),H=Math.floor(wrap.clientHeight);if(!W||!H)return;baseC=Math.min(W/S.w,H/S.h);if(cv.style.width!==W+'px'){cv.style.width=W+'px';cv.style.height=H+'px'}clampView()}
+function fit(){const W=Math.floor(wrap.clientWidth),H=Math.floor(wrap.clientHeight);if(!W||!H)return;baseC=Math.min(W/S.w,H/S.h);if(cv.style.width!==W+'px'||cv.style.height!==H+'px'){cv.style.width=W+'px';cv.style.height=H+'px'} /* height too: the shelf growing to 6 rows shrinks the board area (bug 12-17: board covered the shelf) */clampView()}
 function drawBoard(){if(S)fit();if(S)drawGrid(cv,S.w,S.h,peek?S.tgt:S.cur,!peek)}
 let looping=false;
 function loop(){const now=performance.now();shines=shines.filter(sh=>now-sh.t0<(S?(S.w+S.h)*22:0)+600);for(const[k,a]of anims)if(now-a.t0>(a.d||300)+300)anims.delete(k);drawBoard();if(anims.size||shines.length||now<hintUntil||(sel&&now-(sel.t0||0)<420))requestAnimationFrame(loop);else looping=false}
@@ -1571,6 +1571,14 @@ $('wNext').onclick=()=>$('dNext').onclick();
 $('dNext').onclick=()=>{$('doneOv').hidden=true;if(S.photo){backToLevels();return}lv++;SFX.magic();startLevel(builtin(),fracFor(lv))};
 $('dPhoto').onclick=()=>{if(!photoOpen())return;$('doneOv').hidden=true;if(!S.photo){lv++;stash=null}save();openModal()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();agClose()}});
+/* back button (user 12-17: one press closed the whole app). A spare history entry catches the press:
+   top open window closes first, then the board goes back to the start screen, and on the start screen a second press within 2 s leaves */
+{const guard=()=>{try{history.pushState({cz:1},'')}catch(e){}};guard();let quitAt=0;
+ const OVS=['legOv','clsPop','clsOv','colOv','lvOv','codeOv','gaOv','agOv','modal','menuOv','doneOv'];
+ addEventListener('popstate',()=>{const top=OVS.map(id=>document.getElementById(id)).find(o=>o&&!o.hidden);
+  if(top){if(top.id==='gaOv')$('gaClose').click();else if(top.id==='colOv'&&!$('colBig').hidden)$('colBack').click();else if(top.id==='modal')$('mCancel').click();else if(top.id==='legOv'){const b=top.querySelector('button');if(b)b.click();else top.hidden=true}else top.hidden=true;guard();return}
+  if($('startOv').hidden){showStart();guard();return}
+  if(Date.now()-quitAt<2000)return history.back();quitAt=Date.now();toast('한 번 더 누르면 나가져');guard()})}
 new MutationObserver(()=>{sprites.clear();urls.clear();drawBoard();if(typeof renderTray==='function')renderTray()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-mode']});
 // screen mode (user 12-17): 자동 follows the phone, or always light / always dark
 function setMode(m){try{localStorage.setItem('cleeze.mode',m)}catch(e){}if(m==='auto')delete document.documentElement.dataset.mode;else document.documentElement.dataset.mode=m;document.querySelectorAll('.modeRow button').forEach(b=>b.classList.toggle('on',b.dataset.m===m))}
