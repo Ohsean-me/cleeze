@@ -1,0 +1,62 @@
+name: Build iOS IPA
+# Native iOS app (ios/). Builds an unsigned arm64 IPA for Sideloadly. Runs when ios/ changes, or by hand (Actions -> Run workflow).
+on:
+  push:
+    paths: ['ios/**', '.github/workflows/ios.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Game data (levels from patterns/*.png)
+        run: |
+          npm install --no-audit --no-fund
+          node tools/build-patterns.mjs
+      - name: Export bead images, sounds and icon from the web game
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.49.1
+          npx playwright install chromium
+          node ios/tools/export-assets.cjs
+          ls ios/Cleeze/Game | head; ls ios/Cleeze/Game/sounds | wc -l; ls ios/Cleeze/Game/beads | wc -l
+      - name: Fonts
+        run: sh ios/tools/fetch-fonts.sh
+      - name: Generate Xcode project
+        run: |
+          brew install xcodegen
+          cd ios && xcodegen generate
+      - name: Build (Release, iphoneos, arm64, unsigned)
+        working-directory: ios
+        run: |
+          xcodebuild -version
+          set -o pipefail
+          xcodebuild -project Cleeze.xcodeproj -scheme Cleeze -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath build \
+            MARKETING_VERSION=1.0.${{ github.run_number }} CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
+            build 2>&1 | tee build.log | grep -E "error:|warning: unre|BUILD (SUCCEEDED|FAILED)|\*\*" || true
+          grep -q "BUILD SUCCEEDED" build.log || { grep -E "error:" build.log | head -60; exit 1; }
+      - name: Package unsigned IPA
+        working-directory: ios
+        run: |
+          APP=build/Build/Products/Release-iphoneos/Cleeze.app
+          lipo -info $APP/Cleeze
+          plutil -p $APP/Info.plist | grep -E "CFBundle(Identifier|ShortVersionString|Version|DisplayName)"
+          rm -rf Payload && mkdir Payload && cp -R $APP Payload/
+          zip -qry Cleeze.ipa Payload
+          ls -la Cleeze.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Cleeze-ipa-1.0.${{ github.run_number }}
+          path: ios/Cleeze.ipa
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build-log
+          path: ios/build.log
