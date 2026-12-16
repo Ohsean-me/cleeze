@@ -91,31 +91,52 @@ html[data-theme=night]{--bg:#1d1838;--panel:#2c2550;--ink:#fdf2ff;--soft:#b9a9e0
 [hidden]{display:none !important}
 .gemChip{display:inline-block;background:rgba(255,255,255,.55);border-radius:999px;padding:0 8px;margin-left:4px;font-size:.85em}
 .gaTop{margin:0 0 8px;color:var(--soft)}
-.gaStage{position:relative;width:260px;height:316px;margin:0 auto;overflow:visible}
-.gaMachine{position:absolute;left:30px;top:0;width:200px;height:230px;transition:opacity .4s,filter .4s}
+.gaStage{position:relative;width:300px;height:372px;margin:22px auto 0;overflow:visible}
+#gaOv .card{width:min(560px,100%)}
+.gaStage.quake{animation:gaQuake .45s}
+.gaStage.quake2{animation:gaQuake2 .6s}
+@keyframes gaQuake{20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-2px)}60%{transform:translate(-3px,1px)}80%{transform:translate(2px,-1px)}}
+@keyframes gaQuake2{10%{transform:translate(-9px,4px) rotate(-1deg)}25%{transform:translate(8px,-5px) rotate(1deg)}40%{transform:translate(-7px,3px)}55%{transform:translate(6px,-3px)}70%{transform:translate(-4px,2px)}85%{transform:translate(2px,-1px)}}
+.gaMachine{position:absolute;left:50px;top:6px;width:200px;height:230px;scale:1.15;transform-origin:50% 0;transition:opacity .4s,filter .4s}
 .gaMachine.dim{opacity:.25;filter:blur(2px)}
-.gaMachine.shake{animation:gaShake .9s}
-@keyframes gaShake{0%,100%{transform:rotate(0)}15%{transform:rotate(-4deg)}30%{transform:rotate(4deg)}45%{transform:rotate(-3deg)}60%{transform:rotate(3deg)}75%{transform:rotate(-1deg)}}
+.gaMachine.shake{animation:gaShake .3s linear 3}
+.gaMachine.shake .gaDome{animation:gaDomeFl .15s steps(2) 6}
+@keyframes gaDomeFl{50%{box-shadow:0 0 22px 6px rgba(255,255,255,.9)}}
+@keyframes gaShake{0%,100%{transform:rotate(0)}20%{transform:translate(-5px,-3px) rotate(-6deg)}45%{transform:translate(5px,-6px) rotate(6deg)}70%{transform:translate(-3px,-2px) rotate(-3deg)}85%{transform:translate(2px,0) rotate(2deg)}}
 .gaDome{position:absolute;left:10px;top:0;width:180px;height:150px;border-radius:90px 90px 20px 20px;background:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.12));border:4px solid var(--acc);overflow:hidden}
 .gaShine{position:absolute;left:22px;top:16px;width:34px;height:60px;border-radius:50%;background:rgba(255,255,255,.7);transform:rotate(25deg);pointer-events:none}
-.gaMachine.tease .gaDome{animation:gaRain 1s linear infinite;border-color:#ffd23f}
+.gaMachine.tease .gaDome,.gaMachine.shake.tease .gaDome{animation:gaRain 1s linear infinite;border-color:#ffd23f}
 @keyframes gaRain{0%{box-shadow:0 0 18px 4px #ff7ab6}33%{box-shadow:0 0 18px 4px #ffd23f}66%{box-shadow:0 0 18px 4px #7ad7ff}100%{box-shadow:0 0 18px 4px #ff7ab6}}
 #gaBalls i{position:absolute;width:30px;height:30px;border-radius:50%;background:linear-gradient(var(--c) 50%,#fff 50%);border:2px solid rgba(255,255,255,.9);box-shadow:inset 0 -3px 0 rgba(0,0,0,.08);transition:transform .28s cubic-bezier(.3,1.5,.5,1)}
 .gaBody{position:absolute;left:25px;top:146px;width:150px;height:80px;border-radius:12px 12px 22px 22px;background:var(--acc);box-shadow:0 6px 0 light-dark(#d93d75,#7a1f45)}
 .gaChute{position:absolute;left:52px;bottom:8px;width:46px;height:26px;border-radius:12px 12px 6px 6px;background:rgba(0,0,0,.28)}
-.gaKnob{position:absolute;left:56px;top:6px;width:38px;height:38px;min-width:0;padding:0;border-radius:50%;background:#fff;border:3px solid light-dark(#d93d75,#7a1f45);box-shadow:0 3px 0 rgba(0,0,0,.18);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.gaKnob{position:absolute;left:56px;top:6px;width:38px;height:38px;min-width:0;padding:0;border-radius:50%;background:#fff;border:3px solid light-dark(#d93d75,#7a1f45);box-shadow:0 3px 0 rgba(0,0,0,.18);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
 .gaKnob i{position:absolute;left:50%;top:3px;width:8px;height:26px;margin-left:-4px;border-radius:4px;background:var(--acc)}
 .gaKnob:not(:disabled):hover{filter:brightness(1.05)}
 .gaHint{margin:2px 0 0;min-height:22px;font-family:Jua,sans-serif;font-size:17px;color:var(--acc)}
 .gaHint.pulse{animation:gaPulse 1s ease-in-out infinite}
 @keyframes gaPulse{50%{transform:scale(1.08)}}
-.gaCap{position:absolute;left:98px;top:0;width:64px;height:64px;cursor:pointer;z-index:2;-webkit-tap-highlight-color:transparent}
+.gaCap{position:absolute;left:118px;top:0;width:64px;height:64px;cursor:pointer;z-index:2;-webkit-tap-highlight-color:transparent}
 .gaCap .capIn{position:absolute;inset:0}
 .gaCap .capT,.gaCap .capB{position:absolute;left:0;width:64px;height:32px;border:3px solid #fff;box-sizing:border-box}
 .gaCap .capT{top:0;border-radius:32px 32px 4px 4px;background:var(--cap);border-bottom:none}
 .gaCap .capB{top:32px;border-radius:4px 4px 32px 32px;background:#fff;box-shadow:inset 0 -5px 0 rgba(0,0,0,.08)}
 .gaCap .capT::after{content:'';position:absolute;left:10px;top:6px;width:14px;height:9px;border-radius:50%;background:rgba(255,255,255,.75)}
 .gaCap.nor{--cap:var(--pc)}
+.gaCap.wait .capIn{animation:gaBob 1.1s ease-in-out infinite}
+@keyframes gaBob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-6px) rotate(4deg)}}
+.capGl{position:absolute;inset:0;border-radius:50%;overflow:hidden;pointer-events:none;display:none}
+.capGl::before{content:'';position:absolute;top:-20%;left:-80%;width:45%;height:140%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent);transform:skewX(-20deg);animation:gaSweep 1.3s ease-in-out infinite}
+@keyframes gaSweep{0%{left:-80%}60%,100%{left:140%}}
+.gaCap.rare .capGl,.gaCap.sp .capGl,.gaCap.leg .capGl{display:block}
+.capTw{position:absolute;inset:-26px;pointer-events:none;display:none}
+.gaCap.rare .capTw,.gaCap.sp .capTw,.gaCap.leg .capTw{display:block}
+.capTw i,.gaResIn .tw{position:absolute;font-style:normal;line-height:1;color:var(--twc,#fff);text-shadow:0 0 6px var(--twg,#fff);animation:gaTwk 1.2s ease-in-out infinite;animation-delay:var(--dl,0s)}
+@keyframes gaTwk{0%,100%{transform:scale(.2) rotate(0);opacity:0}50%{transform:scale(1.15) rotate(90deg);opacity:1}}
+.gaCap.rare{--twc:#ffe680;--twg:#ffb21f}.gaCap.sp{--twc:#efe5ff;--twg:#a77bf0}.gaCap.leg{--twc:#fff;--twg:#ff7ab6}
+.gaCap.rare,.gaCap.sp,.gaCap.leg{animation:gaPulseG 1s ease-in-out infinite}
+.gaCap.rare{--gl:#ffcd3c}.gaCap.sp{--gl:#a77bf0}.gaCap.leg{--gl:#ff7ab6}
+@keyframes gaPulseG{0%,100%{filter:drop-shadow(0 0 6px var(--gl)) brightness(1)}50%{filter:drop-shadow(0 0 18px var(--gl)) drop-shadow(0 0 4px #fff) brightness(1.12)}}
 .gaCap.rare{--cap:linear-gradient(135deg,#ffe680,#ffb21f 55%,#fff1a8)}
 .gaCap.rare .capIn{filter:drop-shadow(0 0 8px #ffcd3c)}
 .gaCap.sp{--cap:linear-gradient(135deg,#d6c2ff,#8c5ce6 55%,#efe5ff)}
@@ -127,29 +148,40 @@ html[data-theme=night]{--bg:#1d1838;--panel:#2c2550;--ink:#fdf2ff;--soft:#b9a9e0
 .gaOdds{margin:2px 0 0;font-size:12px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 .gaOdds .grd{font-style:normal}
 .gaCap.leg{--cap:conic-gradient(#ff7ab6,#ffd23f,#7be3a6,#7ad7ff,#b48cff,#ff7ab6)}
-.gaCap.leg .capIn{animation:gaGlow 1.2s linear infinite}
-@keyframes gaGlow{0%{filter:drop-shadow(0 0 10px #ff7ab6)}33%{filter:drop-shadow(0 0 10px #ffd23f)}66%{filter:drop-shadow(0 0 10px #7ad7ff)}100%{filter:drop-shadow(0 0 10px #ff7ab6)}}
-.gaCap .capIn.w1{animation:gaW1 .35s}
-.gaCap .capIn.w2{animation:gaW2 .4s}
-.gaCap.leg .capIn.w1{animation:gaW1 .35s,gaGlow 1.2s linear infinite}
-.gaCap.leg .capIn.w2{animation:gaW2 .4s,gaGlow 1.2s linear infinite}
-@keyframes gaW1{25%{transform:rotate(-12deg) scale(1.08,.92)}60%{transform:rotate(10deg) scale(.95,1.06)}}
-@keyframes gaW2{15%{transform:rotate(-22deg) scale(1.15,.85)}40%{transform:rotate(20deg) scale(.9,1.12)}65%{transform:rotate(-12deg)}85%{transform:rotate(6deg)}}
+.gaCap.leg{animation:gaGlow 1.2s linear infinite}
+@keyframes gaGlow{0%{filter:drop-shadow(0 0 14px #ff7ab6) drop-shadow(0 0 4px #fff)}33%{filter:drop-shadow(0 0 20px #ffd23f) drop-shadow(0 0 4px #fff)}66%{filter:drop-shadow(0 0 14px #7ad7ff) drop-shadow(0 0 4px #fff)}100%{filter:drop-shadow(0 0 14px #ff7ab6) drop-shadow(0 0 4px #fff)}}
+.gaCap .capIn.w1,.gaCap.wait .capIn.w1{animation:gaW1 .35s}
+.gaCap .capIn.w2,.gaCap.wait .capIn.w2{animation:gaW2 .45s}
+@keyframes gaW1{20%{transform:rotate(-16deg) scale(1.15,.85)}55%{transform:rotate(13deg) scale(.92,1.1) translateY(-6px)}80%{transform:rotate(-5deg)}}
+@keyframes gaW2{12%{transform:rotate(-26deg) scale(1.22,.8)}35%{transform:rotate(24deg) scale(.88,1.16) translateY(-10px)}58%{transform:rotate(-16deg) scale(1.08,.94)}78%{transform:rotate(9deg)}92%{transform:rotate(-3deg)}}
 .gaFx{position:absolute;inset:0;pointer-events:none;z-index:4}
 .gaFx i{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);margin:calc(var(--s)/-2);border-radius:50%;background:var(--bg2,var(--c)) center/contain no-repeat;animation:gaBurst var(--d) cubic-bezier(.15,.8,.3,1) forwards}
 .gaFx i.star{border-radius:0;background:none;color:var(--c);font-size:var(--s);line-height:1;width:auto;height:auto}
 @keyframes gaBurst{0%{transform:translate(0,0) scale(.3);opacity:1}70%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1) rotate(var(--r));opacity:0}}
-.gaFlash{position:absolute;left:50%;top:110px;width:40px;height:40px;margin:-20px;border-radius:50%;background:#fff;pointer-events:none;z-index:3;animation:gaFlash .55s ease-out forwards}
-@keyframes gaFlash{0%{transform:scale(.2);opacity:1}100%{transform:scale(9);opacity:0}}
+.gaFlash{position:absolute;left:50%;top:132px;width:40px;height:40px;margin:-20px;border-radius:50%;background:#fff;pointer-events:none;z-index:3;animation:gaFlash .55s ease-out forwards}
+@keyframes gaFlash{0%{transform:scale(.2);opacity:1}30%{opacity:1}100%{transform:scale(14);opacity:0}}
 .gaRes{position:absolute;inset:0;display:grid;place-items:center;z-index:3}
-.gaRays{position:absolute;left:50%;top:50%;width:420px;height:420px;margin:-210px;border-radius:50%;background:repeating-conic-gradient(var(--ray) 0 10deg,transparent 10deg 24deg);-webkit-mask:radial-gradient(closest-side,#000 25%,transparent);mask:radial-gradient(closest-side,#000 25%,transparent);animation:gaSpin 8s linear infinite;opacity:.8;pointer-events:none;--ray:rgba(255,200,225,.8)}
+.gaRays{position:absolute;left:50%;top:50%;width:480px;height:480px;margin:-240px;border-radius:50%;background:repeating-conic-gradient(var(--ray) 0 10deg,transparent 10deg 24deg);-webkit-mask:radial-gradient(closest-side,#000 25%,transparent);mask:radial-gradient(closest-side,#000 25%,transparent);animation:gaSpin 8s linear infinite;opacity:.8;pointer-events:none;--ray:rgba(255,200,225,.8)}
 .gaRes.rare .gaRays{--ray:rgba(255,205,60,.75)}
 .gaRes.leg .gaRays{background:repeating-conic-gradient(#ff7ab6 0 8deg,transparent 8deg 15deg,#ffd23f 15deg 23deg,transparent 23deg 30deg,#7ad7ff 30deg 38deg,transparent 38deg 45deg);animation-duration:5s}
 @keyframes gaSpin{to{transform:rotate(360deg)}}
 .gaResIn{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 16px;min-width:190px;border-radius:22px;background:var(--panel);border:4px solid var(--line);box-shadow:0 8px 0 rgba(0,0,0,.08);animation:gaPop .6s cubic-bezier(.3,1.7,.5,1) both}
 .gaRes.rare .gaResIn{border-color:#ffcd3c}
-.gaRes.leg .gaResIn{border-color:#ff7ab6;animation:gaPop .6s cubic-bezier(.3,1.7,.5,1) both,gaRain 1.2s linear infinite}
-@keyframes gaPop{0%{transform:scale(0) rotate(-25deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes gaPop{0%{transform:scale(0) rotate(-25deg)}55%{transform:scale(1.18) rotate(6deg)}75%{transform:scale(.95) rotate(-2deg)}100%{transform:scale(1) rotate(0)}}
+@property --gaA{syntax:'<angle>';inherits:false;initial-value:0deg}
+.gaResIn{cursor:pointer;min-width:220px}
+.gaRes.rare .gaResIn,.gaRes.sp .gaResIn,.gaRes.leg .gaResIn{border-color:transparent;background:linear-gradient(var(--panel),var(--panel)) padding-box,conic-gradient(from var(--gaA),var(--b1),var(--b2),#fff,var(--b1),var(--b2),#fff,var(--b1)) border-box;animation:gaPop .6s cubic-bezier(.3,1.7,.5,1) both,gaBorder 2s linear infinite,gaCardG 1.2s ease-in-out infinite}
+.gaRes.rare .gaResIn{--b1:#ffcd3c;--b2:#ffb21f;--gl:#ffcd3c}.gaRes.sp .gaResIn{--b1:#a77bf0;--b2:#d6c2ff;--gl:#a77bf0}.gaRes.leg .gaResIn{--b1:#ff7ab6;--b2:#7ad7ff;--gl:#ffd23f;background:linear-gradient(var(--panel),var(--panel)) padding-box,conic-gradient(from var(--gaA),#ff7ab6,#ffd23f,#7be3a6,#7ad7ff,#b48cff,#ff7ab6) border-box}
+@keyframes gaBorder{to{--gaA:360deg}}
+@keyframes gaCardG{0%,100%{box-shadow:0 8px 0 rgba(0,0,0,.08),0 0 10px 2px var(--gl)}50%{box-shadow:0 8px 0 rgba(0,0,0,.08),0 0 26px 8px var(--gl)}}
+.gaResIn .shm{position:absolute;inset:0;border-radius:18px;overflow:hidden;pointer-events:none;display:none}
+.gaResIn .shm::before{content:'';position:absolute;top:-10%;left:-60%;width:35%;height:120%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.65),transparent);transform:skewX(-20deg);animation:gaSweep 1.8s ease-in-out infinite}
+.gaRes.rare .shm,.gaRes.sp .shm,.gaRes.leg .shm{display:block}
+.gaResIn .tw{display:none;font-size:18px;z-index:2}
+.gaRes.rare .tw,.gaRes.sp .tw,.gaRes.leg .tw{display:block}
+.gaRes.rare{--twc:#fff3b0;--twg:#ffb21f}.gaRes.sp{--twc:#fff;--twg:#a77bf0}.gaRes.leg{--twc:#fff;--twg:#ff7ab6}
+.gaReplay{font-size:12px;color:var(--acc)}
+.gaResBtns{display:flex;gap:8px;justify-content:center;margin-top:4px}
 .gaTier{font-family:Jua,sans-serif;font-size:16px;padding:3px 14px;border-radius:99px;background:var(--slot);color:var(--soft)}
 .gaRes.rare .gaTier{background:linear-gradient(135deg,#ffe680,#ffb21f);color:#7a4a00}
 .gaRes.leg .gaTier{background:linear-gradient(90deg,#ff7ab6,#ffd23f,#7be3a6,#7ad7ff,#b48cff);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.3)}
@@ -401,9 +433,9 @@ html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slide
     <p class="gaOdds"><i class="grd no">일반 60%</i><i class="grd ra">레어 29%</i><i class="grd sp">특수 10%</i><i class="grd lg">전설 1%</i></p>
     <div id="gaStage" class="gaStage">
       <div id="gaMachine" class="gaMachine"><div class="gaDome"><div id="gaBalls"></div><i class="gaShine"></i></div><div class="gaBody"><button id="gaKnob" class="gaKnob" aria-label="손잡이 돌리기"><i></i></button><span class="gaChute"></span></div></div>
-      <div id="gaCap" class="gaCap" hidden><div class="capIn"><span class="capT"></span><span class="capB"></span></div></div>
+      <div id="gaCap" class="gaCap" hidden><div class="capIn"><span class="capT"></span><span class="capB"></span><span class="capGl"></span></div><div class="capTw"><i style="left:-2px;top:10px;font-size:16px">✦</i><i style="right:0;top:-2px;font-size:12px;--dl:.4s">✦</i><i style="right:-4px;bottom:16px;font-size:18px;--dl:.8s">✦</i><i style="left:12px;bottom:-4px;font-size:11px;--dl:.6s">✦</i></div></div>
       <div id="gaFx" class="gaFx"></div>
-      <div id="gaRes" class="gaRes" hidden><i class="gaRays"></i><div class="gaResIn"><span id="gaTier" class="gaTier"></span><div id="gaArt"></div><small id="gaKind"></small><b id="gaName"></b><span id="gaNew"></span><button id="gaUse" class="mint">바로 쓰기</button></div></div>
+      <div id="gaRes" class="gaRes" hidden><i class="gaRays"></i><div class="gaResIn"><span id="gaTier" class="gaTier"></span><div id="gaArt"></div><small id="gaKind"></small><b id="gaName"></b><span id="gaNew"></span><small id="gaReplay" class="gaReplay" hidden>🔊 카드를 누르면 다시 들려줘</small><div class="gaResBtns"><button id="gaUse" class="mint">바로 쓰기</button><button id="gaResClose">닫기</button></div><i class="shm"></i><i class="tw" style="left:-10px;top:-10px">✦</i><i class="tw" style="right:-8px;top:24px;--dl:.3s;font-size:14px">✦</i><i class="tw" style="right:-12px;bottom:-8px;--dl:.7s;font-size:22px">✦</i><i class="tw" style="left:-6px;bottom:30px;--dl:.5s;font-size:13px">✦</i><i class="tw" style="left:46%;top:-14px;--dl:.9s;font-size:15px">✦</i></div></div>
     </div>
     <p id="gaHint" class="gaHint"></p>
     <div class="row" style="justify-content:center;margin-top:12px"><button id="gaPull" class="pri">뽑기 💎40</button><button id="gaClose">닫기</button></div>
@@ -1215,30 +1247,33 @@ for(const k of Object.keys(GS)){const f=GS[k];GS[k]=function(...a){const key=k==
 function gaHint(t,pulse){const h=$('gaHint');h.textContent=t;h.classList.toggle('pulse',!!pulse)}
 function gaBalls(scatter){$('gaBalls').querySelectorAll('i').forEach(b=>{b.style.transform=scatter?`translate(${(Math.random()*40-20)|0}px,${(Math.random()*-46)|0}px) rotate(${(Math.random()*360)|0}deg)`:`rotate(${b.dataset.r}deg)`})}
 function gaReset(){gaT.forEach(clearTimeout);gaT=[];ga=null;$('gaRes').hidden=true;$('gaCap').hidden=true;$('gaCap').getAnimations().forEach(a=>a.cancel());$('gaFx').innerHTML='';
-  $('gaMachine').className='gaMachine';$('gaKnob').style.transform='';$('gaKnob').disabled=false;gaBalls(false);gaHint('손잡이를 돌려봐!',true);$('gaPull').textContent=`뽑기 💎${COST}`;renderGems()}
+  $('gaMachine').className='gaMachine';$('gaStage').classList.remove('quake','quake2');$('gaKnob').style.transform='';$('gaKnob').disabled=false;gaBalls(false);gaHint('손잡이를 돌려봐!',true);$('gaPull').textContent=`뽑기 💎${COST}`;renderGems()}
 function openGacha(){$('gaBalls').innerHTML=CAPC.concat(CAPC).slice(0,11).map((c,k)=>{const r=(k*67)%360;return`<i data-r="${r}" style="--c:${c};left:${6+(k%5)*18+(k>4&&k<10?8:0)}%;top:${k<5?62:k<10?40:20}%"></i>`}).join('');gaReset();$('gaOv').hidden=false}
 function gaBurst(tier,n){const fx=$('gaFx'),cols=tier==='leg'?['#ff7ab6','#ffd23f','#7be3a6','#7ad7ff','#b48cff']:tier==='sp'?['#a77bf0','#d6c2ff','#fff','#7d55d9']:tier==='rare'?['#ffcd3c','#ffe680','#fff','#ffb21f']:['#ff9cc4','#8fe3c7','#9fd4ff','#ffe27a','#fff'];
   const beads=[6,2,12,9,7,5,3,13];let h='';
-  for(let k=0;k<n;k++){const a=Math.random()*Math.PI*2,r=70+Math.random()*(tier==='leg'?170:120),c=cols[k%cols.length],s=8+Math.random()*14,d=(.7+Math.random()*.7).toFixed(2)+'s';
-    const v=`--x:130px;--y:112px;--dx:${(Math.cos(a)*r)|0}px;--dy:${(Math.sin(a)*r)|0}px;--r:${(Math.random()*540-270)|0}deg;--c:${c};--d:${d};`;
+  for(let k=0;k<n;k++){const a=Math.random()*Math.PI*2,r=80+Math.random()*(tier==='leg'?200:tier==='nor'?130:165),c=cols[k%cols.length],s=8+Math.random()*14,d=(.7+Math.random()*.7).toFixed(2)+'s';
+    const v=`--x:150px;--y:132px;--dx:${(Math.cos(a)*r)|0}px;--dy:${(Math.sin(a)*r)|0}px;--r:${(Math.random()*540-270)|0}deg;--c:${c};--d:${d};`;
     if(k%3===0)h+=`<i class="star" style="${v}--s:${(s+6)|0}px">✦</i>`;
     else if(k%3===1)h+=`<i style="${v}--s:${s|0}px;--bg2:url(${beadURL(beads[k%beads.length])})"></i>`;
     else h+=`<i style="${v}--s:${(s*.7)|0}px"></i>`}
   fx.insertAdjacentHTML('beforeend',h);gaLater(()=>{fx.innerHTML=''},1600)}
+function gaPrizeSnd(p){if(p.t==='put')return d=>{for(let i=0;i<4;i++)(SFX['p_'+p.k]||SFX.put)(d+i*.09)};if(p.t==='done')return d=>(SFX['d_'+p.k]||SFX.done)(d);if(p.t==='lift')return d=>setTimeout(()=>(SFX['l_'+p.k]||SFX.l_soft)(3),d*1000);return null}
+function gaQuake(k){const st=$('gaStage');st.classList.remove('quake','quake2');void st.offsetWidth;st.classList.add(k)}
 function gaShowPrize(){const{p,isNew,tier}=ga;const R=$('gaRes');R.className='gaRes '+tier;
   $('gaTier').textContent=TIER[tier][0];$('gaArt').innerHTML=prizeArt(p);$('gaKind').textContent=p.label;$('gaName').textContent=p.n;
   $('gaNew').textContent=isNew?'NEW!':`이미 있어서 💎${REFUND} 돌려받았어`;$('gaNew').className=isNew?'gaNew':'gaDup';
   $('gaUse').hidden=!isNew;$('gaUse').textContent=p.t==='secret'?'바로 해보기':'바로 쓰기';$('gaUse').onclick=()=>{if(p.t==='style'){style=p.k;renderTray();drawBoard()}else if(p.t==='put'){sndPut=p.k;for(let i=0;i<4;i++)(SFX['p_'+p.k]||SFX.put)(i*.09)}else if(p.t==='done'){sndDone=p.k;(SFX['d_'+p.k]||SFX.done)()}else if(p.t==='lift'){sndLift=p.k;(SFX['l_'+p.k]||SFX.l_soft)(3)}else if(p.t==='shelf'){shelf=p.k.slice(3);applyTheme()}else if(p.t==='effect'){effect=p.k.slice(3);confetti()}else if(p.t==='secret'){$('gaOv').hidden=true;gaReset();playSecret(p.i);return}else{theme=p.k;applyTheme()}save();$('gaUse').hidden=true;toast(`${p.n} 장착!`)};
-  R.hidden=false;if(isNew)GS.reveal(tier);else SFX.drop();if(p.t==='put')for(let i=0;i<4;i++)(SFX['p_'+p.k]||SFX.put)(.9+i*.09);if(p.t==='done')(SFX['d_'+p.k]||SFX.done)(1);if(p.t==='lift')setTimeout(()=>(SFX['l_'+p.k]||SFX.l_soft)(3),900);
+  const snd=gaPrizeSnd(p);$('gaReplay').hidden=!snd;$('gaRes').querySelector('.gaResIn').onclick=e=>{if(e.target.closest('button')||!snd)return;ac();snd(0)};
+  R.hidden=false;if(isNew)GS.reveal(tier);else SFX.drop();if(snd)snd(p.t==='lift'?.9:p.t==='done'?1:.9);
   gaHint(isNew?(tier==='leg'?'우와아 전설이야!!':tier==='sp'?'특수 등급이다!':tier==='rare'?'반짝반짝 레어!':'짜잔!'):'아깝다! 다음엔 새 거 나올 거야',false);
   $('gaPull').textContent=`한 번 더 💎${COST}`;$('gaPull').disabled=gems<COST||!left_().length;$('gaKnob').disabled=false;ga.stage='done'}
 function gaTap(){if(!ga||ga.stage!=='tap')return;ac();const cap=$('gaCap'),inn=cap.querySelector('.capIn');ga.taps++;
-  if(ga.taps<3){GS.tap(ga.taps-1);inn.classList.remove('w1','w2');void inn.offsetWidth;inn.classList.add(ga.taps===1?'w1':'w2');gaBurst(ga.tier,4+ga.taps*3);gaHint('톡! '.repeat(ga.taps)+'●'.repeat(ga.taps)+'○'.repeat(3-ga.taps),false);return}
-  ga.stage='open';GS.tap(2);GS.open();
-  cap.querySelector('.capT').animate([{transform:'none',opacity:1},{transform:'translate(-60px,-90px) rotate(-70deg)',opacity:0}],{duration:600,easing:'cubic-bezier(.2,.8,.3,1)',fill:'forwards'});
-  cap.querySelector('.capB').animate([{transform:'none',opacity:1},{transform:'translate(50px,80px) rotate(50deg)',opacity:0}],{duration:600,easing:'cubic-bezier(.2,.8,.3,1)',fill:'forwards'});
+  if(ga.taps<3){GS.tap(ga.taps-1);gaQuake('quake');inn.classList.remove('w1','w2');void inn.offsetWidth;inn.classList.add(ga.taps===1?'w1':'w2');gaBurst(ga.tier,4+ga.taps*3);gaHint('톡! '.repeat(ga.taps)+'●'.repeat(ga.taps)+'○'.repeat(3-ga.taps),false);return}
+  ga.stage='open';GS.tap(2);GS.open();gaQuake('quake2');cap.classList.remove('wait');
+  cap.querySelector('.capT').animate([{transform:'none',opacity:1},{transform:'translate(-90px,-130px) rotate(-120deg) scale(1.2)',opacity:0}],{duration:600,easing:'cubic-bezier(.2,.8,.3,1)',fill:'forwards'});
+  cap.querySelector('.capB').animate([{transform:'none',opacity:1},{transform:'translate(80px,120px) rotate(90deg) scale(1.2)',opacity:0}],{duration:600,easing:'cubic-bezier(.2,.8,.3,1)',fill:'forwards'});
   const fl=document.createElement('i');fl.className='gaFlash';if(ga.tier!=='nor')fl.style.background=ga.tier==='sp'?'radial-gradient(#fff,#c9b0ff)':ga.tier==='leg'?'radial-gradient(#fff,#ffd23f,#ff7ab6)':'radial-gradient(#fff,#ffe680)';$('gaStage').appendChild(fl);gaLater(()=>fl.remove(),600);
-  gaBurst(ga.tier,ga.tier==='leg'?46:ga.tier!=='nor'?34:24);gaLater(()=>{$('gaCap').hidden=true;gaShowPrize()},260)}
+  gaBurst(ga.tier,ga.tier==='leg'?64:ga.tier!=='nor'?46:30);gaLater(()=>gaBurst(ga.tier,ga.tier==='nor'?10:22),280);gaLater(()=>{$('gaCap').hidden=true;gaShowPrize()},260)}
 function pull(){if(ga&&ga.stage!=='done')return;
   if(!left_().length){SFX.wrong();toast('뽑기 상품을 전부 모았어! 🎉');return}
   if(gems<COST){SFX.wrong();toast(`보석이 ${COST}개 필요해! 판을 깨면 10개씩 받아`);return}
@@ -1247,15 +1282,15 @@ function pull(){if(ga&&ga.stage!=='done')return;
   const tier=tierOf(p);ga={p,isNew,tier,taps:0,stage:'crank'};
   $('gaPull').disabled=true;$('gaKnob').disabled=true;gaHint('드르륵 드르륵…',false);
   const m=$('gaMachine'),knob=$('gaKnob');m.classList.add('shake');
-  [0,330,660].forEach((ms,k)=>gaLater(()=>{knob.style.transform=`rotate(${(k+1)*120}deg)`;GS.tick();GS.rattle(.03);gaBalls(true)},ms));
+  [0,300,600].forEach((ms,k)=>gaLater(()=>{knob.style.transform=`rotate(${(k+1)*360}deg)`;GS.tick();GS.rattle(.03);gaBalls(true)},ms));[150,450,750].forEach(ms=>gaLater(()=>gaBalls(true),ms));
   if(tier==='leg')gaLater(()=>{m.classList.add('tease');GS.tease();gaHint('어?! 뭔가 반짝반짝…!',false)},700);
   gaLater(()=>{gaBalls(false);const cap=$('gaCap');cap.className='gaCap '+tier;cap.style.setProperty('--pc',CAPC[(Math.random()*CAPC.length)|0]);cap.querySelector('.capIn').className='capIn';
     cap.querySelectorAll('span').forEach(e=>e.getAnimations().forEach(a=>a.cancel()));cap.hidden=false;GS.plop();
-    cap.animate([{transform:'translateY(170px) scale(.4)'},{transform:'translateY(236px) scale(1)',offset:.45},{transform:'translateY(214px) scale(1.05,.95)',offset:.65},{transform:'translateY(236px) scale(1)',offset:.85},{transform:'translateY(230px) scale(1)'}],{duration:700,easing:'ease-out',fill:'forwards'})},1050);
+    cap.animate([{transform:'translateY(212px) scale(.4) rotate(0)'},{transform:'translateY(286px) scale(1.12,.86) rotate(200deg)',offset:.4},{transform:'translateY(246px) scale(.95,1.06) rotate(300deg)',offset:.6},{transform:'translateY(286px) scale(1.06,.94) rotate(350deg)',offset:.8},{transform:'translateY(272px) scale(1) rotate(360deg)',offset:.9},{transform:'translateY(280px) scale(1) rotate(360deg)'}],{duration:800,easing:'ease-out',fill:'forwards'});gaLater(()=>gaQuake('quake'),320)},1050);
   gaLater(()=>{m.classList.remove('shake','tease');m.classList.add('dim');SFX.lift(3);
-    $('gaCap').animate([{transform:'translateY(230px) scale(1)'},{transform:'translateY(70px) scale(2.1) rotate(-8deg)',offset:.7},{transform:'translateY(84px) scale(1.9) rotate(0)'}],{duration:550,easing:'cubic-bezier(.3,1.3,.5,1)',fill:'forwards'});
+    $('gaCap').animate([{transform:'translateY(280px) scale(1) rotate(0)'},{transform:'translateY(150px) scale(1.7) rotate(-200deg)',offset:.45},{transform:'translateY(88px) scale(2.6) rotate(-372deg)',offset:.75},{transform:'translateY(100px) scale(2.35) rotate(-360deg)'}],{duration:700,easing:'cubic-bezier(.3,1.2,.5,1)',fill:'forwards'});gaLater(()=>{gaQuake('quake');gaBurst(ga.tier,ga.tier==='nor'?8:16);$('gaCap').classList.add('wait')},620);
     ga.stage='tap';gaHint('캡슐을 톡톡 눌러 열어봐! ○○○',true)},1900)}
-$('gaPull').onclick=()=>{ac();pull()};$('gaKnob').onclick=()=>{ac();pull()};$('gaCap').onclick=gaTap;$('gaClose').onclick=()=>{$('gaOv').hidden=true;gaReset()};
+$('gaPull').onclick=()=>{ac();pull()};$('gaKnob').onclick=()=>{ac();pull()};$('gaCap').onclick=gaTap;$('gaClose').onclick=()=>{$('gaOv').hidden=true;gaReset()};$('gaResClose').onclick=()=>{SFX.ui();gaReset()};
 $('bHome').onclick=()=>{SFX.ui();showStart()};
 $('sGacha').onclick=()=>{ac();SFX.ui();openGacha()};
 
