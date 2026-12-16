@@ -383,7 +383,7 @@ html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slide
     <div class="menuCol" data-pane="bead">
       <div class="picker" id="picker">
         <p class="pkH">비즈 디자인</p>
-        <label class="pkTg" id="pkSea" hidden><input type="checkbox" id="pkSeaOld"> 예전 젖빛 디자인으로 보기</label>
+        <label class="pkTg" id="pkSea" hidden><input type="checkbox" id="pkSeaOld"> <span id="pkOldTxt">예전 젖빛 디자인으로 보기</span></label>
         <div class="pkRow"><button class="pkA" data-s="style" data-d="-1" aria-label="이전 디자인">◀</button><div class="pkBox"><canvas id="pkCv" width="600" height="170"></canvas><div class="pkName"><small id="pkFam"></small><b id="pkNm"></b></div></div><button class="pkA" data-s="style" data-d="1" aria-label="다음 디자인">▶</button></div>
         <p class="pkH">집는 소리</p>
         <div class="pkRow"><button class="pkA" data-s="lift" data-d="-1" aria-label="이전 집는 소리">◀</button><button class="pkVal" id="pkLift" aria-label="집는 소리 들어보기"></button><button class="pkA" data-s="lift" data-d="1" aria-label="다음 집는 소리">▶</button></div>
@@ -693,7 +693,7 @@ const PENT=[523,587,659,784,880,1047,1175,1319,1568,1760,2093];
 const PUTS=[['mm_chew','몰캉 쫀득'],['pd_tang','쪼옥 쩍'],['ct_paw','뽀용 꾸욱'],['k_cream','크림 도각'],['k_blue','청축'],['k_silent','저소음'],['k_brown','갈축'],['k_pebble','자갈 또각'],['k_pebble2','자갈 또각 + 딸깍'],['g_ssok','보석함 쏙'],['g_ttak','수정 딱'],['gl_jjal','유리구슬 짤랑'],['gl_ttok','맑은 똑'],['s_sand','모래 서걱'],['wd_knock','원목 노크 콩'],['ppyok','뾱'],['bubble','뽁 버블'],['bell','딸랑 방울'],['marimba','통 마림바']];
 const DONES=[['mm_chewy','쫀득쫀득'],['pd_shake','푸딩 뚜껑 퐁'],['ct_purr','냐아옹'],['k_roll','다다닥 띵'],['g_set','보석 세팅 반짝'],['gl_wind','유리 풍경'],['s_stones','조약돌 탑'],['wd_beat','우드블록 박자'],['chime','반짝 종소리'],['musicbox','오르골']];
 const LIFTS=[['kpull','키캡 뽑기'],['soft','톡 살짝'],['pong','퐁 동글'],['wood','똑 나무'],['blip','뽀글 방울'],['twinkle','띵 반짝'],['off','소리 없음']];
-let seaOld=false,sndMem={},sndLift='soft',sndPut='ppyok',sndDone='chime',gems=0,owned=[],theme='base',shelf='base',effect='base',cleared=[],clearedSt={}; // clearedSt: bead design used when each class (or 's'+secret index) was finished
+let seaOld=false,glassOld=false,sndMem={},sndLift='soft',sndPut='ppyok',sndDone='chime',gems=0,owned=[],theme='base',shelf='base',effect='base',cleared=[],clearedSt={}; // clearedSt: bead design used when each class (or 's'+secret index) was finished
 const SFX={
   put(t=0,low=0){const f=SFX['p_'+effPut()]||SFX.ppyok;f(t,low)},
   done(t=0){(SFX['d_'+effDone()]||SFX.ppyorong)(t)},
@@ -757,9 +757,9 @@ let shines=[]; // finished colours that glow once: {c, t0}
 let S=null,lv=1,done=0,anims=new Map(),busy=0,hintUntil=0,lastOk=0,combo=0;
 let stash=null; // the level-mode board kept aside while playing a photo board
 (()=>{try{if(localStorage.getItem('cleeze.wipe')!=='1'){Object.keys(localStorage).filter(k=>k.startsWith('cleeze')||k.startsWith('bizkongkong')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('cleeze.wipe','1')}}catch(e){}})(); // one-time full reset to a fresh install (user 12-15)
-function save(){try{localStorage.setItem(KEY,JSON.stringify({pv:PV,S,lv,done,muted,style,stash,sndLift,sndPut,sndDone,gems,owned,theme,shelf,effect,placedLook,cleared,cst:clearedSt,vs:VS,vb:VB,vc:VC,seaOld,sm:sndMem,pvb:PVB}))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({pv:PV,S,lv,done,muted,style,stash,sndLift,sndPut,sndDone,gems,owned,theme,shelf,effect,placedLook,cleared,cst:clearedSt,vs:VS,vb:VB,vc:VC,seaOld,glassOld,sm:sndMem,pvb:PVB}))}catch(e){}}
 let savedPvb=PVB;
-function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o){savedPvb=o.pvb|0;if(o.vc&&typeof o.vc==='object')VC={...VC,...o.vc};seaOld=!!o.seaOld;if(o.sm&&typeof o.sm==='object')sndMem=o.sm;if(typeof o.vs==='number')VS=Math.min(1,Math.max(0,o.vs));if(typeof o.vb==='number')VB=Math.min(1,Math.max(0,o.vb))}if(o&&o.S&&o.S.tgt&&o.pv!==PV){ // level list was rebuilt: start levels again from 1, keep gems, prizes and settings
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o){savedPvb=o.pvb|0;if(o.vc&&typeof o.vc==='object')VC={...VC,...o.vc};seaOld=!!o.seaOld;glassOld=!!o.glassOld;if(o.sm&&typeof o.sm==='object')sndMem=o.sm;if(typeof o.vs==='number')VS=Math.min(1,Math.max(0,o.vs));if(typeof o.vb==='number')VB=Math.min(1,Math.max(0,o.vb))}if(o&&o.S&&o.S.tgt&&o.pv!==PV){ // level list was rebuilt: start levels again from 1, keep gems, prizes and settings
     gems=o.gems|0;owned=Array.isArray(o.owned)?o.owned:[];done=o.done||0;muted=!!o.muted;if(STYLES.some(x=>x[0]===o.style))style=o.style;if(typeof o.theme==='string')theme=o.theme;if(typeof o.shelf==='string')shelf=o.shelf;if(PLACED.some(x=>x[0]===o.placedLook))placedLook=o.placedLook;if(typeof o.effect==='string')effect=o.effect;if(PUTS.some(x=>x[0]===o.sndPut))sndPut=o.sndPut;if(LIFTS.some(x=>x[0]===o.sndLift))sndLift=o.sndLift;if(DONES.some(x=>x[0]===o.sndDone))sndDone=o.sndDone;
     lv=1;cleared=[];clearedSt={};stash=null;S=null;return false}
   if(o&&o.S&&o.S.tgt){S=o.S;lv=o.lv||1;done=o.done||0;muted=!!o.muted;stash=o.stash&&o.stash.tgt?o.stash:null;if(STYLES.some(x=>x[0]===o.style))style=o.style;gems=o.gems|0;owned=Array.isArray(o.owned)?o.owned:[];if(typeof o.theme==='string')theme=o.theme;if(typeof o.shelf==='string')shelf=o.shelf;clearedSt=o.cst&&typeof o.cst==='object'?o.cst:{};cleared=Array.isArray(o.cleared)?o.cleared:Array.from({length:Math.max(0,(o.lv||1)-1)},(_,k)=>k+1);if(PLACED.some(x=>x[0]===o.placedLook))placedLook=o.placedLook;if(typeof o.effect==='string')effect=o.effect;if(PUTS.some(x=>x[0]===o.sndPut))sndPut=o.sndPut;if(LIFTS.some(x=>x[0]===o.sndLift))sndLift=o.sndLift;if(DONES.some(x=>x[0]===o.sndDone))sndDone=o.sndDone;return true}}catch(e){}return false}
@@ -769,10 +769,10 @@ const wrong=i=>S.cur[i]>=0&&S.cur[i]!==S.tgt[i];
 const ckSum=t=>{let h=7;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return h.toString(36).slice(-4).padStart(4,'0')};
 const ranges=a=>{const s=[...new Set(a)].sort((x,y)=>x-y),o=[];for(const n of s){const L=o[o.length-1];if(L&&L[1]===n-1)L[1]=n;else o.push([n,n])}return o.map(([a,b])=>a===b?a:a+'~'+b).join(',')};
 const unranges=t=>(t||'').split(',').filter(Boolean).flatMap(p=>{const[a,b]=p.split('~').map(Number);return b?Array.from({length:b-a+1},(_,k)=>a+k):[a]}).filter(n=>n>0);
-function makeCode(){const o={v:1,c:ranges(cleared),lv,done,gems,owned,style,sndLift,sndPut,sndDone,theme,shelf,effect,placedLook,vs:VS,vb:VB,vc:VC,seaOld,sm:sndMem,pvb:PVB};const b=btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o))));return'CLZ1-'+b+'-'+ckSum(b)}
+function makeCode(){const o={v:1,c:ranges(cleared),lv,done,gems,owned,style,sndLift,sndPut,sndDone,theme,shelf,effect,placedLook,vs:VS,vb:VB,vc:VC,seaOld,glassOld,sm:sndMem,pvb:PVB};const b=btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o))));return'CLZ1-'+b+'-'+ckSum(b)}
 function readCode(t){const m=/CLZ1-([A-Za-z0-9+/=]+)-([0-9a-z]{4})/.exec((t||'').replace(/\s+/g,''));if(!m||ckSum(m[1])!==m[2])return null;
   try{const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1]),c=>c.charCodeAt(0))));return o&&o.v===1?o:null}catch(e){return null}}
-function applyCode(o){if(o.vc&&typeof o.vc==='object')VC={...VC,...o.vc};seaOld=!!o.seaOld;if(o.sm&&typeof o.sm==='object')sndMem=o.sm;lv=Math.max(1,o.lv|0);done=o.done|0;gems=Math.max(0,o.gems|0);owned=Array.isArray(o.owned)?o.owned.filter(k=>typeof k==='string'):[];cleared=unranges(o.c);
+function applyCode(o){if(o.vc&&typeof o.vc==='object')VC={...VC,...o.vc};seaOld=!!o.seaOld;glassOld=!!o.glassOld;if(o.sm&&typeof o.sm==='object')sndMem=o.sm;lv=Math.max(1,o.lv|0);done=o.done|0;gems=Math.max(0,o.gems|0);owned=Array.isArray(o.owned)?o.owned.filter(k=>typeof k==='string'):[];cleared=unranges(o.c);
   if(STYLES.some(x=>x[0]===o.style))style=o.style;if(PUTS.some(x=>x[0]===o.sndPut))sndPut=o.sndPut;if(LIFTS.some(x=>x[0]===o.sndLift))sndLift=o.sndLift;if(DONES.some(x=>x[0]===o.sndDone))sndDone=o.sndDone;
   if(typeof o.theme==='string')theme=o.theme;if(typeof o.shelf==='string')shelf=o.shelf;if(typeof o.effect==='string')effect=o.effect;if(PLACED.some(x=>x[0]===o.placedLook))placedLook=o.placedLook;if(typeof o.vs==='number')VS=Math.min(1,Math.max(0,o.vs));if(typeof o.vb==='number')VB=Math.min(1,Math.max(0,o.vb));
   stash=null;S=null;migrateLv(o.pvb|0);applyTheme();startLevel(builtin(),fracFor(lv));renderGems();renderStyles()}
@@ -927,6 +927,12 @@ gem:(g,x,y,r,c)=>{
    g.strokeStyle=rgba('#ffffff',.45);g.lineWidth=r*.04;poly(g,I);g.stroke();
    g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.ellipse(x-r*.18,y-r*.2,r*.18,r*.07,-.6,0,7);g.fill();star(g,x+r*.18,y+r*.18,r*.12)},
 glass:(g,x,y,r,c)=>{ // user 12-16 pick A: deep, nearly solid glass so the colour reads on any spot
+   if(glassOld){ // 예전 맑은 유리 (user 12-17: toggle in the bead menu, like sea glass)
+   g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=rgba(c,.42);g.fill();
+   const gr=g.createRadialGradient(x+r*.25,y+r*.35,r*.05,x,y,r);gr.addColorStop(0,rgba('#ffffff',.55));gr.addColorStop(.5,rgba(c,.1));gr.addColorStop(1,rgba(sh(c,-.4).replace(/rgb\((.*)\)/,'#000000'),0));g.fillStyle=gr;g.fill();
+   g.strokeStyle=sh(c,-.15);g.lineWidth=r*.1;g.beginPath();g.arc(x,y,r*.95,0,7);g.stroke();
+   g.fillStyle='rgba(255,255,255,.92)';g.beginPath();g.ellipse(x-r*.35,y-r*.4,r*.28,r*.15,-.7,0,7);g.fill();
+   g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.arc(x+r*.38,y+r*.42,r*.09,0,7);g.fill();return}
    g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=rgba(c,.9);g.fill();
    const gr=g.createRadialGradient(x+r*.3,y+r*.35,r*.05,x,y,r);gr.addColorStop(0,'rgba(255,255,255,.45)');gr.addColorStop(.6,'rgba(255,255,255,0)');g.fillStyle=gr;g.fill();
    g.strokeStyle=sh(c,-.35);g.lineWidth=r*.12;g.beginPath();g.arc(x,y,r*.94,0,7);g.stroke();
@@ -1557,7 +1563,7 @@ function pkDraw(){const cv=$('pkCv'),g=cv.getContext('2d'),now=performance.now()
     else{const p=Math.min(1,t),b=p<.6?1.25*p/.6:1.25-.25*(p-.6)/.4;bead(ci,x,y,Math.round(R*.82),b,b)}}
   const gt=(now-t0-6*130-200)/700;if(pkT0&&gt>0&&gt<1){g.fillStyle=`rgba(255,255,255,${.6*Math.sin(Math.PI*gt)})`;g.fillRect(0,96,600,74)}
   if(pkT0&&now-pkT0<2800)requestAnimationFrame(pkDraw)}
-function pkRender(){$('pkSea').hidden=PK.style!=='sea';$('pkSeaOld').checked=seaOld;const L=pkLists(),nm=(A,k)=>(A.find(x=>x[0]===k)||[,k])[1],f=famOf(PK.style);
+function pkRender(){const gl=PK.style==='glass';$('pkSea').hidden=PK.style!=='sea'&&!gl;$('pkSeaOld').checked=gl?glassOld:seaOld;$('pkOldTxt').textContent=gl?'예전 맑은 유리 디자인으로 보기':'예전 젖빛 디자인으로 보기';const L=pkLists(),nm=(A,k)=>(A.find(x=>x[0]===k)||[,k])[1],f=famOf(PK.style);
   const q='???',sOk=has(PK.style);
   $('pkNm').textContent=sOk?nm(STYLES,PK.style):q;{const gd=!sOk?null:FREE.has(PK.style)?['일반','no']:{sp:['특수','sp'],rare:['레어','ra'],leg:['전설','lg'],nor:['일반','no']}[tierOf({t:'style',k:PK.style})];$('pkFam').innerHTML=gd?`<i class="grd ${gd[1]}">${gd[0]}</i>`:''}
   $('pkLift').textContent=pkHas('lift')?LIFTNAME[PK.lift]||nm(LIFTS,PK.lift):q;$('pkPut').textContent=pkHas('put')?nm(PUTS,PK.put):q;$('pkDone').textContent=pkHas('done')?nm(DONES,PK.done):q;
@@ -1568,7 +1574,7 @@ document.querySelectorAll('#picker .pkA').forEach(b=>b.onclick=()=>{ac();const s
   if(!pkHas(s)||s==='style'&&!pkHas('put')){SFX.ui();return}
   if(s==='style'){pkT0=0;for(let i=0;i<2;i++)(SFX['p_'+PK.put]||SFX.ppyok)(i*.09)}else if(s==='lift')(SFX['l_'+PK.lift]||SFX.l_soft)(4);else if(s==='put')for(let i=0;i<3;i++)(SFX['p_'+PK.put]||SFX.ppyok)(i*.1);else (SFX['d_'+PK.done]||SFX.d_chime)()});
 $('pkLift').onclick=()=>{ac();if(!pkHas('lift'))return pkLockMsg();(SFX['l_'+PK.lift]||SFX.l_soft)(4)};$('pkPut').onclick=()=>{ac();if(!pkHas('put'))return pkLockMsg();for(let i=0;i<3;i++)(SFX['p_'+PK.put]||SFX.ppyok)(i*.12)};$('pkDone').onclick=()=>{ac();if(!pkHas('done'))return pkLockMsg();(SFX['d_'+PK.done]||SFX.d_chime)()};
-$('pkSeaOld').onchange=e=>{seaOld=e.target.checked;sprites.clear();urls.clear();save();SFX.ui();pkDraw();renderTray();drawBoard()};
+$('pkSeaOld').onchange=e=>{if(PK.style==='glass')glassOld=e.target.checked;else seaOld=e.target.checked;sprites.clear();urls.clear();save();SFX.ui();pkDraw();renderTray();drawBoard()};
 $('pkPlay').onclick=()=>{ac();pkT0=performance.now();(SFX['l_'+PK.lift]||SFX.l_soft)(4);const kc=isKC(PK.style);for(let i=0;i<6;i++)(SFX['p_'+PK.put]||SFX.ppyok)(.25+i*.13+(kc?.06:.03),i%2);(SFX['d_'+PK.done]||SFX.d_chime)(.25+6*.13+.2);pkDraw()};
 $('pkOk').onclick=()=>{style=PK.style;sndPut=PK.put;sndDone=PK.done;if(!BUNDLE[famOf(style)].lift)sndLift=PK.lift;sndMem[style]={put:PK.put,done:PK.done,lift:PK.lift};save();renderStyles();renderTray();drawBoard();SFX.ui();$('menuOv').hidden=true;toast(`${(STYLES.find(x=>x[0]===style)||[,''])[1]}(으)로 바꿨어!`)};
 $('bMenu').onclick=()=>{SFX.ui();renderStyles();pkInit();$('menuOv').hidden=false};
