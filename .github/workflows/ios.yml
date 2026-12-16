@@ -59,6 +59,15 @@ jobs:
           zip -qry Cleeze.ipa Payload
           ls -la Cleeze.ipa
           echo "::notice title=IPA::$(lipo -info $APP/Cleeze) / $(du -h Cleeze.ipa | cut -f1) / v1.0.${{ github.run_number }}"
+      - name: Publish IPA to the fixed "ios" release (not marked latest, so the Android APK link stays)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view ios >/dev/null 2>&1 || gh release create ios --target ${{ github.sha }} --latest=false \
+            --title "Cleeze iOS (Sideloadly)" --notes "미서명 arm64 IPA. Sideloadly로 설치. 빌드할 때마다 Cleeze.ipa가 바뀜."
+          gh release upload ios ios/Cleeze.ipa --clobber
+          gh release edit ios --notes "미서명 arm64 IPA v1.0.${{ github.run_number }} (${{ github.sha }}). Sideloadly로 설치. 빌드할 때마다 Cleeze.ipa가 바뀜."
+          echo "::notice title=Release::https://github.com/${{ github.repository }}/releases/download/ios/Cleeze.ipa"
       - uses: actions/upload-artifact@v4
         with:
           name: Cleeze-ipa-1.0.${{ github.run_number }}
