@@ -880,12 +880,12 @@ const W5shape=seed=>{const r=W5rng(seed);const H=[];for(let f=2;f<=11;f++)H.push
 const W5path=(g,x,y,r,H,{ph=0,jit=0}={})=>{g.beginPath();for(let i=0;i<=120;i++){const an=i/120*Math.PI*2;let q=1;H.forEach(([f,a,p])=>q+=a*Math.sin(f*an+p+ph*f*.07));q+=jit*Math.sin(an*7+ph);g.lineTo(x+Math.cos(an)*q*r,y+Math.sin(an)*q*r)}g.closePath()};
 const W5fit=H=>.95/(1+H.reduce((s,h)=>s+h[1],0)*.75);
 const WLOG_H=W5shape(101),WLOG_K=W5fit(WLOG_H);
-function woodLog(g,x,y,r,c){const seed=101,o={k:7},H=WLOG_H,R0=r*WLOG_K,base=WDhex(c,'#9a7a5a',o.tint||.42),dull=WDhex(base,'#8a8a80',o.gray||.18);
-  W5path(g,x,y,R0,H);g.fillStyle=WDhex(dull,'#3c2a1c',o.barkD||.5);g.fill();
+function woodLog(g,x,y,r,c){const seed=101,o={k:7},H=WLOG_H,R0=r*WLOG_K,dull=WDhex(c,'#8a7a6a',.06); // colour B (user 12-17): bead colour painted inside, same brown bark for all
+  W5path(g,x,y,R0,H);g.fillStyle=WDhex('#6b4a30',c,.15);g.fill();
   const RI=R0*(o.bark||.86);W5path(g,x,y,RI,H,{ph:1});g.fillStyle=dull;g.fill();
   g.save();g.clip();const cx=x+(o.cx||0)*r,cy=y+(o.cy||0)*r;
   const cg=g.createRadialGradient(cx,cy,0,cx,cy,RI);cg.addColorStop(0,WDhex(dull,'#ffffff',.18));cg.addColorStop(1,WDhex(dull,'#000000',.08));g.fillStyle=cg;g.fillRect(x-r,y-r,2*r,2*r);
-  const K=o.k||6;for(let i=1;i<=K;i++){const q=RI*(1.1)*i/(K+.4);g.strokeStyle=WDrgba(WDhex(dull,'#2a1a10',.55),i%2?.38:.22);g.lineWidth=Math.max(.8,r*(i%2?.035:.02));W5path(g,cx,cy,q,H,{ph:i*1.3,jit:.025});g.stroke()}
+  const K=o.k||6;for(let i=1;i<=K;i++){const q=RI*(1.1)*i/(K+.4);g.strokeStyle=WDrgba(WDhex(dull,'#2a1a10',.6),i%2?.32:.18);g.lineWidth=Math.max(.8,r*(i%2?.035:.02));W5path(g,cx,cy,q,H,{ph:i*1.3,jit:.025});g.stroke()}
   g.beginPath();g.arc(cx,cy,r*.045,0,7);g.fillStyle=WDhex(dull,'#2a1a10',.45);g.fill();
   g.restore();
   W5path(g,x,y,R0,H);g.save();g.clip();g.strokeStyle=WDrgba('#1e140c',.35);g.lineWidth=r*.025;const rb=W5rng(seed+5);for(let j=0;j<30;j++){const an=j/30*Math.PI*2+rb()*.1;g.beginPath();g.moveTo(x+Math.cos(an)*RI*.98,y+Math.sin(an)*RI*.98);g.lineTo(x+Math.cos(an+.04)*R0*1.3,y+Math.sin(an+.04)*R0*1.3);g.stroke()}g.restore()}
