@@ -836,10 +836,10 @@ gem:(g,x,y,r,c)=>{
    poly(g,I);const gr=g.createLinearGradient(x-r*.6,y-r*.6,x+r*.6,y+r*.6);gr.addColorStop(0,sh(c,.4));gr.addColorStop(1,sh(c,.05));g.fillStyle=gr;g.fill();
    g.strokeStyle=rgba('#ffffff',.45);g.lineWidth=r*.04;poly(g,I);g.stroke();
    g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.ellipse(x-r*.18,y-r*.2,r*.18,r*.07,-.6,0,7);g.fill();star(g,x+r*.18,y+r*.18,r*.12)},
-glass:(g,x,y,r,c)=>{
-   g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=rgba(c,.42);g.fill();
-   const gr=g.createRadialGradient(x+r*.25,y+r*.35,r*.05,x,y,r);gr.addColorStop(0,rgba('#ffffff',.55));gr.addColorStop(.5,rgba(c,.1));gr.addColorStop(1,rgba(sh(c,-.4).replace(/rgb\((.*)\)/,'#000000'),0));g.fillStyle=gr;g.fill();
-   g.strokeStyle=sh(c,-.15);g.lineWidth=r*.1;g.beginPath();g.arc(x,y,r*.95,0,7);g.stroke();
+glass:(g,x,y,r,c)=>{ // user 12-16 pick A: deep, nearly solid glass so the colour reads on any spot
+   g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=rgba(c,.9);g.fill();
+   const gr=g.createRadialGradient(x+r*.3,y+r*.35,r*.05,x,y,r);gr.addColorStop(0,'rgba(255,255,255,.45)');gr.addColorStop(.6,'rgba(255,255,255,0)');g.fillStyle=gr;g.fill();
+   g.strokeStyle=sh(c,-.35);g.lineWidth=r*.12;g.beginPath();g.arc(x,y,r*.94,0,7);g.stroke();
    g.fillStyle='rgba(255,255,255,.92)';g.beginPath();g.ellipse(x-r*.35,y-r*.4,r*.28,r*.15,-.7,0,7);g.fill();
    g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.arc(x+r*.38,y+r*.42,r*.09,0,7);g.fill()},
 sea:(g,x,y,r,c)=>{
@@ -888,7 +888,7 @@ function shapePath(g,st,x,y,R){g.beginPath();
   else if(st==='heart'){g.moveTo(x,y+R*.92);g.bezierCurveTo(x-R*1.35,y+R*.05,x-R*.8,y-R*1.1,x,y-R*.38);g.bezierCurveTo(x+R*.8,y-R*1.1,x+R*1.35,y+R*.05,x,y+R*.92);g.closePath()}
   else if(st==='star'){for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,q=k%2?R*.55:R*1.08;g.lineTo(x+Math.cos(a)*q,y+.08*R+Math.sin(a)*q)}g.closePath()}
   else if(st==='flower'){for(let k=0;k<5;k++){const a=-Math.PI/2+k*Math.PI*2/5,cx=x+Math.cos(a)*R*.5,cy=y+Math.sin(a)*R*.5;g.moveTo(cx+R*.5,cy);g.arc(cx,cy,R*.5,0,7)}g.moveTo(x+R*.5,y);g.arc(x,y,R*.5,0,7)}
-  else if(isKC(st)){const a=R*.94;rrect(g,x-a,y-a,a*2,a*2,a*(st==='kcj'?.42:st==='kcc'?.24:.34))}
+  else if(isKC(st)){const a=R*.94;rrect(g,x-a,y-a,a*2,a*2,a*(st==='kcj'?.55:st==='kcc'?.24:.34))}
   else g.arc(x,y,R,0,7)}
 function holePath(g,x,y,R){shapePath(g,style,x,y,R)}
 let NS=false; // true while painting a bead with its shadow left out (beads already in place)
@@ -896,8 +896,9 @@ function paintBead(g,m,r,hex,st){
   if(XD[st]){if(NS&&st!=='kcat'){g.save();shapePath(g,st,m,m,r*1.03);g.clip();XD[st](g,m,m,r,hex);g.restore()}else XD[st](g,m,m,r,hex);return}
   if(isKC(st)){ // keycaps: a skirt underneath, a top face, and a dished top lit from above
     const a=r*.94,q=a*(st==='kcj'?.42:st==='kcc'?.24:.34),P=(x,y,w,h,k)=>{g.beginPath();rrect(g,x,y,w,h,k)};
-    if(st==='kcj'){g.globalAlpha=.82;P(m-a,m-a,a*2,a*2,q);g.fillStyle=hex;g.fill();g.globalAlpha=1;g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=r*.1;P(m-a*.86,m-a*.86,a*1.72,a*1.72,q*.8);g.stroke();
-      g.fillStyle='rgba(255,255,255,.8)';g.beginPath();g.ellipse(m-a*.38,m-a*.45,a*.3,a*.16,-.5,0,7);g.fill();if(!NS){g.fillStyle='rgba(0,0,0,.1)';P(m-a,m+a*.72,a*2,a*.28,q*.5);g.fill()}return}
+    if(st==='kcj'){ // squishy jelly (user 12-16 pick A): soft glow in the middle, darker edge, big wet highlight
+      P(m-a,m-a*.9,a*2,a*1.95,a*.55);const gr=g.createRadialGradient(m,m-a*.1,a*.1,m,m,a*1.3);gr.addColorStop(0,shade(hex,.4));gr.addColorStop(.6,hex);gr.addColorStop(1,shade(hex,-.25));g.fillStyle=gr;g.fill();g.strokeStyle=shade(hex,-.3);g.lineWidth=Math.max(1,r*.08);g.stroke();
+      g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.ellipse(m-a*.3,m-a*.5,a*.42,a*.18,-.3,0,7);g.fill();g.beginPath();g.arc(m+a*.5,m-a*.55,a*.08,0,7);g.fill();g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.ellipse(m+a*.15,m+a*.62,a*.5,a*.12,0,0,7);g.fill();return}
     const low=st==='kcl',skirt=low?.1:.2;
     if(!NS){P(m-a,m-a+a*skirt,a*2,a*2-a*skirt,q);g.fillStyle=shade(hex,-.3);g.fill()}
     P(m-a,m-a,a*2,a*(2-skirt*(NS?0:1.1)),q);g.fillStyle=shade(hex,-.1);g.fill();
@@ -998,13 +999,11 @@ function drawGrid(canvas,w,h,cells,live){
 }
 // the board canvas fills the whole play area (top bar to shelf), so zooming in uses the full screen, not just the picture's box
 let baseC=10;
-function drawSwitch(g,x,y,r,k,p=0){const a=r*.8,q=a*.2,dy=a*.14*p,sy=1-.1*p; // p: 0 = up, 1 = pushed down by a keycap
-  g.save();g.translate(x,y+dy);g.scale(1,sy);
-  g.fillStyle='rgba(40,30,50,.34)';g.beginPath();rrect(g,-a,-a,a*2,a*2,q);g.fill();
-  g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=Math.max(1,r*.06);g.beginPath();rrect(g,-a,-a,a*2,a*2,q);g.stroke();
-  g.fillStyle='rgba(0,0,0,.14)';g.beginPath();rrect(g,-a*.66,-a*.66,a*1.32,a*1.32,q*.8);g.fill();
-  const L=a*.62*(1-.25*p),T=a*.22;g.fillStyle=PAL[k][1];g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=Math.max(1,r*.04);
-  g.fillRect(-T/2,-L/2,T,L);g.fillRect(-L/2,-T/2,L,T);g.strokeRect(-T/2,-L/2,T,L);g.strokeRect(-L/2,-T/2,L,T);g.fillRect(-T/2+.5,-T/2,T-1,T);
+function drawSwitch(g,x,y,r,k,p=0){const a=r*.8,q=a*.22,dy=a*.14*p,sy=1-.1*p; // p: 0 = up, 1 = pushed down by a keycap
+  // empty keycap spot (user 12-16 pick B): pale socket + a big stem in the exact answer colour, so white / gray / dark gray never blur together
+  const h=PAL[k][1];g.save();g.translate(x,y+dy);g.scale(1,sy);
+  g.beginPath();rrect(g,-a,-a,a*2,a*2,q);g.fillStyle='rgba(255,255,255,.55)';g.fill();g.strokeStyle='rgba(0,0,0,.18)';g.lineWidth=Math.max(1,r*.05);g.stroke();
+  const L=a*1.15*(1-.2*p),T=a*.46;g.beginPath();g.rect(-T/2,-L/2,T,L);g.rect(-L/2,-T/2,L,T);g.strokeStyle=shade(h,-.5);g.lineWidth=Math.max(1.5,r*.11);g.stroke();g.fillStyle=h;g.fill();
   g.restore()}
 function fit(){const W=Math.floor(wrap.clientWidth),H=Math.floor(wrap.clientHeight);if(!W||!H)return;baseC=Math.min(W/S.w,H/S.h);if(cv.style.width!==W+'px'){cv.style.width=W+'px';cv.style.height=H+'px'}clampView()}
 function drawBoard(){if(S)fit();if(S)drawGrid(cv,S.w,S.h,peek?S.tgt:S.cur,!peek)}
