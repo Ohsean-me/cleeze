@@ -13,7 +13,7 @@
 <title>Cleeze</title>
 <meta name="claude:search" content="Cleeze(클리즈): 귀여운 힐링 비즈 정리 퍼즐 게임. 배경색으로 그림이 보이는 판에 비즈가 전부 엉뚱한 자리에 있고, 같은 색으로 이어진 비즈를 집어 선반에 두거나 배경색이 맞는 빈자리에 직접 넣어 그림을 완성한다. 사진을 비즈 도안 클래스로 바꿀 수 있고, 뽀짝한 효과음과 애교 심사로 선반 칸을 늘린다. 펄러비즈, 픽셀아트, 보석 정렬 퍼즐 같은 장르.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=Gothic+A1:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffe1ec,#2b1832);--panel:light-dark(#fffaf4,#3b2345);--ink:light-dark(#4b2a3b,#ffeaf3);--soft:light-dark(#9a6781,#d8a7c2);--acc:#ff5592;--accInk:#fff;--board:light-dark(#f7f1ff,#231a31);--peg:light-dark(#ddd0f1,#4a3d60);--line:light-dark(#f4c6d8,#5a3a63);--slot:light-dark(#f6e6d6,#2a1931)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -199,7 +199,7 @@ html[data-shelf=gingham] .traySec{background:#fff}html[data-shelf=gingham] .tray
 .lockIt b{font-size:34px;color:var(--soft);line-height:2.2}
 /* finished board: shelf area becomes this panel */
 .winPanel{flex:none;display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px 12px;background:var(--panel);border-radius:20px;box-shadow:0 5px 0 var(--line);text-align:center}
-.winPanel b{font-family:Jua,sans-serif;font-size:22px;color:var(--acc)}
+.winPanel b{font-family:Jua,sans-serif;font-size:15px;color:var(--soft)}
 .clsPopC{text-align:center}.clsPopC h2{margin:2px 0 8px}.clsNo{color:var(--soft)}#clsCv{width:100%;max-width:300px;border-radius:14px;background:var(--slot,#f6e6d6)}
 .clsTag{font-size:11px;color:var(--soft)}
 .legOv{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:radial-gradient(circle,rgba(40,20,70,.55),rgba(20,10,40,.85));animation:legFade .4s ease-out}
@@ -209,7 +209,7 @@ html[data-shelf=gingham] .traySec{background:#fff}html[data-shelf=gingham] .tray
 .legT{font-family:Jua,sans-serif;font-size:24px;font-weight:400;background:linear-gradient(90deg,#ff7ab6,#ffb21f,#4bbd68,#3b9ddd,#8757d6);-webkit-background-clip:text;background-clip:text;color:transparent}
 .legName{font-family:Jua,sans-serif;font-size:20px;color:var(--ink)}.legGem{font-family:Jua,sans-serif;font-size:30px;color:#8757d6}.legOv small{color:var(--soft)}
 @keyframes legFade{from{opacity:0}to{opacity:1}}@keyframes legSpin{to{transform:rotate(360deg)}}@keyframes legPop{0%{transform:scale(0) rotate(-12deg)}100%{transform:scale(1)}}@keyframes legGlow{to{box-shadow:0 0 60px #ffd23f,0 0 130px #ff7ab6}}
-.wMsg{margin:-4px 0 0;font-size:16px;line-height:1.45;max-width:340px;word-break:keep-all}.wGem{color:var(--soft);font-size:13px;margin-top:-6px}
+.wMsg{margin:-6px 0 0;font-family:"Gothic A1","Noto Sans KR",system-ui,sans-serif;font-weight:700;font-size:21px;line-height:1.4;color:var(--acc);max-width:360px;word-break:keep-all;letter-spacing:-.02em}.wGem{color:var(--soft);font-size:13px;margin-top:-6px}
 .winPanel button{min-width:140px;min-height:50px;font-size:19px}
 /* menu: each section folds open/closed, only one open at a time */
 .msec{background:var(--slot);border-radius:16px;padding:0 12px}
@@ -232,7 +232,7 @@ html[data-shelf=gingham] .traySec{background:#fff}html[data-shelf=gingham] .tray
 .start{position:fixed;inset:0;z-index:40;background:radial-gradient(circle at 50% 35%,light-dark(#fff4f8,#45284f),var(--bg) 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;transition:opacity .35s,transform .45s cubic-bezier(.5,-.4,.6,1)}
 .start.out{opacity:0;transform:scale(1.15);pointer-events:none}
 .start h1{font-size:72px;line-height:1;margin:6px 0 0;color:var(--acc);letter-spacing:1px;text-shadow:0 5px 0 light-dark(#ffc2d8,#6a2d55);animation:titleBob 2.4s ease-in-out infinite}
-.start p{margin:0 0 18px;color:var(--soft);font-size:17px}
+.start p{margin:0 0 18px;color:var(--soft);font-size:16px;font-family:"Gothic A1","Noto Sans KR",system-ui,sans-serif;font-weight:500;letter-spacing:-.01em}
 .start button{min-width:230px;min-height:54px;font-size:21px}
 .start .beads{display:flex;gap:6px}
 .start .beads i{width:34px;height:34px;border-radius:0;background:var(--img) center/112% no-repeat;animation:hop 1.1s cubic-bezier(.3,1.6,.5,1) infinite}
@@ -316,7 +316,7 @@ html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slide
     <span id="sName">클래스 1</span><div id="selTag" class="selTag" role="status" hidden><i></i><span></span></div><span id="sLeft"></span><button id="bZoom" class="zbtn">확대</button>
   </div>
   <div id="wrap" class="wrap"><canvas id="cv" aria-label="비즈판"></canvas></div>
-  <div id="winPanel" class="winPanel" hidden><b id="wTxt"></b><p id="wMsg" class="wMsg"></p><small id="wGem" class="wGem"></small><div class="row" style="justify-content:center"><button id="wPhoto">내 사진으로</button><button id="wNext" class="pri">다음 클래스</button></div></div>
+  <div id="winPanel" class="winPanel" hidden><b id="wTxt"></b><p id="wMsg" class="wMsg"></p><small id="wGem" class="wGem"></small><div class="row" style="justify-content:center"><button id="wNext" class="pri">다음 클래스</button></div></div>
   <div class="traySec">
     <div id="tray" class="tray"></div>
     <div class="trayFoot"><span id="trayInfo"></span><button id="bPlus" class="mint">애교로 +칸</button></div>
@@ -1397,7 +1397,7 @@ $('bOrig').onclick=()=>setPack('gloss','ppyok','soft','chime','base','기본 비
 $('menuOv').addEventListener('click',e=>{if(e.target.id==='menuOv')$('menuOv').hidden=true});
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
 function renderWin(){const fin=!!(S&&S.finished);$('winPanel').hidden=!fin;document.querySelector('.traySec').hidden=fin;if(fin)bounce($('winPanel'))}
-$('wNext').onclick=()=>$('dNext').onclick();$('wPhoto').onclick=()=>$('dPhoto').onclick();
+$('wNext').onclick=()=>$('dNext').onclick();
 $('dNext').onclick=()=>{$('doneOv').hidden=true;if(S.photo){backToLevels();return}lv++;SFX.magic();startLevel(builtin(),fracFor(lv))};
 $('dPhoto').onclick=()=>{$('doneOv').hidden=true;if(!S.photo){lv++;stash=null}save();openModal()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();agClose()}});
