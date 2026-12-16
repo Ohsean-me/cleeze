@@ -419,7 +419,6 @@ html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slide
     </div>
     <div class="menuCol">
       <button id="bPhoto" class="pri" hidden style="display:none">사진으로 도안 만들기</button>
-      <button id="bBack" class="mint" hidden>클래스 도안으로 돌아가기</button>
       <button id="bInstall" hidden>PC 앱으로 설치</button>
       <button id="menuClose" hidden style="display:none">닫기</button>
     </div>
@@ -1475,7 +1474,6 @@ const drop=$('drop');['dragenter','dragover'].forEach(t=>drop.addEventListener(t
 $('mCancel').onclick=()=>{SFX.ui();closeModal()};
 $('mGo').onclick=()=>{if(!pPat)return;closeModal();$('doneOv').hidden=true;SFX.magic();if(S&&!S.photo&&!S.finished)stash=S;startLevel(pPat,+$('rH').value);S.photo=true;save()};
 function backToLevels(){sel=null;anims.clear();view.z=1;view.x=view.y=0;if(stash){S=stash;stash=null;compact();save();renderAll()}else startLevel(builtin(),fracFor(lv));SFX.magic();toast(`${S.name} 이어서 하자!`)}
-$('bBack').onclick=()=>{$('menuOv').hidden=true;backToLevels()};
 $('bPhoto').onclick=()=>{$('menuOv').hidden=true;openModal()};
 // sound pickers: tapping one plays it (4 quick beads, or the finish sound) and keeps it
 function renderSnds(){if($('cur-styles'))setTimeout(renderMenuCur);
@@ -1549,7 +1547,7 @@ $('pkLift').onclick=()=>{ac();if(!pkHas('lift'))return pkLockMsg();(SFX['l_'+PK.
 $('pkSeaOld').onchange=e=>{seaOld=e.target.checked;sprites.clear();urls.clear();save();SFX.ui();pkDraw();renderTray();drawBoard()};
 $('pkPlay').onclick=()=>{ac();pkT0=performance.now();(SFX['l_'+PK.lift]||SFX.l_soft)(4);const kc=isKC(PK.style);for(let i=0;i<6;i++)(SFX['p_'+PK.put]||SFX.ppyok)(.25+i*.13+(kc?.06:.03),i%2);(SFX['d_'+PK.done]||SFX.d_chime)(.25+6*.13+.2);pkDraw()};
 $('pkOk').onclick=()=>{style=PK.style;sndPut=PK.put;sndDone=PK.done;if(!BUNDLE[famOf(style)].lift)sndLift=PK.lift;sndMem[style]={put:PK.put,done:PK.done,lift:PK.lift};save();renderStyles();renderTray();drawBoard();SFX.ui();$('menuOv').hidden=true;toast(`${(STYLES.find(x=>x[0]===style)||[,''])[1]}(으)로 바꿨어!`)};
-$('bMenu').onclick=()=>{SFX.ui();renderStyles();pkInit();$('bBack').hidden=!(S&&S.photo);$('menuOv').hidden=false};
+$('bMenu').onclick=()=>{SFX.ui();renderStyles();pkInit();$('menuOv').hidden=false};
 $('menuClose').onclick=()=>{SFX.ui();$('menuOv').hidden=true};
 {let armed=0;
 $('bCode').onclick=()=>{SFX.ui();$('codeOut').value=makeCode();$('codeIn').value='';armed=0;$('codeLoad').textContent='불러오기';$('menuOv').hidden=true;$('codeOv').hidden=false};
