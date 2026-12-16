@@ -847,9 +847,11 @@ sea:(g,x,y,r,c)=>{
    const N=26,P=[...Array(N)].map((_,k)=>{const a=k*2*Math.PI/N,w=Math.abs(Math.sin(k*12.9898+3.1)*43758.5453)%1,q=r*(.93+.07*w);return[x+Math.cos(a)*q,y+Math.sin(a)*q]});
    const path=()=>{g.beginPath();P.forEach((p,i)=>{const n=P[(i+1)%N],m=[(p[0]+n[0])/2,(p[1]+n[1])/2];i?g.quadraticCurveTo(p[0],p[1],m[0],m[1]):g.moveTo(m[0],m[1])});const p=P[0],n=P[1];g.quadraticCurveTo(p[0],p[1],(p[0]+n[0])/2,(p[1]+n[1])/2);g.closePath()};
    g.save();g.translate(0,r*.07);path();g.fillStyle=rgba(sh(c,-.3).startsWith('rgb')?'#7a6a80':'#000000',.25);g.fill();g.restore();
-   path();g.fillStyle=mix(c,'#ffffff',.35);g.fill();
-   g.save();path();g.clip();let s=7;const R2=()=>(s=s*16807%2147483647)/2147483647;for(let k=0;k<40;k++){g.fillStyle=`rgba(255,255,255,${.08+R2()*.12})`;g.beginPath();g.arc(x+(R2()-.5)*2*r,y+(R2()-.5)*2*r,r*(.04+R2()*.06),0,7);g.fill()}
-   const gr=g.createLinearGradient(x,y-r,x,y+r);gr.addColorStop(0,'rgba(255,255,255,.35)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r);g.restore()},
+   // body in the bead's own colour (user 12-17: it was washed out and didn't match the board colour); frost only as a faint fleck and edge
+   const SV=window.__seaV||'A',lt=SV==='C'?.12:0;path();g.fillStyle=lt?mix(c,'#ffffff',lt):c;g.fill();
+   g.save();path();g.clip();let s=7;const R2=()=>(s=s*16807%2147483647)/2147483647;const fa=SV==='B'?.06:.1;for(let k=0;k<40;k++){g.fillStyle=`rgba(255,255,255,${fa*.6+R2()*fa})`;g.beginPath();g.arc(x+(R2()-.5)*2*r,y+(R2()-.5)*2*r,r*(.04+R2()*.06),0,7);g.fill()}
+   if(SV==='B'){g.strokeStyle='rgba(255,255,255,.45)';g.lineWidth=r*.22;path();g.stroke()}
+   const gr=g.createLinearGradient(x,y-r,x,y+r);gr.addColorStop(0,'rgba(255,255,255,.22)');gr.addColorStop(.5,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r);g.restore()},
 kcp:(g,x,y,r,c)=>{ // classic custard flan: body in colour, caramel cap with drips, plate shadow
  const a=r*.95;g.fillStyle='rgba(120,60,40,.18)';g.beginPath();g.ellipse(x,y+a*.86,a*1.0,a*.2,0,0,7);g.fill();
  flan(g,x,y+a*.1,a,a*.62,a*.95,a*1.5,a*.22);const gr=g.createLinearGradient(x-a,0,x+a,0);gr.addColorStop(0,sh(c,.25));gr.addColorStop(.6,c);gr.addColorStop(1,sh(c,-.15));g.fillStyle=gr;g.fill();
