@@ -1111,15 +1111,16 @@ function win(){
   if(S.finished)return;S.finished=true;zoomHome(); // the finished picture comes back to full size (user 12-15)
  confetti();done++;
   if(S.photo&&!S.secret)addToCollection(); // every finished photo board is kept in the collection
-  gems+=10; // every finished board pays 10 gems for the gacha
+  // every finished board pays 10 gems; a legendary (secret) picture pays 100 the first time you finish it (user 12-16)
+  const legSec=S.secret?SECRETS.findIndex(P=>P.name===(S.name||'').split(' · ').pop()):-1,legFirst=legSec>=0&&!clearedSt['s'+legSec],pay=legFirst?100:10;gems+=pay;
   if(!S.photo&&!cleared.includes(lv))cleared.push(lv);
   if(!S.photo)clearedSt[lv]=style;const secI=S.secret?SECRETS.findIndex(P=>P.name===(S.name||'').split(' · ').pop()):-1;if(secI>=0)clearedSt['s'+secI]=style;
   const c=document.createElement('canvas');c.style.cssText='width:320px;position:fixed;left:-9999px';document.body.appendChild(c);drawGrid(c,S.w,S.h,S.tgt,false);$('doneImg').src=c.toDataURL();c.remove();
   // the whole picture glows once, then stays on screen to admire; the shelf turns into the "next" panel
   const t0=performance.now();new Set(S.tgt).forEach(c=>{if(c>=0)shines.push({c,t0})});kick();
-  const pn=(S.name||'').split(' · ').pop();$('wTxt').textContent=`${pn} 완료!`;$('wMsg').textContent=S.photo&&!S.secret?'세상에 하나뿐인 내 사진 도안 완성! 진짜 작품이야':(WINMSG[pn]||'한 알 한 알 다 채웠어! 오늘도 멋지게 해냈어');$('wGem').textContent=`💎+10 (지금 ${gems}개)`;$('wNext').textContent=S.photo?'클래스로 돌아가기':'다음 클래스';
+  const pn=(S.name||'').split(' · ').pop();$('wTxt').textContent=`${pn} 완료!`;$('wMsg').textContent=S.photo&&!S.secret?'세상에 하나뿐인 내 사진 도안 완성! 진짜 작품이야':(WINMSG[pn]||'한 알 한 알 다 채웠어! 오늘도 멋지게 해냈어');$('wGem').textContent=`💎+${pay} (지금 ${gems}개)`;$('wNext').textContent=S.photo?'클래스로 돌아가기':'다음 클래스';
   S.finished=true;save();renderWin();
-  if(S.secret)legendWin((S.name||'').split(' · ').pop(),10);
+  if(S.secret)legendWin((S.name||'').split(' · ').pop(),pay);
 }
 // legendary (secret) picture finished: a big rainbow moment, then the gems counting up (user 12-16)
 function legendWin(name,got){const o=$('legOv');$('legName').textContent=name;$('legGemN').textContent='+0';$('legTot').textContent='';o.hidden=false;
