@@ -300,6 +300,35 @@ html[data-shelf=gingham] .traySec{background:#fff}html[data-shelf=gingham] .tray
 .start .lockB{opacity:.75;filter:grayscale(.5)}
 .start .lockB small{display:block;font-size:12px;font-family:"Gothic A1",sans-serif;color:var(--soft)}
 .start .beads{display:flex;gap:6px}
+/* home layout (user 12-17): 액자 6칸 on top (3 recent pictures + photo / class / photo-collection), window with the logo in the middle, start button, capsule machine at the bottom */
+.start{justify-content:space-evenly;gap:0;padding:max(18px,env(safe-area-inset-top)) 16px calc(118px + env(safe-area-inset-bottom))}
+.sFrames{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(7px,2.4vw,12px);width:min(300px,82vw,40vh)}
+.start .sFr{min-width:0;min-height:0;aspect-ratio:1;height:auto;padding:5px;border-radius:6px;background:#fff;border:clamp(4px,1.3vw,6px) solid #d9a373;box-shadow:0 4px 0 #b07a46;display:flex;align-items:center;justify-content:center;overflow:hidden;font-family:Jua,sans-serif;font-size:clamp(12px,3.6vw,15px);line-height:1.25;color:#4b2a3b;word-break:keep-all;text-align:center}
+.start .sFr.t{background:#fff8f0}
+.start .sFr.pic img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.start .sFr.pic.empty{background:light-dark(#fdf3ec,#3a2a35);color:#c9a58a;font-size:22px}
+.start .sFr small{display:block;font-size:.72em;color:var(--soft);font-family:"Gothic A1",sans-serif}
+.start .sFr.lockB{opacity:1;filter:none;color:var(--soft)}
+.sWin{position:relative;width:min(340px,90vw);height:min(176px,24vh);border:7px solid #fff;border-radius:20px;box-shadow:0 0 0 2px light-dark(#f3c6d6,#6a2d55),0 5px 0 light-dark(#f3c6d6,#6a2d55);overflow:hidden;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+.sWin .sky{position:absolute;inset:0}
+.sWin .mull{position:absolute;left:50%;top:0;bottom:0;width:5px;margin-left:-2.5px;background:#fff;opacity:.55}.sWin .mull::after{content:'';position:absolute;left:-400px;right:-400px;top:48%;height:5px;background:#fff}
+.sWin .cur{position:absolute;top:0;width:15%;height:100%;background:repeating-linear-gradient(90deg,#ffc2d8 0 7px,#ffd6e4 7px 14px);z-index:1}.sWin .cur.l{left:0;clip-path:polygon(0 0,100% 0,40% 100%,0 100%)}.sWin .cur.r{right:0;clip-path:polygon(0 0,100% 0,100% 100%,60% 100%)}
+.sWin .sun{position:absolute;width:34px;height:34px;border-radius:50%}
+.sWin .cl{position:absolute;height:14px;border-radius:14px;background:#fff;opacity:.9}.sWin .c1{width:52px;left:14%;top:62%;animation:clMove 9s linear infinite}.sWin .c2{width:36px;left:60%;top:20%;animation:clMove 12s linear infinite reverse}
+@keyframes clMove{50%{translate:18px 0}}
+.sWin .st,.sWin .sn{position:absolute;inset:0;opacity:0}
+.sWin .st{background-image:radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 70% 20%,#fff,transparent),radial-gradient(1px 1px at 45% 70%,#fff,transparent),radial-gradient(1.5px 1.5px at 85% 75%,#fff,transparent),radial-gradient(1px 1px at 30% 85%,#fff,transparent),radial-gradient(1.5px 1.5px at 58% 40%,#fff,transparent);animation:twk 2.4s ease-in-out infinite}
+@keyframes twk{50%{opacity:.5}}
+.sWin .sn{background-image:radial-gradient(3px 3px at 10% 10%,#fff,transparent),radial-gradient(2.5px 2.5px at 40% 30%,#fff,transparent),radial-gradient(3.5px 3.5px at 70% 5%,#fff,transparent),radial-gradient(2.5px 2.5px at 85% 45%,#fff,transparent),radial-gradient(3px 3px at 25% 60%,#fff,transparent),radial-gradient(2.5px 2.5px at 60% 75%,#fff,transparent);background-size:100% 50%;animation:snow 3.5s linear infinite}
+@keyframes snow{to{background-position:0 100%,10px 100%,-8px 100%,6px 100%,-6px 100%,8px 100%}}
+.sWin.am .sky{background:linear-gradient(#bfe4ff,#ffe3c2)}.sWin.am .sun{left:12%;top:58%;background:#ffd27a;box-shadow:0 0 18px #ffc46b}
+.sWin.day .sky{background:linear-gradient(#7cc8ff,#c9ecff)}.sWin.day .sun{left:74%;top:9%;background:#ffe14d;box-shadow:0 0 20px #ffe680}
+.sWin.dusk .sky{background:linear-gradient(#c48cff,#ff9a7a 70%,#ffc58a)}.sWin.dusk .sun{left:70%;top:62%;background:#ff7a59;box-shadow:0 0 18px #ff9a7a}.sWin.dusk .cl{background:#ffd0e0}
+.sWin.night .sky{background:linear-gradient(#1d1838,#3a3a7a)}.sWin.night .sun{left:74%;top:10%;width:26px;height:26px;background:transparent;box-shadow:-8px 5px 0 0 #fff3b0}.sWin.night .st{opacity:1}.sWin.night .cl{opacity:.15}
+.sWin.snow .sky{background:linear-gradient(#9fb2cc,#dfe7f2)}.sWin.snow .sun{opacity:0}.sWin.snow .sn{opacity:1}.sWin.snow .cl{background:#eef2f8}
+.sLogo{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center}
+.sWin h1{font-size:min(66px,15vw,8vh);margin:4px 0 0;text-shadow:0 5px 0 light-dark(#ffc2d8,#6a2d55),0 0 12px #fff,0 0 22px #fff}
+.sWin .beads i{width:min(30px,7vw,4vh)!important;height:min(30px,7vw,4vh)!important}
 .start .beads{position:relative}
 .start .beads i{position:relative;width:34px;height:34px;border-radius:0;background:var(--img) center/112% no-repeat;cursor:pointer;-webkit-tap-highlight-color:transparent} /* logo stays still; tap a bead and it pops and stays popped (user 12-17) */
 .start .beads i.pop{animation:beadPop .32s cubic-bezier(.3,1.6,.5,1) forwards;cursor:default}
@@ -369,13 +398,10 @@ html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slide
 </head>
 <body>
 <div id="startOv" class="start">
-  <div class="beads" id="sBeads"></div>
-  <h1>Cleeze</h1>
+  <div class="sFrames" id="sFrames"><button class="sFr pic" data-k=""></button><button class="sFr pic" data-k=""></button><button class="sFr pic" data-k=""></button><button id="sPhoto" class="sFr t">내 사진<br>도안 만들기</button><button id="sCls" class="sFr t">클래스<br>컬렉션</button><button id="sCol" class="sFr t">사진<br>컬렉션</button></div>
+  <div class="sWin" id="sWin"><div class="sky"><i class="sun"></i><i class="cl c1"></i><i class="cl c2"></i><i class="st"></i><i class="sn"></i></div><i class="mull"></i><i class="cur l"></i><i class="cur r"></i><div class="sLogo"><div class="beads" id="sBeads"></div><h1>Cleeze</h1></div></div>
   <button id="sPlay" class="pri">시작하기</button>
-  <button id="sPhoto">내 사진으로 도안 만들어보기</button>
   <button id="sLv" hidden style="display:none">클래스 고르기</button>
-  <button id="sCls">클래스 컬렉션</button>
-  <button id="sCol">사진 컬렉션</button>
   <button id="sGacha" class="sGa" aria-label="뽑기"><span class="sGaL">뽑기 🍀<span class="gemN">0</span></span><span class="sGaM"><i class="d"><i></i><i></i><i></i><i></i><i></i></i><i class="b"><i class="k"></i></i></span></button>
 </div>
 <div class="app">
@@ -1692,12 +1718,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,.s.b');if
 // start screen: bouncing beads, play / continue, or make one from a photo
 let firstTip=0;
 const PHOTO_LV=100,photoOpen=()=>DEV_UNLOCK||cleared.includes(PHOTO_LV);
-function lockPhoto(){const b=$('sPhoto'),o=photoOpen();b.classList.toggle('lockB',!o);b.innerHTML=o?'내 사진으로 도안 만들어보기':'🔒 내 사진으로 도안 만들어보기<small>Class 100</small>';$('dPhoto').hidden=!o}
-function showStart(){renderGems();lockPhoto();const st=$('startOv');st.hidden=false;st.classList.remove('out');
+function lockPhoto(){const b=$('sPhoto'),o=photoOpen();b.classList.toggle('lockB',!o);b.innerHTML=o?'<span>내 사진<br>도안 만들기</span>':'<span>🔒 내 사진<br>도안<small>Class 100</small></span>';$('dPhoto').hidden=!o}
+// home frames: the three classes finished most recently; window outside follows the phone clock (snow some winter days)
+function homeFrames(){const R=cleared.filter(k=>typeof k==='number').slice(-3).reverse();document.querySelectorAll('#sFrames .sFr.pic').forEach((b,j)=>{const k=R[j];b.dataset.k=k||'';b.classList.toggle('empty',!k);
+  if(!k){b.innerHTML='?';b.setAttribute('aria-label','빈 액자');return}const pi=(k-1)%PICS.length;if(!picThumb[pi]){const P=PICS[pi]();picThumb[pi]=picURL({w:P.w,h:P.h,c:P.cells},110)}b.innerHTML=`<img alt="" src="${picThumb[pi]}">`;b.setAttribute('aria-label',`클래스 ${k} ${PICS[pi]().name}`)})}
+function homeSky(){const d=new Date(),h=d.getHours(),m=d.getMonth(),win=m===11||m<=1,snow=win&&(d.getDate()*7+m)%3===0;$('sWin').className='sWin '+(snow?'snow':h>=5&&h<9?'am':h>=9&&h<17?'day':h>=17&&h<19?'dusk':'night')}
+function showStart(){renderGems();lockPhoto();homeFrames();homeSky();const st=$('startOv');st.hidden=false;st.classList.remove('out');
   $('sBeads').innerHTML=[6,2,12,9,7,5,3].map(c=>`<i data-c="${c}" style="--img:url(${beadURL(c)})"></i>`).join('');
   const started=S&&!S.photo&&leftCount()<S.total;$('sPlay').textContent=S&&S.photo?(S.back?'새 도안 이어하기':S.secret?'전설 도안 이어하기':'사진 도안 이어하기'):started?`이어하기 · 클래스 ${lv}`:`클래스 ${lv} 시작`}
 function hideStart(){ac();SFX.magic();const st=$('startOv');st.classList.add('out');setTimeout(()=>{st.hidden=true;drawBoard()},450);if(firstTip){firstTip=0;setTimeout(()=>toast('비즈를 톡 집어서 선반이나 같은 배경색 빈자리에 놓아줘'),600)}}
-$('sPlay').onclick=hideStart;$('sPhoto').onclick=()=>{if(!photoOpen()){SFX.ui();toast('Class 100을 깨면 열려!');return}hideStart();setTimeout(openModal,300)};
+$('sPlay').onclick=hideStart;document.querySelectorAll('#sFrames .sFr.pic').forEach(b=>b.onclick=()=>{SFX.ui();const k=+b.dataset.k;if(k)showClass('lv',k);else toast('판을 완성하면 여기 걸려!')});$('sPhoto').onclick=()=>{if(!photoOpen()){SFX.ui();toast('Class 100을 깨면 열려!');return}hideStart();setTimeout(openModal,300)};
 // a finished board stays up (with its next-level panel) until the player moves on
 const loaded=load();if(loaded&&savedPvb<PVB){migrateLv(savedPvb);save()}
 if(loaded){compact();renderAll();if(!S.finished&&!leftCount())setTimeout(win,300)}else{startLevel(builtin(),fracFor(lv));firstTip=1}
