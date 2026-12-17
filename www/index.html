@@ -446,7 +446,7 @@ html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slide
       </div>
     </div>
     <div class="menuCol" data-pane="deco" hidden>
-      <button id="bGlow" class="muteBtn" aria-pressed="true"><span>집은 비즈 후광</span><i class="tgl"><b></b><em>ON</em></i></button>
+      <details class="msec" name="menu"><summary><span>집은 비즈 표시</span><small id="cur-held"></small></summary><div id="held" class="snds"></div></details>
       <details class="msec" name="menu"><summary><span>제자리 비즈 표시</span><small id="cur-placed"></small></summary><div id="placed" class="snds"></div></details>
       <details class="msec" name="menu"><summary><span>배경 테마</span><small id="cur-themes"></small></summary><div id="themes" class="snds"></div></details>
       <details class="msec" name="menu"><summary><span>선반 꾸미기</span><small id="cur-shelves"></small></summary><div id="shelves" class="snds"></div></details>
@@ -841,9 +841,9 @@ let shines=[]; // finished colours that glow once: {c, t0}
 let S=null,lv=1,done=0,anims=new Map(),busy=0,hintUntil=0,lastOk=0,combo=0;
 let stash=null; // the level-mode board kept aside while playing a photo board
 (()=>{try{if(localStorage.getItem('cleeze.wipe')!=='1'){Object.keys(localStorage).filter(k=>k.startsWith('cleeze')||k.startsWith('bizkongkong')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('cleeze.wipe','1')}}catch(e){}})(); // one-time full reset to a fresh install (user 12-15)
-function save(){try{localStorage.setItem(KEY,JSON.stringify({pv:PV,S,lv,done,muted,style,stash,sndLift,sndPut,sndDone,gems,owned,theme,shelf,effect,placedLook,hg:heldGlow,cleared,cst:clearedSt,vs:VS,vb:VB,vc:VC,seaOld,glassOld,sm:sndMem,pvb:PVB}))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({pv:PV,S,lv,done,muted,style,stash,sndLift,sndPut,sndDone,gems,owned,theme,shelf,effect,placedLook,hm:heldMode,cleared,cst:clearedSt,vs:VS,vb:VB,vc:VC,seaOld,glassOld,sm:sndMem,pvb:PVB}))}catch(e){}}
 let savedPvb=PVB;
-function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o){savedPvb=o.pvb|0;if(o.vc&&typeof o.vc==='object')VC={...VC,...o.vc};seaOld=!!o.seaOld;glassOld=!!o.glassOld;if(typeof o.hg==='boolean')heldGlow=o.hg;if(o.sm&&typeof o.sm==='object')sndMem=o.sm;if(typeof o.vs==='number')VS=Math.min(1,Math.max(0,o.vs));if(typeof o.vb==='number')VB=Math.min(1,Math.max(0,o.vb))}if(o&&o.S&&o.S.tgt&&o.pv!==PV){ // level list was rebuilt: start levels again from 1, keep gems, prizes and settings
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o){savedPvb=o.pvb|0;if(o.vc&&typeof o.vc==='object')VC={...VC,...o.vc};seaOld=!!o.seaOld;glassOld=!!o.glassOld;if(HELD.some(x=>x[0]===o.hm))heldMode=o.hm;if(o.sm&&typeof o.sm==='object')sndMem=o.sm;if(typeof o.vs==='number')VS=Math.min(1,Math.max(0,o.vs));if(typeof o.vb==='number')VB=Math.min(1,Math.max(0,o.vb))}if(o&&o.S&&o.S.tgt&&o.pv!==PV){ // level list was rebuilt: start levels again from 1, keep gems, prizes and settings
     gems=o.gems|0;owned=Array.isArray(o.owned)?o.owned:[];done=o.done||0;muted=!!o.muted;if(STYLES.some(x=>x[0]===o.style))style=o.style;if(typeof o.theme==='string')theme=o.theme;if(typeof o.shelf==='string')shelf=o.shelf;if(PLACED.some(x=>x[0]===o.placedLook))placedLook=o.placedLook;if(typeof o.effect==='string')effect=o.effect;if(PUTS.some(x=>x[0]===o.sndPut))sndPut=o.sndPut;if(LIFTS.some(x=>x[0]===o.sndLift))sndLift=o.sndLift;if(DONES.some(x=>x[0]===o.sndDone))sndDone=o.sndDone;
     lv=1;cleared=[];clearedSt={};stash=null;S=null;return false}
   if(o&&o.S&&o.S.tgt){S=o.S;lv=o.lv||1;done=o.done||0;muted=!!o.muted;stash=o.stash&&o.stash.tgt?o.stash:null;if(STYLES.some(x=>x[0]===o.style))style=o.style;gems=o.gems|0;owned=Array.isArray(o.owned)?o.owned:[];if(typeof o.theme==='string')theme=o.theme;if(typeof o.shelf==='string')shelf=o.shelf;clearedSt=o.cst&&typeof o.cst==='object'?o.cst:{};cleared=Array.isArray(o.cleared)?o.cleared:Array.from({length:Math.max(0,(o.lv||1)-1)},(_,k)=>k+1);if(PLACED.some(x=>x[0]===o.placedLook))placedLook=o.placedLook;if(typeof o.effect==='string')effect=o.effect;if(PUTS.some(x=>x[0]===o.sndPut))sndPut=o.sndPut;if(LIFTS.some(x=>x[0]===o.sndLift))sndLift=o.sndLift;if(DONES.some(x=>x[0]===o.sndDone))sndDone=o.sndDone;return true}}catch(e){}return false}
@@ -1136,7 +1136,8 @@ function paintBead0(g,m,r,hex,st){r*=BSZ[st]||1;
 }
 // beads already in their right spot are drawn plainer so the ones still to move stand out
 let placedLook='noshadow';
-let heldGlow=true; /* soft breathing glow behind a picked-up group on the board (user 12-18 pick 5) */
+const HELD=[['white','하얀 빛 테두리'],['pink','진한 후광'],['float','둥실 띄우기'],['dim','주변 살짝 어둡게'],['fade','나머지 흐리게'],['cream','크림 받침'],['off','기본']]; /* how a picked-up group on the board stands out (user 12-18) */
+let heldMode='white';
 // menu preview of a placed-bead look (user 12-17): left two beads in their spots with this look, right one ordinary bead not in place
 function placedPrev(look){const C=32,c=document.createElement('canvas'),R=Math.round(C*.43),dpr=2;c.width=3*C*dpr;c.height=C*dpr;const g=c.getContext('2d');g.scale(dpr,dpr);const ci=[6,9,13],keep=placedLook;placedLook=look;
   ci.forEach((k,i)=>{g.fillStyle=BGC[k];g.fillRect(i*C,0,C,C);const sp=i<2?placedSprite(k,R*dpr):sprite(2,R*dpr),sz=sp.width/dpr;g.drawImage(sp,i*C+C/2-sz/2,C/2-sz/2,sz,sz)});placedLook=keep;return c.toDataURL()}
@@ -1170,8 +1171,11 @@ function drawGrid(canvas,w,h,cells,live){
     for(let y=0;y<h;y++){const Y0=ey(y),Y1=ey(y+1);if(Y1<0||Y0>canvas.height)continue;let x=0;while(x<w){const k=bg[y*w+x];let e=x+1;while(e<w&&bg[y*w+e]===k)e++;if(k>=0){g.fillStyle=BGC[k];g.fillRect(ex(x),Y0,ex(e)-ex(x),Y1-Y0)}x=e}}}
   g.setTransform(dpr,0,0,dpr,0,0);
   const selSet=live&&sel&&sel.src==='board'?new Set(sel.idx):null,r=c*.43,rs=Math.round(r*dpr),now=performance.now(),peg=css('--peg'),tw=live&&now<hintUntil;
-  if(selSet&&heldGlow)drawHeldGlow(g,selSet,w,c,vx,vy,now,dpr);
+  const hm=selSet?heldMode:'off';
+  for(const pass of selSet?[0,1]:[0]){
+  if(pass===1)drawHeld(g,selSet,w,c,vx,vy,now,dpr,hm);else if(hm==='fade')g.globalAlpha=.45;
   for(let i=0;i<cells.length;i++){
+    if(selSet&&(pass===0)===selSet.has(i))continue;
     const x=i%w,y=i/w|0,cx=Math.round((vx+x*c+c/2)*dpr)/dpr,cy=Math.round((vy+y*c+c/2)*dpr)/dpr,ci=cells[i],an=live&&anims.get(i);
     if(cx<-c||cy<-c||cx>W+c||cy>H+c)continue;
     if((live?S.tgt[i]:ci)<0)continue; // void: not part of the picture
@@ -1186,7 +1190,7 @@ function drawGrid(canvas,w,h,cells,live){
       if(isKC(style)){drawSwitch(g,X,cy,r,k);continue}g.fillStyle=SOCK[k];holePath(g,X,cy,r*1.02);g.fill(); // hole has the same shape as the bead style in use
       g.fillStyle=BGC[k];g.globalAlpha=.55;holePath(g,X,cy+c*.035,r*.86);g.fill();g.globalAlpha=1;continue}
     if(an&&an.type==='pop'&&isKC(style)){const t=(now-an.t0)/(an.d||300);if(t>=0&&t<.75)drawSwitch(g,cx,cy,r,live?S.tgt[i]:ci,t<.3?0:t<.55?(t-.3)/.25:Math.max(0,1-(t-.55)/.2))}
-    let oy=0;if(live&&selSet&&selSet.has(i)){const p=Math.min(1,(now-(sel.t0||0))/380),b=1+2.7*(p-1)**3+1.7*(p-1)**2;sc*=1+.16*b;oy=-c*.1*b;g.fillStyle='rgba(60,20,45,.22)';g.beginPath();g.ellipse(cx,cy+c*.2,r*.8,r*.35,0,0,7);g.fill()}
+    let oy=0;if(live&&selSet&&selSet.has(i)){const p=Math.min(1,(now-(sel.t0||0))/380),b=1+2.7*(p-1)**3+1.7*(p-1)**2;const fl=hm==='float';sc*=1+(fl?.26:.16)*b;oy=-c*(fl?.28:.1)*b;if(!fl){g.fillStyle='rgba(60,20,45,.22)';g.beginPath();g.ellipse(cx,cy+c*.2,r*.8,r*.35,0,0,7);g.fill()}}
     const sp=live&&placedLook!=='off'&&ci===S.tgt[i]&&!(an&&an.type==='pop')?placedSprite(ci,rs):sprite(ci,rs),sz=sp.width/dpr*sc,dw=sz*kx,dh=sz*ky;if(pw){const n=8,sw=sp.width,shh=sp.height,y0=cy+sz/2-dh+oy+kd;for(let q=0;q<n;q++){const h=1-(q+.5)/n,dx=pw*c*Math.sin(pt-h*2.2)*h*1.6;g.drawImage(sp,0,shh*q/n,sw,shh/n,cx-dw/2+ox+dx,y0+dh*q/n,dw,dh/n+.6)}}else g.drawImage(sp,cx-dw/2+ox,cy+sz/2-dh+oy+kd,dw,dh);
     if(live&&shines.length)for(const sh of shines){if(S.tgt[i]!==sh.c)continue;const t=(now-sh.t0-(x+y)*22)/520;if(t<=0||t>=1)continue;const a=Math.sin(t*Math.PI);
       const gr=g.createRadialGradient(cx,cy,0,cx,cy,c*.75);gr.addColorStop(0,`rgba(255,255,255,${.85*a})`);gr.addColorStop(.6,`rgba(255,250,220,${.35*a})`);gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(cx-c,cy-c,c*2,c*2);
@@ -1194,12 +1198,19 @@ function drawGrid(canvas,w,h,cells,live){
     if(tw&&cells[i]!==S.tgt[i]){const a=.5+.5*Math.sin(now/120+i);g.fillStyle=`rgba(255,255,255,${.85*a})`;g.beginPath();const s=c*.32*a+1;g.moveTo(cx,cy-s);g.lineTo(cx+s*.25,cy-s*.25);g.lineTo(cx+s,cy);g.lineTo(cx+s*.25,cy+s*.25);g.lineTo(cx,cy+s);g.lineTo(cx-s*.25,cy+s*.25);g.lineTo(cx-s,cy);g.lineTo(cx-s*.25,cy-s*.25);g.fill()}
     if(an&&an.type==='pop'&&!isKC(style)){const t=(now-an.t0)/480;if(t>0&&t<1){g.fillStyle=PAL[ci][1];g.globalAlpha=1-t;for(let k=0;k<6;k++){const a=k/6*Math.PI*2+.3,d=c*(.5+t*.7);g.beginPath();g.arc(cx+Math.cos(a)*d,cy+Math.sin(a)*d,c*.08*(1-t)+.5,0,7);g.fill()}g.globalAlpha=1}}
   }
+  g.globalAlpha=1}
 }
 let hgCv=null;
-function drawHeldGlow(g,set,w,c,vx,vy,now,dpr){const W=g.canvas.width,H=g.canvas.height;if(!hgCv)hgCv=document.createElement('canvas');if(hgCv.width!==W||hgCv.height!==H){hgCv.width=W;hgCv.height=H}
-  const q=hgCv.getContext('2d');q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,W,H);q.setTransform(dpr,0,0,dpr,0,0);q.fillStyle='#ffa3c8';const p=Math.min(1,(now-(sel.t0||0))/380),R=c*.78+1.5,oy=-c*.1*p;
-  for(const i of set){const x=i%w,y=i/w|0;q.beginPath();q.arc(vx+x*c+c/2,vy+y*c+c/2+oy,R,0,7);q.fill()}
-  g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=(.55+.35*Math.sin(now/650))*p;g.filter=`blur(${Math.max(3,c*.58*dpr).toFixed(1)}px)`;g.drawImage(hgCv,0,0);g.filter='none';g.restore()}
+function hgBlob(set,w,c,vx,vy,oy,R,col,W,H,dpr){if(!hgCv)hgCv=document.createElement('canvas');if(hgCv.width!==W||hgCv.height!==H){hgCv.width=W;hgCv.height=H}const q=hgCv.getContext('2d');q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,W,H);q.setTransform(dpr,0,0,dpr,0,0);q.fillStyle=col;for(const i of set){const x=i%w,y=i/w|0;q.beginPath();q.arc(vx+x*c+c/2,vy+y*c+c/2+oy,R,0,7);q.fill()}return hgCv}
+let hgCv2=null;
+function drawHeld(g,set,w,c,vx,vy,now,dpr,hm){if(hm==='off'||hm==='fade')return;const W=g.canvas.width,H=g.canvas.height,p=Math.min(1,(now-(sel.t0||0))/380),u=c*dpr/28,bl=v=>`blur(${Math.max(1,v*u).toFixed(1)}px)`,B=(oy,R,col)=>hgBlob(set,w,c,vx,vy,oy,R,col,W,H,dpr);
+  g.save();g.setTransform(1,0,0,1,0,0);
+  if(hm==='white'){if(!hgCv2)hgCv2=document.createElement('canvas');if(hgCv2.width!==W||hgCv2.height!==H){hgCv2.width=W;hgCv2.height=H}const q=hgCv2.getContext('2d');q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,W,H);const b=B(-c*.1*p,c*.74,'#fff');q.filter=bl(4);q.drawImage(b,0,0);q.drawImage(b,0,0);q.filter='none';g.globalAlpha=p;g.drawImage(hgCv2,0,0);g.drawImage(hgCv2,0,0);g.drawImage(hgCv2,0,0)}
+  else if(hm==='pink'){g.globalAlpha=.95*p;g.filter=bl(9);g.drawImage(B(-c*.1*p,c*.95,'#ff7fb2'),0,0);g.globalAlpha=p;g.filter=bl(3);g.drawImage(B(-c*.1*p,c*.66,'#fff'),0,0)}
+  else if(hm==='float'){g.globalAlpha=.45*p;g.filter=bl(5);g.drawImage(B(c*.25,c*.62,'#3c142d'),0,0)}
+  else if(hm==='dim'){if(!hgCv2)hgCv2=document.createElement('canvas');if(hgCv2.width!==W||hgCv2.height!==H){hgCv2.width=W;hgCv2.height=H}const q=hgCv2.getContext('2d');q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-over';q.clearRect(0,0,W,H);q.fillStyle='rgba(40,20,40,.34)';q.fillRect(0,0,W,H);q.globalCompositeOperation='destination-out';q.filter=bl(6);q.drawImage(B(0,c*.8,'#000'),0,0);q.filter='none';q.globalCompositeOperation='source-over';g.globalAlpha=p;g.drawImage(hgCv2,0,0)}
+  else if(hm==='cream'){g.globalAlpha=p;g.shadowColor='rgba(90,40,70,.28)';g.shadowBlur=10*u;g.shadowOffsetY=3*u;g.drawImage(B(-c*.1*p,c*.78,'#fff8ef'),0,0)}
+  g.filter='none';g.restore()}
 // the board canvas fills the whole play area (top bar to shelf), so zooming in uses the full screen, not just the picture's box
 let baseC=10;
 function drawSwitch(g,x,y,r,k,p=0){const a=r*.8,q=a*.22,dy=a*.14*p,sy=1-.1*p; // p: 0 = up, 1 = pushed down by a keycap
@@ -1211,7 +1222,7 @@ function drawSwitch(g,x,y,r,k,p=0){const a=r*.8,q=a*.22,dy=a*.14*p,sy=1-.1*p; //
 function fit(){const W=Math.floor(wrap.clientWidth),H=Math.floor(wrap.clientHeight);if(!W||!H)return;baseC=Math.min(W/S.w,H/S.h);if(cv.style.width!==W+'px'||cv.style.height!==H+'px'){cv.style.width=W+'px';cv.style.height=H+'px'} /* height too: the shelf growing to 6 rows shrinks the board area (bug 12-17: board covered the shelf) */clampView()}
 function drawBoard(){if(S)fit();if(S)drawGrid(cv,S.w,S.h,peek?S.tgt:S.cur,!peek)}
 let looping=false;
-function loop(){const now=performance.now();shines=shines.filter(sh=>now-sh.t0<(S?(S.w+S.h)*22:0)+600);for(const[k,a]of anims)if(now-a.t0>(a.d||300)+300)anims.delete(k);drawBoard();if(anims.size||shines.length||now<hintUntil||(sel&&now-(sel.t0||0)<420)||(sel&&sel.src==='board'&&heldGlow))requestAnimationFrame(loop);else looping=false}
+function loop(){const now=performance.now();shines=shines.filter(sh=>now-sh.t0<(S?(S.w+S.h)*22:0)+600);for(const[k,a]of anims)if(now-a.t0>(a.d||300)+300)anims.delete(k);drawBoard();if(anims.size||shines.length||now<hintUntil||(sel&&now-(sel.t0||0)<420))requestAnimationFrame(loop);else looping=false}
 function kick(){if(!looping){looping=true;requestAnimationFrame(loop)}}
 
 /* ---------- tray render ---------- */
@@ -1230,7 +1241,7 @@ function renderTray(arrive){
 }
 function bounce(el){if(!el)return;el.classList.remove('boing');void el.offsetWidth;el.classList.add('boing')}
 function renderStat(){let n=0,ok=0;for(let i=0;i<S.tgt.length;i++)if(S.tgt[i]>=0){n++;if(S.cur[i]===S.tgt[i])ok++}const t=`${ok}/${n}`,e=$('sLeft'); /* placed right / all beads (user 12-18) */$('sName').textContent=S.name;if(e.textContent!==t){e.textContent=t;bounce(e)}}
-function renderAll(){renderVol();if($("winPanel"))renderWin();renderTray();renderStat();drawBoard();kick();$('bMute').setAttribute('aria-pressed',!muted);$('bMute').querySelector('em').textContent=muted?'OFF':'ON';$('bGlow').setAttribute('aria-pressed',heldGlow);$('bGlow').querySelector('em').textContent=heldGlow?'ON':'OFF'}
+function renderAll(){renderVol();if($("winPanel"))renderWin();renderTray();renderStat();drawBoard();kick();$('bMute').setAttribute('aria-pressed',!muted);$('bMute').querySelector('em').textContent=muted?'OFF':'ON'}
 let tT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),2200)}
 
 /* ---------- flying beads ---------- */
@@ -1586,7 +1597,6 @@ $('sCls').onclick=()=>{ac();SFX.ui();openClasses()};
 $('bPlus').onclick=()=>{if(S.tray.length>=MAX)return;SFX.ui();agOpen()};
 const pk=v=>{peek=v;drawBoard()};
 $('bMute').onclick=()=>{muted=!muted;save();renderAll();SFX.ui()};
-$('bGlow').onclick=()=>{heldGlow=!heldGlow;save();renderAll();SFX.ui()};
 function renderVC(){document.querySelectorAll('.vcR').forEach(r=>{r.value=Math.round(VC[r.dataset.k]*100)});document.querySelectorAll('.vcV').forEach(b=>{b.textContent=Math.round(VC[b.dataset.k]*100)+'%'})}
 function renderVol(){renderVC();$('volS').value=Math.round(VS*100);$('volB').value=Math.round(VB*100);$('volSv').textContent=Math.round(VS*100)+'%';$('volBv').textContent=Math.round(VB*100)+'%'}
 let volT=0;const volTry=f=>{clearTimeout(volT);volT=setTimeout(f,120)};
@@ -1625,12 +1635,14 @@ function renderSnds(){if($('cur-styles'))setTimeout(renderMenuCur);
   $('shelves').querySelectorAll('button:not([data-lk])').forEach(b=>b.onclick=()=>{shelf=b.dataset.k;applyTheme();save();renderSnds();SFX.ui()});
   $('effects').querySelectorAll('button:not([data-lk])').forEach(b=>b.onclick=()=>{effect=b.dataset.k;save();renderSnds();confetti()});
   $('placed').innerHTML=PLACED.map(([k,n])=>`<button data-k="${k}" class="plB ${k===placedLook?'on':''}"><img alt="" src="${placedPrev(k)}">${n}</button>`).join('');
+  $('held').innerHTML=HELD.map(([k,n])=>`<button data-k="${k}" class="${k===heldMode?'on':''}">${n}</button>`).join('');
+  $('held').querySelectorAll('button').forEach(b=>b.onclick=()=>{heldMode=b.dataset.k;save();renderSnds();drawBoard();SFX.ui()});
   $('placed').querySelectorAll('button').forEach(b=>b.onclick=()=>{placedLook=b.dataset.k;save();renderSnds();drawBoard();SFX.ui()});
   $('themes').querySelectorAll('button:not([data-lk])').forEach(b=>b.onclick=()=>{theme=b.dataset.k;applyTheme();save();renderSnds();SFX.ui()});
   $('sndPut').querySelectorAll('button').forEach(b=>b.onclick=()=>{ac();sndPut=b.dataset.k;save();renderSnds();for(let i=0;i<4;i++)SFX.put(i*.09)});
   $('sndDone').querySelectorAll('button').forEach(b=>b.onclick=()=>{ac();sndDone=b.dataset.k;save();renderSnds();SFX.done()})}
 function renderMenuCur(){const nm=(L,k)=>(L.find(x=>x[0]===k)||[,''])[1];
-  $('cur-styles').textContent=nm(STYLES,style);$('cur-placed').textContent=nm(PLACED,placedLook);$('cur-themes').textContent=nm(THEMES,theme);$('cur-shelves').textContent=nm(SHELVES,shelf);
+  $('cur-styles').textContent=nm(STYLES,style);$('cur-placed').textContent=nm(PLACED,placedLook);$('cur-held').textContent=nm(HELD,heldMode);$('cur-themes').textContent=nm(THEMES,theme);$('cur-shelves').textContent=nm(SHELVES,shelf);
   $('cur-effects').textContent=nm(EFFECTS,effect);$('cur-sndLift').textContent=nm(LIFTS,sndLift);$('cur-sndPut').textContent=nm(PUTS,effPut());$('cur-sndDone').textContent=nm(DONES,effDone())}
 function renderStyles(){renderSnds();renderMenuCur();const box=$('styles'),ls=STYLES.filter(([k])=>!has(k)).length;
   box.innerHTML=Object.keys(FAM).map(f=>{const L=STYLES.filter(x=>x[2]===f&&has(x[0]));return L.length?`<p class="famH">${FAM[f]}${f==='n'?'':' <small>특수비즈</small>'}</p>`+L.map(([k,n])=>`<button data-st="${k}" class="${k===style?'on':''}"><canvas width="144" height="52"></canvas>${n}</button>`).join(''):''}).join('')+(ls?`<span class="lockHint">🔒 ${ls}개는 뽑기에서</span>`:'');
