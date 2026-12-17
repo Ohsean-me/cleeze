@@ -349,6 +349,7 @@ html[data-shelf=gingham] .traySec{background:#fff}html[data-shelf=gingham] .tray
 .tray.shake{animation:tsh .35s}
 @keyframes tsh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .fly{position:fixed;left:0;top:0;border-radius:50%;z-index:15;pointer-events:none;background:var(--img) center/112% no-repeat;transition:transform .32s cubic-bezier(.4,.1,.3,1)}
+.ic{width:1.2em;height:1.2em;vertical-align:-.24em;display:inline-block;flex:none}
 #toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-160%) scale(.8);background:var(--ink);color:var(--panel);padding:10px 18px;border-radius:999px;font-family:Jua,sans-serif;font-size:17px;transition:transform .5s cubic-bezier(.34,1.8,.5,1);z-index:30;max-width:92vw;text-align:center}
 #toast{left:0;top:62px;transform:translateX(calc(-100% - 30px));visibility:hidden;border-radius:0 999px 999px 0;padding:10px 20px 10px 16px;text-align:left;max-width:calc(100vw - 30px);transition:transform .5s cubic-bezier(.34,1.45,.5,1),visibility 0s .5s}
 #toast.show{transform:translateX(0);visibility:visible;transition:transform .5s cubic-bezier(.34,1.45,.5,1),visibility 0s}
@@ -567,6 +568,48 @@ const BASE_N=PAL.length;PAL.push(...PAL.slice(0,BASE_N).map(([n,h])=>['파스텔
 const PVB=Math.max(0,...(window.CLEEZE_PATTERNS||[]).map(p=>p.pa?p.v|0:0)); // newest pastel batch in this build
 const PV=4,KEY='bizkongkong.v3',BASE=48,SPARE=0,MAX=72;
 const $=id=>document.getElementById(id);
+/* Cleeze icons: hand-drawn SVG, 3 styles (a sticker / b one-colour / c bead gloss) */
+const ICC={g:'#5cc66c',y:'#ffc93f',gr:'#b9b2cc',p:'#b48af0',br:'#c98b5c',o:'#ffa24a',pk:'#ff88b4',bl:'#7ac7f6',w:'#ffe4ee',cy:'#5fd0ee',sh:'#ffb197',lg:'#b47a48',lr:'#e7bf8c',pu:'#ffd66a',cr:'#a65f2c',ct:'#ffb25c',kc:'#d6cdf2',kt:'#fbf9ff',pl:'#e6e1f1'};
+const ICO=(x,y,r)=>`M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`;
+const ICLEAF='M12 11.6C10.1 10.3 7.9 8.7 8.1 6.4 8.3 4.5 10.4 3.9 11.4 5.2L12 6 12.6 5.2C13.6 3.9 15.7 4.5 15.9 6.4 16.1 8.7 13.9 10.3 12 11.6Z';
+const ICSTAR=(x,y,r)=>{const q=r*.28;return`M${x} ${y-r}C${x+q*.6} ${y-q} ${x+q} ${y-q*.6} ${x+r} ${y}C${x+q} ${y+q*.6} ${x+q*.6} ${y+q} ${x} ${y+r}C${x-q*.6} ${y+q} ${x-q} ${y+q*.6} ${x-r} ${y}C${x-q} ${y-q*.6} ${x-q*.6} ${y-q} ${x} ${y-r}Z`};
+/* parts: [kind, d, colour, transform/strokeWidth]  f=fill shape, s=thick stroke, k=dark detail, l=detail line, h=white shine */
+const ICONS={
+  clover:[['s','M12.4 12.6Q13.6 17.2 17.4 20.2','g',2.2],['f',ICLEAF,'g'],['f',ICLEAF,'g','rotate(90 12 12)'],['f',ICLEAF,'g','rotate(180 12 12)'],['f',ICLEAF,'g','rotate(270 12 12)'],['h','M9.4 6.5c.2-1 1-1.4 1.6-.8-.5.2-1 .5-1.6.8Z']],
+  lock:[['s','M8 11.5V8.2a4 4 0 0 1 8 0v3.3','gr',2.6],['f','M5.6 11h12.8a1.6 1.6 0 0 1 1.6 1.6v6.2a2.2 2.2 0 0 1-2.2 2.2H6.2A2.2 2.2 0 0 1 4 18.8v-6.2A1.6 1.6 0 0 1 5.6 11Z','y'],['k','M12 13.9a1.5 1.5 0 0 1 .75 2.8V18.6h-1.5v-1.9A1.5 1.5 0 0 1 12 13.9Z'],['h','M6.2 12.6h2.6a.6.6 0 0 1 0 1.2H6.2a.6.6 0 0 1 0-1.2Z']],
+  ball:[['f',ICO(12,10.2,7.2),'p'],['f','M7.2 16.2h9.6l1.6 3.6a1 1 0 0 1-.9 1.4H6.5a1 1 0 0 1-.9-1.4Z','br'],['h',ICSTAR(9.6,8.2,2.2)],['h',ICSTAR(14.6,11.6,1.2)],['h','M7.6 9.4a4.6 4.6 0 0 1 2.2-3.6c-.4 1.3-1 2.5-2.2 3.6Z']],
+  party:[['f','M3.6 20.6 7.9 9.2l7 7Z','o'],['l','M6 14.6l3.6 3.6M7.4 11.2l5.6 5.6'],['f',ICO(17.2,5.2,1.5),'pk'],['f','M19.6 10.6l1.9.5-.5 1.9-1.9-.5Z','bl'],['f',ICSTAR(12.4,4,2.2),'y'],['s','M11.4 10.4q.8-2.6 3.2-2.8M13.8 12.8q2.4-.6 3.4.8','pk',1.6]],
+  flower:[...[0,1,2,3,4].map(k=>{const a=(-90+72*k)*Math.PI/180;return['f',ICO(+(12+4.4*Math.cos(a)).toFixed(2),+(12.2+4.4*Math.sin(a)).toFixed(2),3.5),'pk']}),['f',ICO(12,12.2,2.8),'y'],['h','M10.2 5.6a1.6 1.6 0 0 1 1.6-1.2c-.4.6-1 1-1.6 1.2Z']],
+  spark:[['f',ICSTAR(11,12.6,8.6),'y'],['f',ICSTAR(19,5,3),'y'],['h','M9.6 9.4c.5-1.3.8-2.6 1-3.8.2 1.4-.3 2.8-1 3.8Z']],
+  note:[['f','M9.6 6.4 18.4 4v11.4a2.7 2.2 0 1 1-1.8-2.1V7.6L11.4 9V17.6a2.7 2.2 0 1 1-1.8-2.1Z','p'],['h','M5.9 16.6a1.4 1 -20 0 1 1.7-.7c-.6.3-1.1.5-1.7.7Z']],
+  mallow:[['f','M5 8.4C5 6.3 8.1 5.2 12 5.2s7 1.1 7 3.2v7.2c0 2.1-3.1 3.2-7 3.2s-7-1.1-7-3.2Z','w'],['l','M5 8.4c0 2.1 3.1 3.2 7 3.2s7-1.1 7-3.2'],['h','M7 13.4c0-.6.3-1 .6-1v3c-.3 0-.6-.5-.6-2Z']],
+  gem:[['f','M7 4.6h10l3.6 5L12 20.6 3.4 9.6Z','cy'],['l','M3.4 9.6h17.2M9.2 4.6 7.8 9.6 12 20.6 16.2 9.6 14.8 4.6'],['h','M8.2 5.8h2l-1 3.2H6.6Z']],
+  bubble:[['f',ICO(10.6,13.2,7.2),'bl'],['f',ICO(18.6,5.8,2.8),'bl'],['h','M6.2 11.8a4.8 4.8 0 0 1 3.4-3.8c-.8 1.4-2 2.8-3.4 3.8Z'],['h',ICO(17.7,5,.8)]],
+  shell:[['f','M12 3.8C6.6 3.8 3.4 8.2 4 13.4L9.4 19.2h5.2l5.4-5.8C20.6 8.2 17.4 3.8 12 3.8Z','sh'],['f','M9.4 19.2l-.6 1.8h6.4l-.6-1.8Z','sh'],['l','M12 4.8v14.2M8.4 5.4 10.6 19M15.6 5.4 13.4 19M5.2 9.2 9.6 18.8M18.8 9.2 14.4 18.8']],
+  log:[['f','M12 3.2c4.4-.2 8.6 3.4 8.8 8.4.2 5.2-3.6 9.2-8.6 9.2-4.6.2-8.8-3.4-8.8-8.6C3.2 7.2 7.2 3.4 12 3.2Z','lg'],['f','M12 5.4c3.4 0 6.6 2.6 6.4 6.6-.2 3.8-3 6.6-6.6 6.6-3.6 0-6.4-2.8-6.2-6.6.2-3.8 2.8-6.6 6.4-6.6Z','lr'],['l','M12 8.2c2.2 0 3.8 1.6 3.8 3.8 0 2.4-1.8 4-4 3.8-2.2 0-3.6-1.8-3.6-3.8.2-2.2 1.6-3.8 3.8-3.8ZM11.6 11.2c.8-.2 1.4.4 1.2 1.2-.2.6-1.2.8-1.6.2'],['l','M17.8 7.4l-1.6 1.2']],
+  pudding:[['f','M3 18.4h18v.9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.3Z','pl'],['f','M6.6 9h10.8l1.6 9.4H5Z','pu'],['f','M6.6 9.2Q6.9 5.4 12 5.4t5.4 3.8q-1.4 2-2.9.8-1.3 1.4-2.5 0-1.3 1.4-2.6 0-1.4 1.3-2.8-.8Z','cr'],['h','M8.4 7.4c.4-.8 1.2-1.2 2-1.2-.6.4-1.2.8-2 1.2Z']],
+  cat:[['f','M4.4 5.6 8.2 9Q12 7.8 15.8 9l3.8-3.4.4 7.8c-.2 4-3.4 6.4-8 6.4s-7.8-2.4-8-6.4Z','ct'],['k',ICO(9,13.4,1.1)],['k',ICO(15,13.4,1.1)],['k','M11.1 15.5h1.8l-.9 1Z'],['l','M3.6 14.6l3.4.4M3.8 17l3.2-.8M20.4 14.6l-3.4.4M20.2 17l-3.2-.8'],['h','M6 9.2l.4-1.8 1.2 1.2Z']],
+  key:[['f','M4 7.2a2.6 2.6 0 0 1 2.6-2.6h10.8A2.6 2.6 0 0 1 20 7.2v9.8a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3Z','kc'],['f','M7 5.8h10a1.4 1.4 0 0 1 1.4 1.5l-.6 6.8a1.6 1.6 0 0 1-1.6 1.4H7.8a1.6 1.6 0 0 1-1.6-1.4l-.6-6.8A1.4 1.4 0 0 1 7 5.8Z','kt'],['k','M12 12.6l-2.2-2.1a1.2 1.2 0 0 1 2.2-1.3 1.2 1.2 0 0 1 2.2 1.3Z']]
+};
+const ICDK='#5b3b4c';
+function icShade(c,t){const n=parseInt(c.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,f=v=>Math.round(t>0?v+(255-v)*t:v*(1+t));return'#'+[f(r),f(g),f(b)].map(v=>v.toString(16).padStart(2,'0')).join('')}
+function icDefs(){return'<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'+Object.entries(ICC).map(([k,c])=>`<radialGradient id="icg-${k}" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="${icShade(c,.62)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${icShade(c,-.22)}"/></radialGradient>`).join('')+'</defs></svg>'}
+function ic(n,m){const P=ICONS[n];if(!P)return'';m=m||'a';let s='';for(const[k,d,c,x]of P){const tr=typeof x==='string'?` transform="${x}"`:'',sw=typeof x==='number'?x:2,C=c&&ICC[c];
+  if(k==='f'){if(m==='a')s+=`<path d="${d}"${tr} fill="${C}" stroke="${ICDK}" stroke-width="1.3" stroke-linejoin="round"/>`;else if(m==='b')s+=`<path d="${d}"${tr} fill="currentColor" stroke="#fff" stroke-width="1" stroke-linejoin="round" paint-order="stroke"/>`;else s+=`<path d="${d}"${tr} fill="url(#icg-${c})" stroke="${icShade(C,-.3)}" stroke-width=".6" stroke-linejoin="round"/>`}
+  else if(k==='s'){if(m==='a')s+=`<path d="${d}" fill="none" stroke="${ICDK}" stroke-width="${sw+2.2}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${C}" stroke-width="${sw}" stroke-linecap="round"/>`;else s+=`<path d="${d}" fill="none" stroke="${m==='b'?'currentColor':icShade(C,-.12)}" stroke-width="${sw}" stroke-linecap="round"/>`}
+  else if(k==='k')s+=`<path d="${d}" fill="${m==='b'?'#fff':m==='a'?ICDK:'rgba(60,30,50,.62)'}"/>`;
+  else if(k==='l')s+=`<path d="${d}" fill="none" stroke="${m==='b'?'#fff':m==='a'?ICDK:'rgba(255,255,255,.7)'}" stroke-width="${m==='a'?1:.9}" stroke-linecap="round" stroke-linejoin="round" opacity="${m==='a'?.75:1}"/>`;
+  else if(k==='h'&&m!=='b')s+=`<path d="${d}" fill="#fff" opacity="${m==='c'?.95:.85}"/>`}
+  return`<svg class="ic ic-${m}" viewBox="0 0 24 24" aria-hidden="true">${s}</svg>`}
+/* drawn icons replace emoji everywhere (text nodes are swapped for inline SVG as they appear) */
+const ICMODE='a';
+const EMO={'🍀':'clover','🔒':'lock','🔮':'ball','🎉':'party','🌸':'flower','✨':'spark','✦':'spark','☁️':'mallow','☁':'mallow','💎':'gem','🫧':'bubble','🐚':'shell','🪵':'log','🍮':'pudding','🐱':'cat','⌨️':'key','⌨':'key','♪':'note'};
+const EMOK=Object.keys(EMO).sort((a,b)=>b.length-a.length),EMORX=new RegExp(EMOK.join('|'),'g'),EMOT=new RegExp(EMOK.join('|'));
+function icHTML(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(EMORX,m=>ic(EMO[m],ICMODE))}
+function icNode(t){if(!t.parentNode||!EMOT.test(t.data))return;const pe=t.parentElement;if(pe&&pe.closest('svg,script,style,textarea,title,option,.capTw,.gaFx,.tw'))return;const sp=document.createElement('span');sp.innerHTML=icHTML(t.data);t.replaceWith(...sp.childNodes)}
+function icScan(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),L=[];while(w.nextNode())if(EMOT.test(w.currentNode.data))L.push(w.currentNode);L.forEach(icNode)}
+document.body.insertAdjacentHTML('afterbegin',icDefs());icScan(document.body);
+new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')icNode(m.target);else m.addedNodes.forEach(n=>n.nodeType===3?icNode(n):n.nodeType===1&&icScan(n))}}).observe(document.body,{childList:true,subtree:true,characterData:true});
 const cv=$('cv'),wrap=$('wrap'),trayEl=$('tray');let peek=false;
 
 /* ---------- color ---------- */
