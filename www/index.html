@@ -1022,7 +1022,8 @@ let style='gloss';
 function shade(hex,a){const n=parseInt(hex.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;const t=a<0?0:255,p=Math.abs(a);r=Math.round(r+(t-r)*p);g=Math.round(g+(t-g)*p);b=Math.round(b+(t-b)*p);return`rgb(${r},${g},${b})`}
 // empty-spot outline: octagon for the cut-gem style, round for every other style
 function flan(g,x,y,a,topW,botW,h,q){const t=y-h/2,b=y+h/2;g.beginPath();g.moveTo(x-topW+q,t);g.lineTo(x+topW-q,t);g.quadraticCurveTo(x+topW,t,x+topW+q*.15,t+q);g.lineTo(x+botW,b-q);g.quadraticCurveTo(x+botW,b,x+botW-q,b);g.lineTo(x-botW+q,b);g.quadraticCurveTo(x-botW,b,x-botW,b-q);g.lineTo(x-topW-q*.15,t+q);g.quadraticCurveTo(x-topW,t,x-topW+q,t);g.closePath()}
-function shapePath(g,st,x,y,R){g.beginPath();
+const BSZ={heart:1.12,star:1.06,kcp:1.12,kcpd:1.08,wdlog:1.13}; // designs that looked small next to 동글 광택 (user 12-18)
+function shapePath(g,st,x,y,R){R*=BSZ[st]||1;g.beginPath();
   if(st==='gem'){for(let k=0;k<8;k++){const a=Math.PI/8+k*Math.PI/4;g.lineTo(x+Math.cos(a)*R,y+Math.sin(a)*R)}g.closePath()}
   else if(st==='gems'){const a=R*.92;rrect(g,x-a,y-a,a*2,a*2,R*.34)}
   else if(st==='sea'){g.arc(x,y,R*.97,0,7)}
@@ -1038,7 +1039,7 @@ function shapePath(g,st,x,y,R){g.beginPath();
   else g.arc(x,y,R,0,7)}
 function holePath(g,x,y,R){shapePath(g,style,x,y,R)}
 let NS=false; // true while painting a bead with its shadow left out (beads already in place)
-function paintBead(g,m,r,hex,st){
+function paintBead(g,m,r,hex,st){r*=BSZ[st]||1;
   if(XD[st]){if(NS&&st!=='kcat'){g.save();shapePath(g,st,m,m,r*1.03);g.clip();XD[st](g,m,m,r,hex);g.restore()}else XD[st](g,m,m,r,hex);return}
   if(isKC(st)){ // keycaps: a skirt underneath, a top face, and a dished top lit from above
     const a=r*.94,q=a*(st==='kcj'?.42:st==='kcc'?.24:.34),P=(x,y,w,h,k)=>{g.beginPath();rrect(g,x,y,w,h,k)};
@@ -1175,7 +1176,7 @@ function renderTray(arrive){
   $('bPlus').disabled=S.tray.length>=MAX;$('bPlus').textContent=S.tray.length>=MAX?'최대 6줄':'애교로 +칸';
 }
 function bounce(el){if(!el)return;el.classList.remove('boing');void el.offsetWidth;el.classList.add('boing')}
-function renderStat(){const l=leftCount(),t=l?`남은 비즈 ${l}`:'완성!',e=$('sLeft');$('sName').textContent=S.name;if(e.textContent!==t){e.textContent=t;bounce(e)}}
+function renderStat(){let n=0,ok=0;for(let i=0;i<S.tgt.length;i++)if(S.tgt[i]>=0){n++;if(S.cur[i]===S.tgt[i])ok++}const t=`${ok}/${n}`,e=$('sLeft'); /* placed right / all beads (user 12-18) */$('sName').textContent=S.name;if(e.textContent!==t){e.textContent=t;bounce(e)}}
 function renderAll(){renderVol();if($("winPanel"))renderWin();renderTray();renderStat();drawBoard();kick();$('bMute').setAttribute('aria-pressed',!muted);$('bMute').querySelector('em').textContent=muted?'OFF':'ON'}
 let tT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),2200)}
 
@@ -1293,8 +1294,9 @@ function win(){
   if(S.photo&&!S.secret&&!S.back)addToCollection();
   if(S.back){if(!cleared.includes(S.back))cleared.push(S.back);clearedSt[S.back]=style} // every finished photo board is kept in the collection
   // every finished board pays 10 gems; a legendary (secret) picture pays 100 only the first time, nothing when replayed from the collection (user 12-16)
-  const legSec=S.secret?SECRETS.findIndex(P=>P.name===(S.name||'').split(' · ').pop()):-1,pay=S.secret?(legSec>=0&&!clearedSt['s'+legSec]?100:0):10;gems+=pay;
+  const legSec=S.secret?SECRETS.findIndex(P=>P.name===(S.name||'').split(' · ').pop()):-1,pay=S.secret?(legSec>=0&&!clearedSt['s'+legSec]?40:0):10;/* legendary first clear: 40 (user 12-18, was 100) */gems+=pay;
   if(!S.photo&&!cleared.includes(lv))cleared.push(lv);
+  if(S.back)pushRecent({k:'lv',n:S.back});else if(S.secret){if(legSec>=0)pushRecent({k:'sec',i:legSec})}else if(!S.photo)pushRecent({k:'lv',n:lv}); // home frames (photo boards are added in addToCollection)
   if(!S.photo&&GROUP_SEC>=0&&!owned.includes('sec:'+GROUP_SEC)){const L=brLevels();if(L.length===BR_SET.length&&L.every(n=>cleared.includes(n))){owned.push('sec:'+GROUP_SEC);setTimeout(()=>{SFX.magic();toast('🔮 브레인롯 여덟 친구 다 모았다! 전설 도안 「브레인롯 단체사진」이 열렸어. 클래스 컬렉션에서 해봐')},1600)}}
   if(!S.photo)clearedSt[lv]=style;const secI=S.secret?SECRETS.findIndex(P=>P.name===(S.name||'').split(' · ').pop()):-1;if(secI>=0)clearedSt['s'+secI]=style;
   const c=document.createElement('canvas');c.style.cssText='width:320px;position:fixed;left:-9999px';document.body.appendChild(c);drawGrid(c,S.w,S.h,S.tgt,false);$('doneImg').src=c.toDataURL();c.remove();
@@ -1375,13 +1377,13 @@ const PRIZES=[...STYLES.filter(([k])=>!FREE.has(k)).map(([k,n])=>({k,n,t:'style'
   ...PUTS.filter(([k])=>BUNDLE.n.puts.includes(k)&&!FREE.has(k)).map(([k,n])=>({k,n,t:'put',w:3,label:'비즈 넣는 소리'})),
   ...DONES.filter(([k])=>BUNDLE.n.done.includes(k)&&!FREE.has(k)).map(([k,n])=>({k,n,t:'done',w:3,label:'색 완성 소리'})),
   ...LIFTS.filter(([k])=>!FREE.has(k)).map(([k,n])=>({k,n,t:'lift',w:3,label:'비즈 집는 소리'})),
-  ...Object.entries(BUNDLE).filter(([f])=>f!=='n').flatMap(([f,B])=>B.puts.slice(1).map(k=>({k,n:(PUTS.find(x=>x[0]===k)||[,k])[1],t:'put',w:3,label:(FAM[f]||'특수비즈')+' 소리',sp:1}))),
+  ...Object.entries(BUNDLE).filter(([f])=>f!=='n').flatMap(([f,B])=>B.puts.slice(1).map(k=>({k,n:(PUTS.find(x=>x[0]===k)||[,k])[1],t:'put',w:3,label:(FAM[f]||'특수비즈')+' 소리',sp:1,fam:f}))),
   ...THEMES.filter(([k])=>!FREE.has(k)).map(([k,n,c])=>({k,n,c,t:'theme',w:3,label:'배경 테마'})),
   ...SHELVES.filter(([k])=>k!=='base').map(([k,n,c])=>({k:'sh:'+k,n,c,t:'shelf',w:3,label:'선반 꾸미기'})),
   ...EFFECTS.filter(([k])=>k!=='base').map(([k,n])=>({k:'fx:'+k,n,t:'effect',w:3,label:'완성 축하 이펙트'})),
   ...SECRETS.map((P,i)=>({k:'sec:'+i,n:P.name,t:'secret',w:1,i,label:'비밀 도안'})).filter(q=>q.i!==GROUP_SEC)]; // the group photo is never in the capsule: it opens by clearing the whole brainrot set
 const COST=40,REFUND=10;
-const left_=()=>PRIZES.filter(q=>!owned.includes(q.k)); // prizes not collected yet: the capsule only ever gives these
+const left_=()=>PRIZES.filter(q=>!owned.includes(q.k)&&(!q.fam||STYLES.some(([k,,f])=>f===q.fam&&has(k)))); // a special bead's extra sounds only come out once you own that bead (user 12-18) // prizes not collected yet: the capsule only ever gives these
 // developer switch: tap the menu title "Cleeze" 7 times to open (or close) everything. Players see items they haven't won as ???.
 let DEV_UNLOCK=(()=>{try{return localStorage.getItem('cleeze.dev')==='1'}catch(e){return false}})();
 const has=k=>DEV_UNLOCK||FREE.has(k)||owned.includes(k);
@@ -1454,10 +1456,10 @@ function pull(){if(ga&&ga.stage!=='done')return;
   const drop=tier==='leg'?900:420;
   gaLater(()=>{gaBalls(false);const cap=$('gaCap');cap.className='gaCap '+tier;cap.style.setProperty('--pc',CAPC[(Math.random()*CAPC.length)|0]);cap.querySelector('.capIn').className='capIn';
     cap.querySelectorAll('span').forEach(e=>e.getAnimations().forEach(a=>a.cancel()));cap.hidden=false;
-    cap.animate([{transform:'translateY(200px) scale(.4) rotate(0)'},{transform:'translateY(286px) scale(1.15,.82) rotate(120deg)',offset:.45},{transform:'translateY(262px) scale(.96,1.05) rotate(160deg)',offset:.65},{transform:'translateY(284px) scale(1.04,.96) rotate(175deg)',offset:.82},{transform:'translateY(280px) scale(1) rotate(180deg)'}],{duration:460,easing:'cubic-bezier(.5,0,.75,0)',fill:'forwards'});
+    cap.animate([{transform:'translateY(200px) scale(.4) rotate(0)'},{transform:'translateY(286px) scale(1.15,.82) rotate(240deg)',offset:.45},{transform:'translateY(262px) scale(.96,1.05) rotate(320deg)',offset:.65},{transform:'translateY(284px) scale(1.04,.96) rotate(350deg)',offset:.82},{transform:'translateY(280px) scale(1) rotate(360deg)'}],{duration:460,easing:'cubic-bezier(.5,0,.75,0)',fill:'forwards'});
     gaLater(()=>{GS.plop();gaQuake('quake')},200)},drop);
   gaLater(()=>{m.classList.remove('shake','tease');m.classList.add('dim');SFX.lift(3);
-    $('gaCap').animate([{transform:'translateY(280px) scale(1) rotate(180deg)'},{transform:'translateY(150px) scale(1.7) rotate(-20deg)',offset:.45},{transform:'translateY(88px) scale(2.6) rotate(-192deg)',offset:.75},{transform:'translateY(100px) scale(2.35) rotate(-180deg)'}],{duration:650,easing:'cubic-bezier(.3,1.2,.5,1)',fill:'forwards'});gaLater(()=>{gaQuake('quake');gaBurst(ga.tier,ga.tier==='nor'?8:16);$('gaCap').classList.add('wait')},580);
+    $('gaCap').animate([{transform:'translateY(280px) scale(1) rotate(360deg)'},{transform:'translateY(150px) scale(1.7) rotate(160deg)',offset:.45},{transform:'translateY(88px) scale(2.6) rotate(-12deg)',offset:.75},{transform:'translateY(100px) scale(2.35) rotate(0deg)'}],{duration:650,easing:'cubic-bezier(.3,1.2,.5,1)',fill:'forwards'});gaLater(()=>{gaQuake('quake');gaBurst(ga.tier,ga.tier==='nor'?8:16);$('gaCap').classList.add('wait')},580);
     ga.stage='tap';gaHint('캡슐을 톡톡 눌러 열어봐! ○○○',true)},drop+620)}
 $('gaKnob').onclick=()=>{ac();pull()};$('gaCap').onclick=gaTap;$('gaClose').onclick=()=>{$('gaOv').hidden=true;gaReset()};$('gaResClose').onclick=()=>{SFX.ui();gaReset()};
 $('bHome').onclick=()=>{SFX.ui();showStart()};
@@ -1473,7 +1475,7 @@ function playSecret(i){const P=SECRETS[i];if(!P)return;$('doneOv').hidden=true;S
 /* ---------- collection: finished photo boards ---------- */
 const COLKEY='cleeze.collection';
 function getCol(){try{return JSON.parse(localStorage.getItem(COLKEY))||[]}catch(e){return[]}}
-function addToCollection(){const L=getCol();L.unshift({w:S.w,h:S.h,c:S.tgt,t:Date.now()});try{localStorage.setItem(COLKEY,JSON.stringify(L.slice(0,200)))}catch(e){}}
+function addToCollection(){const L=getCol(),t=Date.now();L.unshift({w:S.w,h:S.h,c:S.tgt,t});pushRecent({k:'ph',t});try{localStorage.setItem(COLKEY,JSON.stringify(L.slice(0,200)))}catch(e){}}
 function picURL(it,px){const c=document.createElement('canvas');c.style.cssText=`width:${px}px;position:fixed;left:-9999px`;document.body.appendChild(c);drawGrid(c,it.w,it.h,it.c,false);const u=c.toDataURL();c.remove();return u}
 const fmtDate=t=>{const d=new Date(t);return`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`};
 function openCollection(){const L=getCol(),g=$('colGrid');$('colBig').hidden=true;g.hidden=false;
@@ -1720,14 +1722,22 @@ let firstTip=0;
 const PHOTO_LV=100,photoOpen=()=>DEV_UNLOCK||cleared.includes(PHOTO_LV);
 function lockPhoto(){const b=$('sPhoto'),o=photoOpen();b.classList.toggle('lockB',!o);b.innerHTML=o?'<span>내 사진<br>도안 만들기</span>':'<span>🔒 내 사진<br>도안<small>Class 100</small></span>';$('dPhoto').hidden=!o}
 // home frames: the three classes finished most recently; window outside follows the phone clock (snow some winter days)
-function homeFrames(){const R=cleared.filter(k=>typeof k==='number').slice(-3).reverse();document.querySelectorAll('#sFrames .sFr.pic').forEach((b,j)=>{const k=R[j];b.dataset.k=k||'';b.classList.toggle('empty',!k);
-  if(!k){b.innerHTML='?';b.setAttribute('aria-label','빈 액자');return}const pi=(k-1)%PICS.length;if(!picThumb[pi]){const P=PICS[pi]();picThumb[pi]=picURL({w:P.w,h:P.h,c:P.cells},110)}b.innerHTML=`<img alt="" src="${picThumb[pi]}">`;b.setAttribute('aria-label',`클래스 ${k} ${PICS[pi]().name}`)})}
+// recently finished boards of every kind (class, legendary, photo), newest first (user 12-18)
+const RECKEY='cleeze.recent';function getRecent(){try{return JSON.parse(localStorage.getItem(RECKEY))||[]}catch(e){return[]}}
+function pushRecent(e){const same=x=>x.k===e.k&&(x.n??x.i??x.t)===(e.n??e.i??e.t);const L=[e,...getRecent().filter(x=>!same(x))].slice(0,6);try{localStorage.setItem(RECKEY,JSON.stringify(L))}catch(_){}}
+function homeFrames(){const R=getRecent().slice(),col=getCol();
+  for(const k of cleared.filter(k=>typeof k==='number').slice().reverse()){if(R.length>=3)break;if(!R.some(x=>x.k==='lv'&&x.n===k))R.push({k:'lv',n:k})} // older saves: fill from cleared classes
+  document.querySelectorAll('#sFrames .sFr.pic').forEach((b,j)=>{const e=R[j];let url=null,lab='';
+    if(e&&e.k==='lv'){const pi=(e.n-1)%PICS.length;if(!picThumb[pi]){const P=PICS[pi]();picThumb[pi]=picURL({w:P.w,h:P.h,c:P.cells},110)}url=picThumb[pi];lab=`클래스 ${e.n} ${PICS[pi]().name}`}
+    else if(e&&e.k==='sec'&&SECRETS[e.i]){const P=SECRETS[e.i];url=picURL({w:P.w,h:P.h,c:P.cells},110);lab='전설 도안 '+P.name}
+    else if(e&&e.k==='ph'){const it=col.find(x=>x.t===e.t);if(it){url=picURL(it,110);lab='사진 도안'}}
+    b._e=url?e:null;b.classList.toggle('empty',!url);b.innerHTML=url?`<img alt="" src="${url}">`:'?';b.setAttribute('aria-label',url?lab:'빈 액자')})}
 function homeSky(){const d=new Date(),h=d.getHours(),m=d.getMonth(),win=m===11||m<=1,snow=win&&(d.getDate()*7+m)%3===0;$('sWin').className='sWin '+(snow?'snow':h>=5&&h<9?'am':h>=9&&h<17?'day':h>=17&&h<19?'dusk':'night')}
 function showStart(){renderGems();lockPhoto();homeFrames();homeSky();const st=$('startOv');st.hidden=false;st.classList.remove('out');
   $('sBeads').innerHTML=[6,2,12,9,7,5,3].map((c,k)=>`<i data-c="${c}" style="--img:url(${beadURL(c)});animation-delay:${k*.09}s"></i>`).join('');
   const started=S&&!S.photo&&leftCount()<S.total;$('sPlay').textContent=S&&S.photo?(S.back?'새 도안 이어하기':S.secret?'전설 도안 이어하기':'사진 도안 이어하기'):started?`이어하기 · 클래스 ${lv}`:`클래스 ${lv} 시작`}
 function hideStart(){ac();SFX.magic();const st=$('startOv');st.classList.add('out');setTimeout(()=>{st.hidden=true;drawBoard()},450);if(firstTip){firstTip=0;setTimeout(()=>toast('비즈를 톡 집어서 선반이나 같은 배경색 빈자리에 놓아줘'),600)}}
-$('sPlay').onclick=hideStart;document.querySelectorAll('#sFrames .sFr.pic').forEach(b=>b.onclick=()=>{SFX.ui();const k=+b.dataset.k;if(k)showClass('lv',k);else toast('판을 완성하면 여기 걸려!')});$('sPhoto').onclick=()=>{if(!photoOpen()){SFX.ui();toast('Class 100을 깨면 열려!');return}hideStart();setTimeout(openModal,300)};
+$('sPlay').onclick=hideStart;document.querySelectorAll('#sFrames .sFr.pic').forEach(b=>b.onclick=()=>{SFX.ui();const e=b._e;if(!e)return toast('판을 완성하면 여기 걸려!');if(e.k==='lv')showClass('lv',e.n);else if(e.k==='sec')showClass('sec',e.i);else $('sCol').click()});$('sPhoto').onclick=()=>{if(!photoOpen()){SFX.ui();toast('Class 100을 깨면 열려!');return}hideStart();setTimeout(openModal,300)};
 // a finished board stays up (with its next-level panel) until the player moves on
 const loaded=load();if(loaded&&savedPvb<PVB){migrateLv(savedPvb);save()}
 if(loaded){compact();renderAll();if(!S.finished&&!leftCount())setTimeout(win,300)}else{startLevel(builtin(),fracFor(lv));firstTip=1}
