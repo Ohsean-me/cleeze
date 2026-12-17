@@ -446,7 +446,6 @@ html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slide
       </div>
     </div>
     <div class="menuCol" data-pane="deco" hidden>
-      <details class="msec" name="menu"><summary><span>집은 비즈 표시</span><small id="cur-held"></small></summary><div id="held" class="snds"></div></details>
       <details class="msec" name="menu"><summary><span>제자리 비즈 표시</span><small id="cur-placed"></small></summary><div id="placed" class="snds"></div></details>
       <details class="msec" name="menu"><summary><span>배경 테마</span><small id="cur-themes"></small></summary><div id="themes" class="snds"></div></details>
       <details class="msec" name="menu"><summary><span>선반 꾸미기</span><small id="cur-shelves"></small></summary><div id="shelves" class="snds"></div></details>
@@ -841,9 +840,9 @@ let shines=[]; // finished colours that glow once: {c, t0}
 let S=null,lv=1,done=0,anims=new Map(),busy=0,hintUntil=0,lastOk=0,combo=0;
 let stash=null; // the level-mode board kept aside while playing a photo board
 (()=>{try{if(localStorage.getItem('cleeze.wipe')!=='1'){Object.keys(localStorage).filter(k=>k.startsWith('cleeze')||k.startsWith('bizkongkong')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('cleeze.wipe','1')}}catch(e){}})(); // one-time full reset to a fresh install (user 12-15)
-function save(){try{localStorage.setItem(KEY,JSON.stringify({pv:PV,S,lv,done,muted,style,stash,sndLift,sndPut,sndDone,gems,owned,theme,shelf,effect,placedLook,hm:heldMode,cleared,cst:clearedSt,vs:VS,vb:VB,vc:VC,seaOld,glassOld,sm:sndMem,pvb:PVB}))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({pv:PV,S,lv,done,muted,style,stash,sndLift,sndPut,sndDone,gems,owned,theme,shelf,effect,placedLook,cleared,cst:clearedSt,vs:VS,vb:VB,vc:VC,seaOld,glassOld,sm:sndMem,pvb:PVB}))}catch(e){}}
 let savedPvb=PVB;
-function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o){savedPvb=o.pvb|0;if(o.vc&&typeof o.vc==='object')VC={...VC,...o.vc};seaOld=!!o.seaOld;glassOld=!!o.glassOld;if(HELD.some(x=>x[0]===o.hm))heldMode=o.hm;if(o.sm&&typeof o.sm==='object')sndMem=o.sm;if(typeof o.vs==='number')VS=Math.min(1,Math.max(0,o.vs));if(typeof o.vb==='number')VB=Math.min(1,Math.max(0,o.vb))}if(o&&o.S&&o.S.tgt&&o.pv!==PV){ // level list was rebuilt: start levels again from 1, keep gems, prizes and settings
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o){savedPvb=o.pvb|0;if(o.vc&&typeof o.vc==='object')VC={...VC,...o.vc};seaOld=!!o.seaOld;glassOld=!!o.glassOld;if(o.sm&&typeof o.sm==='object')sndMem=o.sm;if(typeof o.vs==='number')VS=Math.min(1,Math.max(0,o.vs));if(typeof o.vb==='number')VB=Math.min(1,Math.max(0,o.vb))}if(o&&o.S&&o.S.tgt&&o.pv!==PV){ // level list was rebuilt: start levels again from 1, keep gems, prizes and settings
     gems=o.gems|0;owned=Array.isArray(o.owned)?o.owned:[];done=o.done||0;muted=!!o.muted;if(STYLES.some(x=>x[0]===o.style))style=o.style;if(typeof o.theme==='string')theme=o.theme;if(typeof o.shelf==='string')shelf=o.shelf;if(PLACED.some(x=>x[0]===o.placedLook))placedLook=o.placedLook;if(typeof o.effect==='string')effect=o.effect;if(PUTS.some(x=>x[0]===o.sndPut))sndPut=o.sndPut;if(LIFTS.some(x=>x[0]===o.sndLift))sndLift=o.sndLift;if(DONES.some(x=>x[0]===o.sndDone))sndDone=o.sndDone;
     lv=1;cleared=[];clearedSt={};stash=null;S=null;return false}
   if(o&&o.S&&o.S.tgt){S=o.S;lv=o.lv||1;done=o.done||0;muted=!!o.muted;stash=o.stash&&o.stash.tgt?o.stash:null;if(STYLES.some(x=>x[0]===o.style))style=o.style;gems=o.gems|0;owned=Array.isArray(o.owned)?o.owned:[];if(typeof o.theme==='string')theme=o.theme;if(typeof o.shelf==='string')shelf=o.shelf;clearedSt=o.cst&&typeof o.cst==='object'?o.cst:{};cleared=Array.isArray(o.cleared)?o.cleared:Array.from({length:Math.max(0,(o.lv||1)-1)},(_,k)=>k+1);if(PLACED.some(x=>x[0]===o.placedLook))placedLook=o.placedLook;if(typeof o.effect==='string')effect=o.effect;if(PUTS.some(x=>x[0]===o.sndPut))sndPut=o.sndPut;if(LIFTS.some(x=>x[0]===o.sndLift))sndLift=o.sndLift;if(DONES.some(x=>x[0]===o.sndDone))sndDone=o.sndDone;return true}}catch(e){}return false}
@@ -1137,7 +1136,7 @@ function paintBead0(g,m,r,hex,st){r*=BSZ[st]||1;
 // beads already in their right spot are drawn plainer so the ones still to move stand out
 let placedLook='noshadow';
 const HELD=[['white','하얀 빛 테두리'],['pink','진한 후광'],['float','둥실 띄우기'],['dim','주변 살짝 어둡게'],['fade','나머지 흐리게'],['cream','크림 받침'],['off','기본']]; /* how a picked-up group on the board stands out (user 12-18) */
-let heldMode='white';
+const heldMode='float'; /* fixed: 둥실 띄우기 (user 12-18), menu choice removed */
 // menu preview of a placed-bead look (user 12-17): left two beads in their spots with this look, right one ordinary bead not in place
 function placedPrev(look){const C=32,c=document.createElement('canvas'),R=Math.round(C*.43),dpr=2;c.width=3*C*dpr;c.height=C*dpr;const g=c.getContext('2d');g.scale(dpr,dpr);const ci=[6,9,13],keep=placedLook;placedLook=look;
   ci.forEach((k,i)=>{g.fillStyle=BGC[k];g.fillRect(i*C,0,C,C);const sp=i<2?placedSprite(k,R*dpr):sprite(2,R*dpr),sz=sp.width/dpr;g.drawImage(sp,i*C+C/2-sz/2,C/2-sz/2,sz,sz)});placedLook=keep;return c.toDataURL()}
@@ -1635,14 +1634,12 @@ function renderSnds(){if($('cur-styles'))setTimeout(renderMenuCur);
   $('shelves').querySelectorAll('button:not([data-lk])').forEach(b=>b.onclick=()=>{shelf=b.dataset.k;applyTheme();save();renderSnds();SFX.ui()});
   $('effects').querySelectorAll('button:not([data-lk])').forEach(b=>b.onclick=()=>{effect=b.dataset.k;save();renderSnds();confetti()});
   $('placed').innerHTML=PLACED.map(([k,n])=>`<button data-k="${k}" class="plB ${k===placedLook?'on':''}"><img alt="" src="${placedPrev(k)}">${n}</button>`).join('');
-  $('held').innerHTML=HELD.map(([k,n])=>`<button data-k="${k}" class="${k===heldMode?'on':''}">${n}</button>`).join('');
-  $('held').querySelectorAll('button').forEach(b=>b.onclick=()=>{heldMode=b.dataset.k;save();renderSnds();drawBoard();SFX.ui()});
   $('placed').querySelectorAll('button').forEach(b=>b.onclick=()=>{placedLook=b.dataset.k;save();renderSnds();drawBoard();SFX.ui()});
   $('themes').querySelectorAll('button:not([data-lk])').forEach(b=>b.onclick=()=>{theme=b.dataset.k;applyTheme();save();renderSnds();SFX.ui()});
   $('sndPut').querySelectorAll('button').forEach(b=>b.onclick=()=>{ac();sndPut=b.dataset.k;save();renderSnds();for(let i=0;i<4;i++)SFX.put(i*.09)});
   $('sndDone').querySelectorAll('button').forEach(b=>b.onclick=()=>{ac();sndDone=b.dataset.k;save();renderSnds();SFX.done()})}
 function renderMenuCur(){const nm=(L,k)=>(L.find(x=>x[0]===k)||[,''])[1];
-  $('cur-styles').textContent=nm(STYLES,style);$('cur-placed').textContent=nm(PLACED,placedLook);$('cur-held').textContent=nm(HELD,heldMode);$('cur-themes').textContent=nm(THEMES,theme);$('cur-shelves').textContent=nm(SHELVES,shelf);
+  $('cur-styles').textContent=nm(STYLES,style);$('cur-placed').textContent=nm(PLACED,placedLook);$('cur-themes').textContent=nm(THEMES,theme);$('cur-shelves').textContent=nm(SHELVES,shelf);
   $('cur-effects').textContent=nm(EFFECTS,effect);$('cur-sndLift').textContent=nm(LIFTS,sndLift);$('cur-sndPut').textContent=nm(PUTS,effPut());$('cur-sndDone').textContent=nm(DONES,effDone())}
 function renderStyles(){renderSnds();renderMenuCur();const box=$('styles'),ls=STYLES.filter(([k])=>!has(k)).length;
   box.innerHTML=Object.keys(FAM).map(f=>{const L=STYLES.filter(x=>x[2]===f&&has(x[0]));return L.length?`<p class="famH">${FAM[f]}${f==='n'?'':' <small>특수비즈</small>'}</p>`+L.map(([k,n])=>`<button data-st="${k}" class="${k===style?'on':''}"><canvas width="144" height="52"></canvas>${n}</button>`).join(''):''}).join('')+(ls?`<span class="lockHint">🔒 ${ls}개는 뽑기에서</span>`:'');
