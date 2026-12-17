@@ -216,7 +216,6 @@ html[data-theme=night]{--bg:#1d1838;--panel:#2c2550;--ink:#fdf2ff;--soft:#b9a9e0
 .pkBox canvas{width:100%;height:auto;display:block;border-radius:10px}
 .pkName{display:flex;align-items:baseline;justify-content:center;gap:6px;line-height:1.2;margin-top:8px}.pkName b{font-family:Jua,sans-serif;font-weight:400;font-size:17px;color:var(--ink)}.pkName small{color:var(--soft);font-size:12px}.grd{font-style:normal;font-family:Jua,sans-serif;font-size:12px;padding:1px 8px;border-radius:99px;vertical-align:2px}.grd.no{background:#e3e0e6;color:#6d6874}.grd.ra{background:#ffd84d;color:#7a5200}.grd.sp{background:#a77bf0;color:#fff}.grd.lg{background:linear-gradient(90deg,#ff7ab6,#ffd23f,#7ad7ff,#b48cff);color:#fff}
 .pkVal{flex:1;min-height:46px;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--panel);color:var(--ink);border:0;border-radius:14px;box-shadow:none;font-family:Jua,sans-serif;font-size:16px;text-align:center;cursor:pointer}
-.pkVal::after{content:'♪';color:var(--acc);font-size:13px;opacity:.7}
 .pkVal:active{transform:scale(.97)}
 .pkBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}.pkBtns button{min-height:50px;font-size:18px}
 .volRow{display:flex;align-items:center;gap:10px;padding:6px 16px;border-radius:999px;background:var(--panel);color:var(--ink);border:2px solid var(--line);font-size:17px}
@@ -1066,7 +1065,9 @@ function shade(hex,a){const n=parseInt(hex.slice(1),16);let r=n>>16,g=(n>>8)&255
 // empty-spot outline: octagon for the cut-gem style, round for every other style
 function flan(g,x,y,a,topW,botW,h,q){const t=y-h/2,b=y+h/2;g.beginPath();g.moveTo(x-topW+q,t);g.lineTo(x+topW-q,t);g.quadraticCurveTo(x+topW,t,x+topW+q*.15,t+q);g.lineTo(x+botW,b-q);g.quadraticCurveTo(x+botW,b,x+botW-q,b);g.lineTo(x-botW+q,b);g.quadraticCurveTo(x-botW,b,x-botW,b-q);g.lineTo(x-topW-q*.15,t+q);g.quadraticCurveTo(x-topW,t,x-topW+q,t);g.closePath()}
 const BSZ={heart:1.12,star:1.06,kcp:1.12,kcpd:1.08,wdlog:1.13}; // designs that looked small next to 동글 광택 (user 12-18)
-function shapePath(g,st,x,y,R){R*=BSZ[st]||1;g.beginPath();
+const BOY={heart:-.12,kcp:-.13,kcat:-.08,kcj:-.07,star:-.03,kcpd:-.03}; /* shift so the bead looks centred in its cell (user 12-18) */
+let BOYIN=0;
+function shapePath(g,st,x,y,R){R*=BSZ[st]||1;if(!BOYIN)y+=(BOY[st]||0)*R;g.beginPath();
   if(st==='gem'){for(let k=0;k<8;k++){const a=Math.PI/8+k*Math.PI/4;g.lineTo(x+Math.cos(a)*R,y+Math.sin(a)*R)}g.closePath()}
   else if(st==='gems'){const a=R*.92;rrect(g,x-a,y-a,a*2,a*2,R*.34)}
   else if(st==='sea'){g.arc(x,y,R*.97,0,7)}
@@ -1082,7 +1083,8 @@ function shapePath(g,st,x,y,R){R*=BSZ[st]||1;g.beginPath();
   else g.arc(x,y,R,0,7)}
 function holePath(g,x,y,R){shapePath(g,style,x,y,R)}
 let NS=false; // true while painting a bead with its shadow left out (beads already in place)
-function paintBead(g,m,r,hex,st){r*=BSZ[st]||1;
+function paintBead(g,m,r,hex,st){const o=(BOY[st]||0)*r*(BSZ[st]||1);if(!o||BOYIN)return paintBead0(g,m,r,hex,st);g.save();g.translate(0,o);BOYIN=1;try{paintBead0(g,m,r,hex,st)}finally{BOYIN=0;g.restore()}}
+function paintBead0(g,m,r,hex,st){r*=BSZ[st]||1;
   if(XD[st]){if(NS&&st!=='kcat'){g.save();shapePath(g,st,m,m,r*1.03);g.clip();XD[st](g,m,m,r,hex);g.restore()}else XD[st](g,m,m,r,hex);return}
   if(isKC(st)){ // keycaps: a skirt underneath, a top face, and a dished top lit from above
     const a=r*.94,q=a*(st==='kcj'?.42:st==='kcc'?.24:.34),P=(x,y,w,h,k)=>{g.beginPath();rrect(g,x,y,w,h,k)};
