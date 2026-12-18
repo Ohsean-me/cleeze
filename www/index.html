@@ -813,7 +813,7 @@ const SFX={
   d_powerup(t=0){for(let i=0;i<8;i++)tone(440*2**(i/4),{t:t+i*.045,d:.06,type:'square',v:.06,a:.001})},
   shelf(n){for(let k=0;k<Math.min(n,8);k++)tone(1500-k*70,{t:k*.035,d:.07,type:'triangle',v:.08,f2:1100-k*60})},
   drop(){tone(900,{d:.08,f2:600,v:.12,type:'triangle'})},
-  lift(n){const f=SFX['l_'+effLift()]||SFX.l_soft;f(n|0)},
+  lift(n){const k=effLift(),f=SFX['l_'+k]||SFX.l_soft;f(LCNT.has(k)||!SFX['l_'+k]?n|0:0)}, /* special pick-ups take a start time, not a count (fix 12-18: they played n seconds late) */
   // pick-up sounds: kept short and soft, the put sound carries the "one per bead" feel
   l_soft(n){tone(520,{d:.07,f2:700,v:.12,a:.004});if(n>4)tone(780,{t:.05,d:.06,v:.05})},
   l_pong(n){tone(587,{d:.14,f2:880,v:.1,a:.008});tone(1175,{t:.01,d:.08,v:.025})},
@@ -922,6 +922,7 @@ return{
   d_g_set:t=>{[1319,1568,1976,2637].forEach((f,i)=>{nz(4500,{t:t+i*.09,q:3,d:.01,v:.12});ip(f).forEach(([p,a])=>tn(p,{t:t+i*.09,d:.5-i*.05,v:.06*a}))})},
   d_gl_wind:t=>{const N=[2093,2349,2637,3136,3520,4186];for(let i=0;i<6;i++){const f=N[Math.floor(Math.random()*6)],dt=i*.075+Math.random()*.03;nz(6000,{t:t+dt,q:4,d:.006,v:.08});tn(f,{t:t+dt,d:.55,v:.06});tn(f*2.7,{t:t+dt,d:.2,v:.015})}},
   p_pd_tang:t=>{const k=J(),v=V();tn(300*k,{t,d:.06,v:.12*v,f2:850*k,a:.008});nzs(400*k,1500*k,{t,q:2,d:.06,v:.18*v,type:'bandpass',a:.01});nzs(320*k,700*k,{t:t+.06,q:1.4,d:.06,v:.3*v,a:.01});nz(1900*k,{t:t+.115,q:3,d:.008,v:.1*v})},
+  l_yn_felt:t=>{smp('y_felt',t,{v:.6,r:1.35,j:0})}, /* 털실 pick-up (user 12-18 picked 집기 4): the put recording, small and higher */
   l_pd_wobble:t=>{smp('p_jello2',t,{v:.9})},
   d_pd_shake:t=>{smp('p_open',t,{v:.9,j:0});[1319,1568,2093].forEach((f,i)=>tn(f,{t:t+.25+i*.07,d:.45,v:.04,type:'triangle',a:.01}))},
   p_ct_paw:t=>{const k=J(),v=V();tn(560*k,{t,d:.05,v:.08*v,f2:400*k,a:.004});sq(t+.04,380*k,.07,.2*v,.012);tn(300*k,{t:t+.05,d:.06,v:.05*v,f2:260*k})},
@@ -954,7 +955,7 @@ const BUNDLE={
   gem:{puts:['g_ssok','g_ttak'],done:['g_set'],lift:p=>p==='g_ttak'?'g_shine':'g_rattle'}, // each gem put sound brings its own pick-up sound
   glass:{puts:['gl_jjal','gl_ttok'],done:['gl_wind'],lift:()=>'gl_jjal'},
   sea:{puts:['s_sand'],done:['s_stones'],lift:()=>'s_swish'},
-  yn:{puts:['yn_felt'],done:['yn_warm'],lift:()=>'soft'}, /* 털실 (user 12-18): pick-up not chosen yet, ordinary 톡 살짝 for now */
+  yn:{puts:['yn_felt'],done:['yn_warm'],lift:()=>'yn_felt'}, /* 털실 (user 12-18) */
   wd:{puts:['wd_knock'],done:['wd_beat'],lift:()=>'wood'}, // 나무 (user 12-17): pick-up is the ordinary 똑 나무
   mm:{puts:['mm_chew'],done:['mm_chewy'],lift:()=>'mm_pok'},
   pud:{puts:['pd_tang'],done:['pd_shake'],lift:()=>'pd_wobble'}, // 푸딩·고양이: 키캡에서 분리(12-15), 소리는 후보 1번 임시
@@ -1582,7 +1583,7 @@ function gaBurst(tier,n){const fx=$('gaFx'),cols=tier==='leg'?['#ff7ab6','#ffd23
     else if(k%3===1)h+=`<i style="${v}--s:${s|0}px;--bg2:url(${beadURL(beads[k%beads.length])})"></i>`;
     else h+=`<i style="${v}--s:${(s*.7)|0}px"></i>`}
   fx.insertAdjacentHTML('beforeend',h);gaLater(()=>{fx.innerHTML=''},1600)}
-function gaPrizeSnd(p){if(p.t==='put')return d=>{for(let i=0;i<4;i++)(SFX['p_'+p.k]||SFX.put)(d+i*.09)};if(p.t==='done')return d=>(SFX['d_'+p.k]||SFX.done)(d);if(p.t==='lift')return d=>setTimeout(()=>(SFX['l_'+p.k]||SFX.l_soft)(3),d*1000);return null}
+function gaPrizeSnd(p){if(p.t==='put')return d=>{for(let i=0;i<4;i++)(SFX['p_'+p.k]||SFX.put)(d+i*.09)};if(p.t==='done')return d=>(SFX['d_'+p.k]||SFX.done)(d);if(p.t==='lift')return d=>setTimeout(()=>(SFX['l_'+p.k]||SFX.l_soft)(LCNT.has(p.k)?3:0),d*1000);return null}
 function gaQuake(k){const st=$('gaStage');st.classList.remove('quake','quake2');void st.offsetWidth;st.classList.add(k)}
 function gaShowPrize(){const{p,isNew,tier}=ga;const R=$('gaRes');R.className='gaRes '+tier;
   $('gaTier').textContent=TIER[tier][0];$('gaArt').innerHTML=prizeArt(p);$('gaKind').textContent=p.label;$('gaName').textContent=p.n;
@@ -1692,7 +1693,7 @@ $('bFloat').onclick=()=>{heldFloat=!heldFloat;save();renderAll();SFX.ui()};
 function renderVC(){document.querySelectorAll('.vcR').forEach(r=>{r.value=Math.round(VC[r.dataset.k]*100)});document.querySelectorAll('.vcV').forEach(b=>{b.textContent=Math.round(VC[b.dataset.k]*100)+'%'})}
 function renderVol(){renderVC();$('volS').value=Math.round(VS*100);$('volB').value=Math.round(VB*100);$('volSv').textContent=Math.round(VS*100)+'%';$('volBv').textContent=Math.round(VB*100)+'%'}
 let volT=0;const volTry=f=>{clearTimeout(volT);volT=setTimeout(f,120)};
-document.querySelectorAll('.vcR').forEach(r=>r.oninput=()=>{const k=r.dataset.k;VC[k]=r.value/100;renderVC();save();volTry(()=>{if(k==='lift')(SFX['l_'+PK.lift]||SFX.l_soft)(4);else if(k==='put')(SFX['p_'+PK.put]||SFX.ppyok)();else (SFX['d_'+PK.done]||SFX.d_chime)()})});
+document.querySelectorAll('.vcR').forEach(r=>r.oninput=()=>{const k=r.dataset.k;VC[k]=r.value/100;renderVC();save();volTry(()=>{if(k==='lift')(SFX['l_'+PK.lift]||SFX.l_soft)(LCNT.has(PK.lift)?4:0);else if(k==='put')(SFX['p_'+PK.put]||SFX.ppyok)();else (SFX['d_'+PK.done]||SFX.d_chime)()})});
 $('volS').oninput=e=>{VS=e.target.value/100;renderVol();save();volTry(()=>SFX.put())};
 $('volB').oninput=e=>{VB=e.target.value/100;renderVol();save();volTry(()=>SFX.ui())};
 new ResizeObserver(()=>drawBoard()).observe(wrap);
@@ -1739,7 +1740,8 @@ function renderStyles(){renderSnds();renderMenuCur();const box=$('styles'),ls=ST
   box.querySelectorAll('button[data-st]').forEach(b=>{const g=b.firstChild.getContext('2d');[6,12,2].forEach((ci,j)=>g.drawImage(sprite(ci,20,b.dataset.st),j*48+1,1));b.onclick=()=>{ac();style=b.dataset.st;for(let i=0;i<2;i++)SFX.put(i*.09);save();renderStyles();renderTray();drawBoard()}})}
 
 /* ---------- bead picker (menu, bead tab): browse with arrows, hear it, then 확인 to use it ---------- */
-const LIFTNAME={wood:'똑 나무',mm_pok:'폭',pd_wobble:'꿀렁 들기',ct_knead:'꾹 뽀잉',kpull:'키캡 뽑기',g_rattle:'달그락',g_shine:'반짝 들기',gl_jjal:'유리 짤',s_swish:'물기 스윽'};
+const LCNT=new Set(['kpull','soft','pong','wood','blip','twinkle','orig','off']); /* pick-ups whose argument is how many beads */
+const LIFTNAME={yn_felt:'작은 펠트 톡',wood:'똑 나무',mm_pok:'폭',pd_wobble:'꿀렁 들기',ct_knead:'꾹 뽀잉',kpull:'키캡 뽑기',g_rattle:'달그락',g_shine:'반짝 들기',gl_jjal:'유리 짤',s_swish:'물기 스윽'};
 let PK=null,pkT0=0;
 // every item is listed; ones not won yet show as ??? (can't be heard or picked) so players wonder what's inside
 const pkLists=()=>{const f=famOf(PK.style),B=BUNDLE[f],st=STYLES.map(x=>x[0]);return{style:[...st.filter(k=>has(k)),...st.filter(k=>!has(k))], // designs you own come first (user 12-17)
@@ -1777,10 +1779,10 @@ function pkRender(){const gl=PK.style==='glass';$('pkSea').hidden=PK.style!=='se
   document.querySelectorAll('#picker .pkA').forEach(b=>{const A=L[b.dataset.s],i=A.indexOf(PK[b.dataset.s]),j=i+ +b.dataset.d;b.disabled=A.length<2||j<0||j>=A.length});pkDraw()}
 document.querySelectorAll('#picker .pkA').forEach(b=>b.onclick=()=>{ac();const s=b.dataset.s,L=pkLists()[s],i=L.indexOf(PK[s]);const j=i+ +b.dataset.d;if(j<0||j>=L.length)return;PK[s]=L[j];if(s==='style'&&sndMem[PK.style]){const m=sndMem[PK.style];PK.put=m.put;PK.done=m.done;if(m.lift)PK.lift=m.lift}pkFix();pkRender();
   if(!pkHas(s)||s==='style'&&!pkHas('put')){SFX.ui();return}
-  if(s==='style'){pkT0=0;for(let i=0;i<2;i++)(SFX['p_'+PK.put]||SFX.ppyok)(i*.09)}else if(s==='lift')(SFX['l_'+PK.lift]||SFX.l_soft)(4);else if(s==='put')for(let i=0;i<3;i++)(SFX['p_'+PK.put]||SFX.ppyok)(i*.1);else (SFX['d_'+PK.done]||SFX.d_chime)()});
-$('pkLift').onclick=()=>{ac();if(!pkHas('lift'))return pkLockMsg();(SFX['l_'+PK.lift]||SFX.l_soft)(4)};$('pkPut').onclick=()=>{ac();if(!pkHas('put'))return pkLockMsg();for(let i=0;i<3;i++)(SFX['p_'+PK.put]||SFX.ppyok)(i*.12)};$('pkDone').onclick=()=>{ac();if(!pkHas('done'))return pkLockMsg();(SFX['d_'+PK.done]||SFX.d_chime)()};
+  if(s==='style'){pkT0=0;for(let i=0;i<2;i++)(SFX['p_'+PK.put]||SFX.ppyok)(i*.09)}else if(s==='lift')(SFX['l_'+PK.lift]||SFX.l_soft)(LCNT.has(PK.lift)?4:0);else if(s==='put')for(let i=0;i<3;i++)(SFX['p_'+PK.put]||SFX.ppyok)(i*.1);else (SFX['d_'+PK.done]||SFX.d_chime)()});
+$('pkLift').onclick=()=>{ac();if(!pkHas('lift'))return pkLockMsg();(SFX['l_'+PK.lift]||SFX.l_soft)(LCNT.has(PK.lift)?4:0)};$('pkPut').onclick=()=>{ac();if(!pkHas('put'))return pkLockMsg();for(let i=0;i<3;i++)(SFX['p_'+PK.put]||SFX.ppyok)(i*.12)};$('pkDone').onclick=()=>{ac();if(!pkHas('done'))return pkLockMsg();(SFX['d_'+PK.done]||SFX.d_chime)()};
 $('pkSeaOld').onchange=e=>{if(PK.style==='glass')glassOld=!e.target.checked;else seaOld=!e.target.checked;sprites.clear();urls.clear();save();SFX.ui();pkDraw();renderTray();drawBoard()};
-$('pkPlay').onclick=()=>{ac();pkT0=performance.now();(SFX['l_'+PK.lift]||SFX.l_soft)(4);const kc=isKC(PK.style);for(let i=0;i<6;i++)(SFX['p_'+PK.put]||SFX.ppyok)(.25+i*.13+(kc?.06:.03),i%2);(SFX['d_'+PK.done]||SFX.d_chime)(.25+6*.13+.2);pkDraw()};
+$('pkPlay').onclick=()=>{ac();pkT0=performance.now();(SFX['l_'+PK.lift]||SFX.l_soft)(LCNT.has(PK.lift)?4:0);const kc=isKC(PK.style);for(let i=0;i<6;i++)(SFX['p_'+PK.put]||SFX.ppyok)(.25+i*.13+(kc?.06:.03),i%2);(SFX['d_'+PK.done]||SFX.d_chime)(.25+6*.13+.2);pkDraw()};
 $('pkOk').onclick=()=>{style=PK.style;sndPut=PK.put;sndDone=PK.done;if(!BUNDLE[famOf(style)].lift||DEV_UNLOCK)sndLift=PK.lift;sndMem[style]={put:PK.put,done:PK.done,lift:PK.lift};save();renderStyles();renderTray();drawBoard();SFX.ui();$('menuOv').hidden=true;toast(`${(STYLES.find(x=>x[0]===style)||[,''])[1]}(으)로 바꿨어!`)};
 $('bMenu').onclick=()=>{SFX.ui();renderStyles();pkInit();$('menuOv').hidden=false};
 $('menuClose').onclick=()=>{SFX.ui();$('menuOv').hidden=true};
