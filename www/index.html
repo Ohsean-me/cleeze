@@ -952,10 +952,10 @@ const BUNDLE={
   mm:{puts:['mm_chew'],done:['mm_chewy'],lift:()=>'mm_pok'},
   pud:{puts:['pd_tang'],done:['pd_shake'],lift:()=>'pd_wobble'}, // 푸딩·고양이: 키캡에서 분리(12-15), 소리는 후보 1번 임시
   cat:{puts:['ct_paw'],done:['ct_purr'],lift:()=>'ct_knead'}}; // marshmallow: listed with ordinary beads but has its own sounds
-const putGroup=()=>BUNDLE[famOf(style)].puts,doneGroup=()=>BUNDLE[famOf(style)].done;
+const putGroup=()=>DEV_UNLOCK?PUTS.map(x=>x[0]):BUNDLE[famOf(style)].puts,doneGroup=()=>DEV_UNLOCK?DONES.map(x=>x[0]):BUNDLE[famOf(style)].done; /* developer mode: any bead with any sound (user 12-18) */
 // a special bead brings its first put sound, its done sound and its pick-up sound; its other put sounds are capsule prizes (user 12-15)
 const famOk=k=>{const f=famOf(style),B=BUNDLE[f];return f==='n'?has(k):k===B.puts[0]||B.done.includes(k)||has(k)};
-const effPut=()=>{const G=putGroup().filter(famOk);return G.includes(sndPut)?sndPut:G[0]},effDone=()=>{const G=doneGroup().filter(famOk);return G.includes(sndDone)?sndDone:G[0]},effLift=()=>{const b=BUNDLE[famOf(style)];return b.lift?b.lift(effPut()):has(sndLift)?sndLift:'soft'};
+const effPut=()=>{const G=putGroup().filter(famOk);return G.includes(sndPut)?sndPut:G[0]},effDone=()=>{const G=doneGroup().filter(famOk);return G.includes(sndDone)?sndDone:G[0]},effLift=()=>{const b=BUNDLE[famOf(style)];const ml=DEV_UNLOCK&&sndMem[style]&&sndMem[style].lift;if(ml&&LIFTS.some(x=>x[0]===ml))return ml;return b.lift?b.lift(effPut()):has(sndLift)?sndLift:'soft'};
 const isKC=st=>famOf(st)==='kc'||st==='kcc'||st==='kcl';
 /* 나무 bead "오래된 통나무" (user 12-17 picked 5차 1): bumpy irregular log slice, living rings, matte, no shine */
 const WDhx=h=>{const n=parseInt(h.slice(1),16);return[n>>16,(n>>8)&255,n&255]};
@@ -1694,11 +1694,11 @@ let PK=null,pkT0=0;
 // every item is listed; ones not won yet show as ??? (can't be heard or picked) so players wonder what's inside
 const pkLists=()=>{const f=famOf(PK.style),B=BUNDLE[f],st=STYLES.map(x=>x[0]);return{style:[...st.filter(k=>has(k)),...st.filter(k=>!has(k))], // designs you own come first (user 12-17)
 
-  lift:B.lift?[B.lift(PK.put)]:LIFTS.map(x=>x[0]).filter(k=>k!=='kpull'),put:B.puts.slice(),done:B.done.slice()}};
+  lift:DEV_UNLOCK?LIFTS.map(x=>x[0]):B.lift?[B.lift(PK.put)]:LIFTS.map(x=>x[0]).filter(k=>k!=='kpull'),put:DEV_UNLOCK?PUTS.map(x=>x[0]):B.puts.slice(),done:DEV_UNLOCK?DONES.map(x=>x[0]):B.done.slice()}};
 // a special bead's own sounds come with the bead; ordinary pick-up sounds are always free
 const pkHas=s=>{const f=famOf(PK.style);if(s==='style')return has(PK.style);if(f!=='n'){if(!has(PK.style))return false;if(s==='done')return true;return PK.put===BUNDLE[f].puts[0]||has(PK.put)}return has(PK[s])};
 const pkLockMsg=()=>{SFX.ui()};
-function pkFix(){const L=pkLists();if(!L.put.includes(PK.put))PK.put=L.put[0];if(!L.done.includes(PK.done))PK.done=L.done[0];const L2=pkLists();if(!L2.lift.includes(PK.lift))PK.lift=BUNDLE[famOf(PK.style)].lift?L2.lift[0]:(L2.lift.includes(sndLift)?sndLift:L2.lift[0])}
+function pkFix(){const L=pkLists();if(!L.put.includes(PK.put))PK.put=L.put[0];if(!L.done.includes(PK.done))PK.done=L.done[0];const L2=pkLists();if(!L2.lift.includes(PK.lift))PK.lift=BUNDLE[famOf(PK.style)].lift&&!DEV_UNLOCK?L2.lift[0]:(L2.lift.includes(sndLift)?sndLift:L2.lift[0])}
 function pkInit(){pkT0=0;renderVC();PK={style,put:effPut(),done:effDone(),lift:effLift()};pkFix();pkRender()}
 function pkLocked(g){g.clearRect(0,0,600,170);for(let i=0;i<6;i++){const x=50+i*100;g.fillStyle='#e9e4ee';g.fillRect(x-50,0,100,170);
   [48,133].forEach(y=>{g.beginPath();g.arc(x,y,y<100?30:27,0,7);g.fillStyle=y<100?'#bdb6c8':'#d6d0de';g.fill();if(y<100){g.fillStyle='#fff';g.font='bold 30px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('?',x,y+1)}})}}
@@ -1731,7 +1731,7 @@ document.querySelectorAll('#picker .pkA').forEach(b=>b.onclick=()=>{ac();const s
 $('pkLift').onclick=()=>{ac();if(!pkHas('lift'))return pkLockMsg();(SFX['l_'+PK.lift]||SFX.l_soft)(4)};$('pkPut').onclick=()=>{ac();if(!pkHas('put'))return pkLockMsg();for(let i=0;i<3;i++)(SFX['p_'+PK.put]||SFX.ppyok)(i*.12)};$('pkDone').onclick=()=>{ac();if(!pkHas('done'))return pkLockMsg();(SFX['d_'+PK.done]||SFX.d_chime)()};
 $('pkSeaOld').onchange=e=>{if(PK.style==='glass')glassOld=e.target.checked;else seaOld=e.target.checked;sprites.clear();urls.clear();save();SFX.ui();pkDraw();renderTray();drawBoard()};
 $('pkPlay').onclick=()=>{ac();pkT0=performance.now();(SFX['l_'+PK.lift]||SFX.l_soft)(4);const kc=isKC(PK.style);for(let i=0;i<6;i++)(SFX['p_'+PK.put]||SFX.ppyok)(.25+i*.13+(kc?.06:.03),i%2);(SFX['d_'+PK.done]||SFX.d_chime)(.25+6*.13+.2);pkDraw()};
-$('pkOk').onclick=()=>{style=PK.style;sndPut=PK.put;sndDone=PK.done;if(!BUNDLE[famOf(style)].lift)sndLift=PK.lift;sndMem[style]={put:PK.put,done:PK.done,lift:PK.lift};save();renderStyles();renderTray();drawBoard();SFX.ui();$('menuOv').hidden=true;toast(`${(STYLES.find(x=>x[0]===style)||[,''])[1]}(으)로 바꿨어!`)};
+$('pkOk').onclick=()=>{style=PK.style;sndPut=PK.put;sndDone=PK.done;if(!BUNDLE[famOf(style)].lift||DEV_UNLOCK)sndLift=PK.lift;sndMem[style]={put:PK.put,done:PK.done,lift:PK.lift};save();renderStyles();renderTray();drawBoard();SFX.ui();$('menuOv').hidden=true;toast(`${(STYLES.find(x=>x[0]===style)||[,''])[1]}(으)로 바꿨어!`)};
 $('bMenu').onclick=()=>{SFX.ui();renderStyles();pkInit();$('menuOv').hidden=false};
 $('menuClose').onclick=()=>{SFX.ui();$('menuOv').hidden=true};
 {let armed=0;
