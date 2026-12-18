@@ -928,7 +928,7 @@ return{
   p_ct_paw:t=>{const k=J(),v=V();tn(560*k,{t,d:.05,v:.08*v,f2:400*k,a:.004});sq(t+.04,380*k,.07,.2*v,.012);tn(300*k,{t:t+.05,d:.06,v:.05*v,f2:260*k})},
   l_ct_knead:t=>{const k=J();sq(t,420*k,.04,.16,.006);tn(360*k,{t:t+.02,d:.07,v:.1,f2:740*k,a:.004})},
   d_ct_purr:t=>{smp('m_short',t,{v:.7,j:0})},
-  p_yn_felt:t=>{smp('y_felt',t,{v:1})},
+  p_yn_felt:t=>{smp('y_felt',t,{v:1,j:0})},
   d_yn_warm:t=>[196,247,294].forEach((f,i)=>mallet(t+i*.14,f,.45,.14)),
   p_wd_knock:t=>knock(t,[[380,14,.09,1],[900,10,.05,.4],[1650,6,.02,.2]],{body:380,bodyD:.07}),
   d_wd_beat:t=>{[[0,980],[.13,980],[.26,1250],[.33,1250],[.48,1500]].forEach(([dt,f],i)=>{tn(f,{t:t+dt,d:.06,v:i===4?.2:.15,type:'triangle'});nz(f*2.2,{t:t+dt,q:4,d:.01,v:.16})})},
@@ -1777,7 +1777,7 @@ function pkRender(){const gl=PK.style==='glass';$('pkSea').hidden=PK.style!=='se
   ['lift','put','done'].forEach(k=>$('pk'+k[0].toUpperCase()+k.slice(1)).classList.toggle('lk',!pkHas(k)));
   const all=sOk&&pkHas('lift')&&pkHas('put')&&pkHas('done');$('pkOk').disabled=!all;$('pkPlay').disabled=!all;
   document.querySelectorAll('#picker .pkA').forEach(b=>{const A=L[b.dataset.s],i=A.indexOf(PK[b.dataset.s]),j=i+ +b.dataset.d;b.disabled=A.length<2||j<0||j>=A.length});pkDraw()}
-document.querySelectorAll('#picker .pkA').forEach(b=>b.onclick=()=>{ac();const s=b.dataset.s,L=pkLists()[s],i=L.indexOf(PK[s]);const j=i+ +b.dataset.d;if(j<0||j>=L.length)return;PK[s]=L[j];if(s==='style'&&sndMem[PK.style]){const m=sndMem[PK.style];PK.put=m.put;PK.done=m.done;if(m.lift)PK.lift=m.lift}pkFix();pkRender();
+document.querySelectorAll('#picker .pkA').forEach(b=>b.onclick=()=>{ac();const s=b.dataset.s,L=pkLists()[s],i=L.indexOf(PK[s]);const j=i+ +b.dataset.d;if(j<0||j>=L.length)return;PK[s]=L[j];if(s==='style'&&sndMem[PK.style]){const m=sndMem[PK.style];PK.put=m.put;PK.done=m.done;if(m.lift)PK.lift=m.lift}else if(s==='style'&&famOf(PK.style)!=='n'){const B=BUNDLE[famOf(PK.style)];PK.put=B.puts[0];PK.done=B.done[0];if(B.lift)PK.lift=B.lift(PK.put)} /* a special bead starts with its own sounds, also in developer mode (fix 12-18: 털실 kept the old bead's 뾱) */pkFix();pkRender();
   if(!pkHas(s)||s==='style'&&!pkHas('put')){SFX.ui();return}
   if(s==='style'){pkT0=0;for(let i=0;i<2;i++)(SFX['p_'+PK.put]||SFX.ppyok)(i*.09)}else if(s==='lift')(SFX['l_'+PK.lift]||SFX.l_soft)(LCNT.has(PK.lift)?4:0);else if(s==='put')for(let i=0;i<3;i++)(SFX['p_'+PK.put]||SFX.ppyok)(i*.1);else (SFX['d_'+PK.done]||SFX.d_chime)()});
 $('pkLift').onclick=()=>{ac();if(!pkHas('lift'))return pkLockMsg();(SFX['l_'+PK.lift]||SFX.l_soft)(LCNT.has(PK.lift)?4:0)};$('pkPut').onclick=()=>{ac();if(!pkHas('put'))return pkLockMsg();for(let i=0;i<3;i++)(SFX['p_'+PK.put]||SFX.ppyok)(i*.12)};$('pkDone').onclick=()=>{ac();if(!pkHas('done'))return pkLockMsg();(SFX['d_'+PK.done]||SFX.d_chime)()};
@@ -1899,6 +1899,7 @@ function hideStart(){ac();SFX.magic();const st=$('startOv');st.classList.add('ou
 $('sPlay').onclick=hideStart;document.querySelectorAll('#sFrames .sFr.pic').forEach(b=>b.onclick=()=>{SFX.ui();const e=b._e;if(!e)return toast('판을 완성하면 여기 걸려!');if(e.k==='lv')showClass('lv',e.n);else if(e.k==='sec')showClass('sec',e.i);else $('sCol').click()});$('sPhoto').onclick=()=>{if(!photoOpen()){SFX.ui();toast('Class 100을 깨면 열려!');return}hideStart();setTimeout(openModal,300)};
 // a finished board stays up (with its next-level panel) until the player moves on
 const loaded=load();if(loaded&&savedPvb<PVB){migrateLv(savedPvb);save()}
+try{if(loaded&&!localStorage.getItem('cleeze.ynfix')){delete sndMem.yarn;if(style==='yarn'){sndPut='yn_felt';sndDone='yn_warm';sndLift='yn_felt'}save()}localStorage.setItem('cleeze.ynfix','1')}catch(e){} /* once (12-18): 털실 picked up the previous bead's sounds in developer mode */
 if(loaded){compact();renderAll();if(!S.finished&&!leftCount())setTimeout(win,300)}else{startLevel(builtin(),fracFor(lv));firstTip=1}
 // one-time gift (user 12-16): 100 gems for the legendary reward missed in v1.0.40-41. Runs once per install.
 try{if(localStorage.getItem('cleeze.gift1')!=='1'){gems+=100;localStorage.setItem('cleeze.gift1','1');save();renderGems();setTimeout(()=>toast('🍀 클로버 100개 선물 도착!'),800)}}catch(e){}
