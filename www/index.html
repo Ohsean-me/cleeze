@@ -781,7 +781,7 @@ const jit=()=>1+(Math.random()-.5)*.16,vj=()=>.8+Math.random()*.35; // tiny pitc
 let SG=1,SGon=false,VS=1,VB=1; // VS = sound effect volume, VB = button/start sound volume (menu 기타 tab)
 let VC={lift:1,put:1,done:1}; // per-sound volume from the bead picker sliders (user 12-17)
 const sndCat=k=>/^(p_|put$|ppyok$)/.test(k)?'put':/^(d_|done$)/.test(k)?'done':/^(l_|lift$)/.test(k)?'lift':null;
-const BTNK=new Set(['ui','magic']);const catV=k=>BTNK.has(k)?VB:VS*(VC[sndCat(k)]??1); // loudness trim of the sound being played (see LOUD)
+const BTNK=new Set(['ui','magic']);let PUTD=1;const putDuck=(n,gap)=>{const ov=Math.min(n,250/gap);PUTD=ov>1?Math.pow(ov,-.4):1};const catV=k=>BTNK.has(k)?VB:VS*(VC[sndCat(k)]??1)*(sndCat(k)==='put'?PUTD:1); // loudness trim of the sound being played (see LOUD)
 function nz(f,o={}){if(muted)return;const c=ac();if(!c)return;o={...o,v:(o.v??.3)*SG*(SGon?1:VS)};if(!NZ){NZ=c.createBuffer(1,c.sampleRate*.5,c.sampleRate);const d=NZ.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
   const{t=0,q=1,d=.04,v=.3,type='bandpass',a=.001}=o,s=c.currentTime+t,src=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();src.buffer=NZ;fl.type=type;fl.frequency.value=f;fl.Q.value=q;
   g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+a);g.gain.exponentialRampToValueAtTime(.0001,s+d);src.connect(fl);fl.connect(g);g.connect(master);src.start(s,Math.random()*.4);src.stop(s+d+.02)}
@@ -1340,9 +1340,9 @@ function tap(i){
   // fill the tapped spot and the connected empty spots of the same colour, nearest first
   const holes=region(i,j=>S.cur[j]<0&&S.tgt[j]===sel.color),n=Math.min(holes.length,sel.idx.length),now=performance.now();
   combo=now-lastOk<1600?Math.min(combo+2,8):0;lastOk=now;
-  const src=sel.idx.splice(0,n),gap=stepMs(n);
+  const src=sel.idx.splice(0,n),gap=stepMs(n);putDuck(n,gap);
   holes.slice(0,n).forEach((p,k)=>{const sk=src[k],from=sel.src==='board'?()=>cellRect(sk):slotRect(sk),dl=k*gap;fly(sel.color,from,()=>cellRect(p),dl);
-    if(sel.src==='board'){S.cur[sk]=-1;if(dl>0)anims.set(sk,{type:'ghost',c:sel.color,t0:now,d:dl})}else{S.tray[sk]=-1;if(dl>0)trayVis.set(sk,{kind:'ghost',c:sel.color,until:now+dl});setTimeout(()=>updSlot(sk),dl)}S.cur[p]=sel.color;anims.set(p,{type:'pop',t0:now+dl+300,d:famOf(style)==='pud'?950:300});SFX.put((dl+320)/1000)});
+    if(sel.src==='board'){S.cur[sk]=-1;if(dl>0)anims.set(sk,{type:'ghost',c:sel.color,t0:now,d:dl})}else{S.tray[sk]=-1;if(dl>0)trayVis.set(sk,{kind:'ghost',c:sel.color,until:now+dl});setTimeout(()=>updSlot(sk),dl)}S.cur[p]=sel.color;anims.set(p,{type:'pop',t0:now+dl+300,d:famOf(style)==='pud'?950:300});SFX.put((dl+320)/1000)});PUTD=1;
   if(!sel.idx.length){autoNext=sel.src==='tray';sel=null} // a shelf colour used up: pick the next shelf colour once the beads land (user 12-15)
   finish(n*gap+340);
 }
@@ -1353,7 +1353,7 @@ function toTray(){
   if(!free.length){trayEl.classList.remove('shake');void trayEl.offsetWidth;trayEl.classList.add('shake');toast('선반이 꽉 찼어! 애교로 칸을 늘려봐');return}
   const n=Math.min(free.length,sel.idx.length),src=sel.idx.splice(0,n),arrive=new Set(),now=performance.now(),gap=stepMs(n);
   src.forEach((p,k)=>{const dl=k*gap;const fk=free[k];fly(sel.color,()=>cellRect(p),slotRect(fk),dl);S.tray[fk]=sel.color;S.cur[p]=-1;arrive.add(fk);if(dl>0)anims.set(p,{type:'ghost',c:sel.color,t0:now,d:dl});trayVis.set(fk,{kind:'pend',until:now+dl+320});setTimeout(()=>updSlot(fk,1),dl+320)});
-  for(let k=0;k<n;k++)SFX.put((k*gap+320)/1000,1);
+  putDuck(n,gap);for(let k=0;k<n;k++)SFX.put((k*gap+320)/1000,1);PUTD=1;
   if(sel.idx.length)toast(`선반 자리가 모자라서 ${n}개만 올렸어`);else sel=null;
   busy=1;save();renderStat();kick();
   setTimeout(()=>{busy=0;renderTray();kick();if(stuck())toast('막혔어! 애교로 선반을 늘려봐')},n*gap+360);
