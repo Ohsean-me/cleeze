@@ -1891,7 +1891,7 @@ function homeFrames(){const R=getRecent().slice(),col=getCol();
     else if(e&&e.k==='ph'){const it=col.find(x=>x.t===e.t);if(it){url=picURL(it,110);lab='사진 도안'}}
     b._e=url?e:null;b.classList.toggle('empty',!url);b.innerHTML=url?`<img alt="" src="${url}">`:'?';b.setAttribute('aria-label',url?lab:'빈 액자')})}
 function skyNow(){const d=new Date(),h=d.getHours(),m=d.getMonth(),win=m===11||m<=1,snow=win&&(d.getDate()*7+m)%3===0;return snow?'snow':h>=5&&h<9?'am':h>=9&&h<17?'day':h>=17&&h<19?'dusk':'night'}
-function homeSky(){const t=skyNow();$('sWin').className='sWin '+t;$('sFriends').innerHTML=FR_IDS.filter(id=>has('fr:'+id)).map(id=>friendSVG(id,t,2)).join('')}
+function homeSky(){const t=skyNow();$('sWin').className='sWin '+t;$('sFriends').innerHTML=FR_IDS.filter(id=>owned.includes('fr:'+id)) /* only friends you really drew, also in developer mode (user 12-18) */.map(id=>friendSVG(id,t,2)).join('')}
 function showStart(){renderGems();lockPhoto();homeFrames();homeSky();const st=$('startOv');st.hidden=false;st.classList.remove('out');
   $('sBeads').innerHTML=[6,2,12,9,7,5,3].map((c,k)=>`<i data-c="${c}" style="--img:url(${beadURL(c)});animation-delay:${k*.09}s"></i>`).join('');
   const started=S&&!S.photo&&leftCount()<S.total;$('sPlay').textContent=S&&S.photo?(S.back?'새 도안 이어하기':S.secret?'전설 도안 이어하기':'사진 도안 이어하기'):started?`이어하기 · 클래스 ${lv}`:`클래스 ${lv} 시작`}
