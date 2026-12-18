@@ -325,6 +325,17 @@ html[data-shelf=gingham] .traySec{background:#fff}html[data-shelf=gingham] .tray
 .sWin.dusk .sky{background:linear-gradient(#c48cff,#ff9a7a 70%,#ffc58a)}.sWin.dusk .sun{left:70%;top:62%;background:#ff7a59;box-shadow:0 0 18px #ff9a7a}.sWin.dusk .cl{background:#ffd0e0}
 .sWin.night .sky{background:linear-gradient(#1d1838,#3a3a7a)}.sWin.night .sun{left:74%;top:10%;width:26px;height:26px;background:transparent;box-shadow:-8px 5px 0 0 #fff3b0}.sWin.night .st{opacity:1}.sWin.night .cl{opacity:.15}
 .sWin.snow .sky{background:linear-gradient(#9fb2cc,#dfe7f2)}.sWin.snow .sun{opacity:0}.sWin.snow .sn{opacity:1}.sWin.snow .cl{background:#eef2f8}
+.sFriends .fr2{width:min(46px,11vw,6.4vh);height:auto;margin-bottom:-2px;pointer-events:auto;cursor:pointer;overflow:visible;-webkit-tap-highlight-color:transparent}.gaFr .fr2{width:130px;overflow:visible}
+.fr2 .frB{transform-origin:30px 58px}.fr2 .blink{animation:frBlink 4.2s infinite}.fr2:nth-child(2) .blink{animation-delay:-1.3s}.fr2:nth-child(3) .blink{animation-delay:-2.6s}
+.fr-chick .frB{animation:frChick 1.8s ease-in-out infinite}.fr-bunny .frB{animation:frBunny 2.2s cubic-bezier(.3,1.4,.5,1) infinite}.fr-bear .frB{animation:frBear 3.4s ease-in-out infinite}
+.fr-chick.boing .frB{animation:frChickT .6s ease-out}.fr-bunny.boing .frB{animation:frBunnyT .7s cubic-bezier(.3,1.5,.5,1)}.fr-bear.boing .frB{animation:frBearT .7s ease-in-out}
+@keyframes frBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes frChick{0%,60%,100%{transform:translateY(0) rotate(0)}68%{transform:translateY(-3px) rotate(-6deg)}76%{transform:translateY(0) rotate(0)}84%{transform:translateY(-2px) rotate(6deg)}92%{transform:translateY(0)}}
+@keyframes frBunny{0%,55%,100%{transform:translateY(0) scale(1,1)}62%{transform:translateY(0) scale(1.08,.9)}75%{transform:translateY(-5px) scale(.94,1.08)}88%{transform:translateY(0) scale(1.04,.96)}}
+@keyframes frBear{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) scale(1.02,.98)}}
+@keyframes frChickT{0%{transform:translateY(0)}20%{transform:translateY(-7px) rotate(-10deg)}40%{transform:translateY(0) scale(1.1,.9)}60%{transform:translateY(-5px) rotate(10deg)}80%{transform:translateY(0) scale(1.06,.94)}100%{transform:none}}
+@keyframes frBunnyT{0%{transform:scale(1,1)}20%{transform:scale(1.2,.78)}50%{transform:translateY(-12px) scale(.86,1.16)}75%{transform:translateY(0) scale(1.1,.9)}100%{transform:none}}
+@keyframes frBearT{0%{transform:scale(1,1)}20%{transform:scale(1.16,.84)}40%{transform:rotate(-8deg) scale(.95,1.05)}60%{transform:rotate(8deg)}80%{transform:rotate(-3deg) scale(1.03,.97)}100%{transform:none}} /* each friend moves its own way, tap = 뽀용 (user 12-18) */
 .sFriends{position:absolute;left:15%;right:15%;bottom:0;z-index:3;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}.sFriends .bf{width:min(46px,11vw,6.4vh);height:auto;margin-bottom:-2px}
 .gaFr .bf{width:130px;height:auto}
 .sLogo{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center}
@@ -332,8 +343,8 @@ html[data-shelf=gingham] .traySec{background:#fff}html[data-shelf=gingham] .tray
 .sWin .beads i{width:min(30px,7vw,4vh)!important;height:min(30px,7vw,4vh)!important}
 .start .beads{position:relative}
 .start .beads i{position:relative;width:34px;height:34px;border-radius:0;background:var(--img) center/112% no-repeat;cursor:pointer;-webkit-tap-highlight-color:transparent;animation:hop 1.1s cubic-bezier(.3,1.6,.5,1) infinite} /* logo moves again (user 12-17 14:36); tap a bead and it pops and stays popped (user 12-17) */
-.start .beads i.pop{animation:beadPop .32s cubic-bezier(.3,1.6,.5,1) forwards;cursor:default}
-@keyframes beadPop{0%{transform:scale(1)}35%{transform:scale(1.35)}60%{transform:scale(1.25,.4) translateY(14px)}100%{transform:scale(1.15,.32) translateY(22px);filter:saturate(.75) brightness(1.08);opacity:.75}}
+.start .beads i.pop{animation:beadPop .2s ease-out forwards;cursor:default;pointer-events:none}
+@keyframes beadPop{0%{transform:scale(1);opacity:1}30%{transform:scale(1.3);opacity:1}100%{transform:scale(0);opacity:0}} /* pops and is gone (user 12-18) */
 .start .beads b{position:absolute;width:7px;height:7px;border-radius:50%;background:var(--c);pointer-events:none;animation:beadBit .45s ease-out forwards}
 @keyframes beadBit{to{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
 @keyframes hop{0%,100%{transform:translateY(0) scale(1)}12%{transform:translateY(2px) scale(1.15,.85)}40%{transform:translateY(-20px) scale(.92,1.1)}70%{transform:translateY(0) scale(1.08,.94)}}
@@ -401,7 +412,7 @@ html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slide
 <body>
 <div id="startOv" class="start">
   <div class="sFrames" id="sFrames"><button class="sFr pic" data-k=""></button><button class="sFr pic" data-k=""></button><button class="sFr pic" data-k=""></button><button id="sPhoto" class="sFr t">내 사진<br>도안 만들기</button><button id="sCls" class="sFr t">클래스<br>컬렉션</button><button id="sCol" class="sFr t">사진<br>컬렉션</button></div>
-  <div class="sWin" id="sWin"><div class="sky"><i class="sun"></i><i class="cl c1"></i><i class="cl c2"></i><i class="st"></i><i class="sn"></i></div><i class="mull"></i><i class="cur l"></i><i class="cur r"></i><div class="sFriends" id="sFriends"></div><div class="sLogo"><div class="beads" id="sBeads"></div><h1>Cleeze</h1></div></div>
+  <div class="sWin" id="sWin"><div class="sky"><i class="sun"></i><i class="cl c1"></i><i class="cl c2"></i><i class="st"></i><i class="sn"></i></div><i class="mull"></i><i class="cur l"></i><i class="cur r"></i><div class="sFriends" id="sFriends"></div><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="skA1"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.8"/></filter><filter id="skA2"><feTurbulence type="fractalNoise" baseFrequency=".12" numOctaves="2" seed="9"/><feDisplacementMap in="SourceGraphic" scale="2.4"/></filter><filter id="skB"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1.25" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter><pattern id="hatch" width="2.2" height="2.2" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><path d="M0 0v2.2" stroke="#5a4650" stroke-width=".35" opacity=".5"/></pattern></defs></svg><div class="sLogo"><div class="beads" id="sBeads"></div><h1>Cleeze</h1></div></div>
   <button id="sPlay" class="pri">시작하기</button>
   <button id="sLv" hidden style="display:none">클래스 고르기</button>
   <button id="sGacha" class="sGa" aria-label="뽑기"><span class="sGaL">뽑기 🍀<span class="gemN">0</span></span><span class="sGaM"><i class="d"><i></i><i></i><i></i><i></i><i></i></i><i class="b"><i class="k"></i></i></span></button>
@@ -928,6 +939,7 @@ return{
   p_ct_paw:t=>{const k=J(),v=V();tn(560*k,{t,d:.05,v:.08*v,f2:400*k,a:.004});sq(t+.04,380*k,.07,.2*v,.012);tn(300*k,{t:t+.05,d:.06,v:.05*v,f2:260*k})},
   l_ct_knead:t=>{const k=J();sq(t,420*k,.04,.16,.006);tn(360*k,{t:t+.02,d:.07,v:.1,f2:740*k,a:.004})},
   d_ct_purr:t=>{smp('m_short',t,{v:.7,j:0})},
+  fr_boing:t=>{if(muted)return;const a=ac();if(!a)return;const v=.18*1.125*SG*(SGon?1:VS),T=a.currentTime+(t||0),o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(420,T);o.frequency.exponentialRampToValueAtTime(880,T+.08);o.frequency.exponentialRampToValueAtTime(620,T+.2);g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(v,T+.01);g.gain.exponentialRampToValueAtTime(.001,T+.28);o.connect(g);g.connect(master);o.start(T);o.stop(T+.3)}, /* friend tap 뽀용, same as the candidates page */
   p_yn_felt:t=>{smp('y_felt',t,{v:1,j:0})},
   d_yn_warm:t=>[196,247,294].forEach((f,i)=>mallet(t+i*.14,f,.45,.14)),
   p_wd_knock:t=>knock(t,[[380,14,.09,1],[900,10,.05,.4],[1650,6,.02,.2]],{body:380,bodyD:.07}),
@@ -1537,6 +1549,22 @@ function friendSVG(id,t,stage){const F=FRIENDS[id],DK='#4e3140',P=[...F.body,...
   let lay='';P.forEach(([k,d,c,x])=>{const C=c&&FC[c];if(k==='f')lay+=`<g filter="url(#icwob)"><path d="${d}" fill="${DK}" stroke="${DK}" stroke-width="2.8" stroke-linejoin="round"/></g><path d="${d}" fill="${C}"/>`;else if(k==='s')lay+=`<g filter="url(#icwob)"><path d="${d}" fill="none" stroke="${DK}" stroke-width="${x+2.6}" stroke-linecap="round"/></g><path d="${d}" fill="none" stroke="${C}" stroke-width="${x}" stroke-linecap="round"/>`});
   const sc=stage===1?.82:stage===2?1:1.08;
   return`<svg viewBox="0 -6 60 66" class="bf" aria-hidden="true"><g transform="translate(30 60) scale(${sc}) translate(-30 -60)"><g fill="#fff" stroke="#fff" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round" filter="url(#icwob)" style="filter:url(#icwob) drop-shadow(0 1px 1px rgba(90,50,70,.35))">${base}</g>${lay}<g filter="url(#icwob)">${det}</g></g></svg>`}
+/* 비즈 친구 새 그림 후보 (user 12-18: hand-sketch look, little idle moves, tap = 뽀용) */
+const SK={
+ A:{n:'A 연필 스케치',d:'연필로 두 번 그은 듯한 선, 연한 색, 아래쪽에 빗금 그림자'},
+ B:{n:'B 크레용',d:'몸 색보다 진한 크레용 선, 크레용 결이 보이는 색칠'},
+ C:{n:'C 사인펜 낙서',d:'굵은 사인펜 선에 색이 살짝 삐져나간 낙서 느낌'}};
+const dk=(h,t)=>{const n=parseInt(h.slice(1),16),c=[n>>16,n>>8&255,n&255].map(v=>Math.round(v*(1-t)));return`rgb(${c})`};
+function friendSketch(id,t,st){const F=FRIENDS[id],L='#5a4650',fc=face(F,t,2),eyes=t==='night'?[]:fc.slice(0,4),rest=t==='night'?fc:fc.slice(4),P=[...F.body,...F.extra,...outfit(F,t)];
+  const parts=P.filter(p=>p[0]==='f'||p[0]==='s');let g='';
+  const detail=list=>list.map(([k,d])=>k==='k'?`<path d="${d}" fill="${L}"/>`:k==='l'?`<path d="${d}" fill="none" stroke="${L}" stroke-width="1.3" stroke-linecap="round"/>`:k==='q'?`<path d="${d}" fill="#ff7fa6" opacity=".45"/>`:k==='h'?`<path d="${d}" fill="#fff"/>`:'').join('');
+  for(const[k,d,c,x]of P){const C=c&&FC[c];if(k!=='f'&&k!=='s'){continue}
+    const isS=k==='s',fillA=isS?`fill="none" stroke="${C}" stroke-width="${x}" stroke-linecap="round"`:`fill="${C}"`;
+    if(st==='A'){g+=`<path d="${d}" ${isS?fillA:`fill="${C}" opacity=".78"`}/>`+(isS?'':`<path d="${d}" fill="url(#hatch)" opacity=".5" clip-path="none"/>`)+`<g filter="url(#skA1)"><path d="${d}" fill="none" stroke="${L}" stroke-width="1.1" stroke-linejoin="round"/></g><g filter="url(#skA2)"><path d="${d}" fill="none" stroke="${L}" stroke-width=".7" opacity=".7"/></g>`}
+    if(st==='B'){const D=dk(C,.35);g+=`<g filter="url(#skB)"><path d="${d}" ${fillA}/></g><g filter="url(#skA1)"><path d="${d}" fill="none" stroke="${D}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></g>`}
+    if(st==='C'){g+=`<g transform="translate(1.2 1)"><path d="${d}" ${fillA}/></g><g filter="url(#skA1)"><path d="${d}" fill="none" stroke="#3b2a33" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></g>`}}
+  const ex=F.fx,ey=F.fy;
+  return`<svg viewBox="0 -6 60 66" class="fr2 st${st} fr-${id}" aria-hidden="true" data-fr="${id}"><g class="frB">${g}<g filter="url(#skA1)">${detail(rest)}</g><g class="blink" style="transform-origin:${ex}px ${ey}px">${detail(eyes)}</g></g></svg>`}
 const FR_IDS=['chick','bunny','bear'];
 const COST=40,REFUND=10;
 const left_=()=>PRIZES.filter(q=>!owned.includes(q.k)&&(!q.fam||STYLES.some(([k,,f])=>f===q.fam&&has(k)))); // a special bead's extra sounds only come out once you own that bead (user 12-18) // prizes not collected yet: the capsule only ever gives these
@@ -1546,7 +1574,7 @@ const has=k=>DEV_UNLOCK||FREE.has(k)||owned.includes(k);
 function applyTheme(){const d=document.documentElement.dataset;if(theme==='base')delete d.theme;else d.theme=theme;if(shelf==='base')delete d.shelf;else d.shelf=shelf}
 function renderGems(){document.querySelectorAll('.gemN').forEach(e=>e.textContent=gems);$('gaCost').classList.toggle('no',gems<COST||!left_().length);$('gaGot').textContent=`모은 것 ${PRIZES.filter(p=>owned.includes(p.k)).length} / ${PRIZES.length}`}
 function prizeArt(p){if(p.t==='style'){const c=document.createElement('canvas');c.width=150;c.height=52;const g=c.getContext('2d');[6,12,2].forEach((ci,j)=>g.drawImage(sprite(ci,20,p.k),j*50+1,1));return`<img alt="" src="${c.toDataURL()}" style="width:150px">`}
-  if(p.t==='theme'||p.t==='shelf')return`<i class="gaSw" style="background:${p.c}"></i>`;if(p.t==='secret'){const P=SECRETS[p.i];return`<img alt="" src="${picURL({w:P.w,h:P.h,c:P.cells},140)}" style="width:140px">`}if(p.t==='friend')return`<div class="gaFr">${friendSVG(p.id,skyNow(),2)}</div>`;if(p.t==='effect')return'<b class="gaNote">✨</b>';return'<b class="gaNote">♪</b>'}
+  if(p.t==='theme'||p.t==='shelf')return`<i class="gaSw" style="background:${p.c}"></i>`;if(p.t==='secret'){const P=SECRETS[p.i];return`<img alt="" src="${picURL({w:P.w,h:P.h,c:P.cells},140)}" style="width:140px">`}if(p.t==='friend')return`<div class="gaFr">${friendSketch(p.id,skyNow(),'B')}</div>`;if(p.t==='effect')return'<b class="gaNote">✨</b>';return'<b class="gaNote">♪</b>'}
 // Capsule machine: crank the knob -> a capsule (colour = rarity) pops out -> tap it 3 times -> it bursts open.
 const TIER={nor:['일반','#ffc4da'],rare:['레어 ✦','#ffcd3c'],sp:['특수 ✦✦','#a77bf0'],leg:['전설 ✦✦✦','#ff7ab6']};
 // grades (user 12-15): 일반 = 젤리·하트·별·꽃 designs, themes, sounds, shelves, effects / 레어 = special beads' extra put sounds /
@@ -1621,7 +1649,8 @@ $('gaKnob').onclick=()=>{ac();pull()};$('gaCap').onclick=gaTap;$('gaClose').oncl
 $('bHome').onclick=()=>{SFX.ui();showStart()};
 $('sGacha').onclick=()=>{ac();SFX.ui();openGacha()};
 // logo beads: tap to pop 뽁, they stay popped until the start screen opens again
-$('sBeads').onclick=e=>{const b=e.target.closest('i');if(!b||b.classList.contains('pop'))return;ac();b.classList.add('pop');(SFX.p_bubble||SFX.put)(0);
+$('sFriends').onpointerdown=e=>{const f=e.target.closest('.fr2');if(!f)return;ac();f.classList.remove('boing');void f.getBoundingClientRect();f.classList.add('boing');SFX.fr_boing(0)};
+$('sBeads').onpointerdown=e=>{const b=e.target.closest('i');if(!b||b.classList.contains('pop'))return;ac();b.classList.add('pop');(SFX.p_bubble||SFX.put)(0);
   const box=$('sBeads'),R=box.getBoundingClientRect(),r=b.getBoundingClientRect(),cx=r.left-R.left+r.width/2,cy=r.top-R.top+r.height/2,col=PAL[+b.dataset.c][1];
   for(let k=0;k<8;k++){const a=k/8*Math.PI*2+Math.random()*.4,d=18+Math.random()*16,q=document.createElement('b');q.style.cssText=`left:${cx-3.5}px;top:${cy-3.5}px;--c:${col};--dx:${Math.cos(a)*d|0}px;--dy:${Math.sin(a)*d|0}px`;box.appendChild(q);setTimeout(()=>q.remove(),500)}
   if(!box.querySelector('i:not(.pop)'))setTimeout(()=>{SFX.magic&&SFX.magic()},350)};
@@ -1891,7 +1920,7 @@ function homeFrames(){const R=getRecent().slice(),col=getCol();
     else if(e&&e.k==='ph'){const it=col.find(x=>x.t===e.t);if(it){url=picURL(it,110);lab='사진 도안'}}
     b._e=url?e:null;b.classList.toggle('empty',!url);b.innerHTML=url?`<img alt="" src="${url}">`:'?';b.setAttribute('aria-label',url?lab:'빈 액자')})}
 function skyNow(){const d=new Date(),h=d.getHours(),m=d.getMonth(),win=m===11||m<=1,snow=win&&(d.getDate()*7+m)%3===0;return snow?'snow':h>=5&&h<9?'am':h>=9&&h<17?'day':h>=17&&h<19?'dusk':'night'}
-function homeSky(){const t=skyNow();$('sWin').className='sWin '+t;$('sFriends').innerHTML=FR_IDS.filter(id=>owned.includes('fr:'+id)) /* only friends you really drew, also in developer mode (user 12-18) */.map(id=>friendSVG(id,t,2)).join('')}
+function homeSky(){const t=skyNow();$('sWin').className='sWin '+t;$('sFriends').innerHTML=FR_IDS.filter(id=>owned.includes('fr:'+id)) /* only friends you really drew, also in developer mode (user 12-18) */.map(id=>friendSketch(id,t,'B')).join('')}
 function showStart(){renderGems();lockPhoto();homeFrames();homeSky();const st=$('startOv');st.hidden=false;st.classList.remove('out');
   $('sBeads').innerHTML=[6,2,12,9,7,5,3].map((c,k)=>`<i data-c="${c}" style="--img:url(${beadURL(c)});animation-delay:${k*.09}s"></i>`).join('');
   const started=S&&!S.photo&&leftCount()<S.total;$('sPlay').textContent=S&&S.photo?(S.back?'새 도안 이어하기':S.secret?'전설 도안 이어하기':'사진 도안 이어하기'):started?`이어하기 · 클래스 ${lv}`:`클래스 ${lv} 시작`}
