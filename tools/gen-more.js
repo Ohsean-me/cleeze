@@ -639,7 +639,8 @@ function toPNG(g, scale = 1, bg = null) {
 }
 const args = process.argv.slice(2);
 if (!args.includes('--dry')) {
-  fs.writeFileSync(path.resolve(__dirname, '..', 'patterns', 'hard.txt'), '# 어려운 판(테두리 있는 그림): 파일 번호, 한 줄에 하나. 시작 비즈 덩어리가 작게 섞여.\n' + [...HARD].sort((a, b) => a - b).join('\n') + '\n');
+  const hf = path.resolve(__dirname, '..', 'patterns', 'hard.txt'), later = fs.existsSync(hf) ? fs.readFileSync(hf, 'utf8').split('\n').filter(l => /^\d/.test(l)).map(Number).filter(n => n > 308) : []; // 309~ = tools/gen-new300.js
+  fs.writeFileSync(hf, '# 어려운 판(테두리 있는 그림): 파일 번호, 한 줄에 하나. 시작 비즈 덩어리가 작게 섞여.\n' + [...HARD, ...later].sort((a, b) => a - b).join('\n') + '\n');
   const dir = path.resolve(__dirname, '..', 'patterns');
   // old level pictures 1-10 (drawn before these tools) move to their new numbers once
   for (const [name, no] of Object.entries(MOVED)) {

@@ -8,10 +8,14 @@ const fs = require('fs');
 const { PNG } = require('pngjs');
 const { C, PAL, G } = require('./paint');
 const { W, CR, Y, O, R, SP, PK, LV, PU, SK, BL, NV, MI, GR, DG, BE, BR, GY, DGY, BK, BU } = C;
-const BATCH = 1; // bump when a new set of pastel pictures is added
-const BASE_LEVELS = 308; // levels before any pastel picture (patterns.js + colour-cycle)
+const BATCH = 2; // bump when a new set of pastel pictures is added (2 = 12-20 새 도안 300개 중 50개)
+const BASE_LEVELS = 558; // levels before any pastel picture (patterns.js + colour-cycle)
+const MIN_NEW = 359; // new slots go after every class that already existed (308 + 50 pastel), so nobody's progress moves
 
 const L = []; require('./designs-pastel')((name, w, h, f) => L.push({ name, w, h, f }));
+// 12-20: 50 of the 300 new pictures are pastel (tools/designs-new300.js), with their own scale and bold background
+{ const N = require('./designs-new300'); N.L.filter(p => N.PASTEL.has(p.name)).forEach(p => L.push({ ...p, s: N.SCALE[p.style] })); }
+const K = require('./new300-kit');
 
 // same clean-up as gen-more.js: no colour over 43%, no 1-2 cell bits
 const SHADE = { [R]: BU, [Y]: O, [W]: GY, [CR]: O, [PK]: SP, [SP]: PK, [SK]: BL, [BL]: NV, [GR]: DG, [DG]: GR, [O]: BR, [LV]: PU, [PU]: LV, [GY]: DGY, [DGY]: GY, [BR]: BU, [BE]: BR, [NV]: BL, [MI]: GR, [BU]: R, [BK]: DGY };
@@ -37,11 +41,11 @@ const CLASH = [[W, CR], [LV, GY], [SK, MI], [Y, BE]];
 const NAMES = ['흰색', '크림', '노랑', '주황', '빨강', '딸기우유', '핑크', '라벤더', '보라', '하늘', '파랑', '남색', '민트', '초록', '진초록', '베이지', '갈색', '회색', '진회색', '검정', '버건디'];
 // slots
 const SLOTF = 'patterns/pastel-slots.txt';
-const slots = new Map(fs.existsSync(SLOTF) ? fs.readFileSync(SLOTF, 'utf8').split('\n').filter(l => /^\d/.test(l)).map(l => { const k = l.indexOf('|'); return [l.slice(k + 1).trim(), { at: +l.slice(0, k), v: +(l.split('|')[2] || 1) }]; }) : []);
+const slots = new Map(fs.existsSync(SLOTF) ? fs.readFileSync(SLOTF, 'utf8').split('\n').filter(l => /^\d/.test(l)).map(l => { const f = l.split('|'); return [f[1].trim(), { at: +f[0], v: +(f[2] || 1) }]; }) : []);
 let seed = 20261217 + slots.size; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
 const used = new Set([...slots.values()].map(s => s.at));
 for (const p of L) if (!slots.has(p.name)) {
-  const max = BASE_LEVELS + L.length; let at; do at = 10 + Math.floor(rnd() * (max - 9)); while (used.has(at));
+  const max = BASE_LEVELS + L.length; let at; const lo = BATCH > 1 ? MIN_NEW : 10; do at = lo + Math.floor(rnd() * (max - lo + 1)); while (used.has(at));
   used.add(at); slots.set(p.name, { at, v: BATCH });
 }
 for (const n of [...slots.keys()]) if (!L.some(p => p.name === n)) slots.delete(n);
@@ -52,8 +56,15 @@ for (const p of L) {
   // wide pictures (user: no wide boards) get rows above and below, filled with a soft two-tone background
   // one colour over 43% (often white): give it a background too, instead of a big grey shadow
   const topShare = (() => { const t = G(p.w, p.h, 1.15, 0); p.f(t); const c = {}; let n = 0; t.a.forEach(v => { if (v >= 0) { c[v] = (c[v] || 0) + 1; n++; } }); return Math.max(...Object.values(c)) / n; })();
-  const tallH = p.w / p.h > 1.2 ? Math.round(p.w / 1.08) : p.h, oy = Math.floor((tallH - p.h) / 2), bgOn = tallH > p.h || topShare > .43;
-  const g = G(p.w, tallH, 1.15, bgOn ? 1 : 0, oy); p.f(g);
+  const tallH = p.w / p.h > 1.2 ? Math.round(p.w / 1.08) : p.h, oy = Math.floor((tallH - p.h) / 2), bgOn = !p.s && (tallH > p.h || topShare > .43);
+  const g = p.s ? G(p.w, p.h, p.s, 0) : G(p.w, tallH, 1.15, bgOn ? 1 : 0, oy); p.f(g);
+  if (p.s) { // 12-20 pictures were drawn with the normal colours: swap the smaller colour of a look-alike pastel pair
+    const ALT = { [CR]: [SP, O], [W]: [GY, SP], [BE]: [O, BR], [Y]: [O], [MI]: [GR], [SK]: [BL], [GY]: [DGY], [LV]: [PU] };
+    for (let it = 0; it < 3; it++) for (const [a, b] of CLASH) { const n = c => g.a.filter(v => v === c).length; if (!n(a) || !n(b)) continue;
+      const minor = n(a) < n(b) ? a : b, has = new Set(g.a), to = ALT[minor].find(c => !CLASH.some(([x, y]) => (x === c && has.has(y)) || (y === c && has.has(x)))) ?? ALT[minor][0];
+      g.a.forEach((v, i) => { if (v === minor) g.a[i] = to; }); }
+  }
+  if (p.bg) K.background(g, p.bg, p.name.length * 7 + p.w, (a, b, used) => ![a, b].some(c => CLASH.some(([x, y]) => (x === c && (used[y] || y === (c === a ? b : a))) || (y === c && (used[x] || x === (c === a ? b : a))))));
   if (bgOn) { const has = new Set(g.a.filter(c => c >= 0)); const ok = c => !has.has(c) && !CLASH.some(([x, y]) => (x === c && has.has(y)) || (y === c && has.has(x)));
     const pair = [[SK, W], [MI, CR], [LV, W], [CR, SP], [SP, W], [MI, W], [Y, CR], [SK, SP], [MI, SP], [LV, SP], [Y, SP], [SK, Y], [SK, LV], [MI, LV], [MI, PU], [SK, PU]].find(([a, b]) => ok(a) && ok(b) && !CLASH.some(([x, y]) => (x === a && y === b) || (x === b && y === a))) || [SK, W];
     const E = []; for (let j = 0; j < g.h; j++) for (let i = 0; i < g.w; i++) if (g.a[j * g.w + i] < 0) E.push([j + Math.sin(i * .5) * .8, j * g.w + i]);
@@ -67,8 +78,9 @@ for (const p of L) {
   // trim empty rows/cols
   let x0 = g.w, x1 = -1, y0 = g.h, y1 = -1; for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) if (g.a[y * g.w + x] >= 0) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
   const w = x1 - x0 + 1, h = y1 - y0 + 1, a = []; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) a.push(g.a[y * g.w + x]);
+  let T = { w, h, a }; if (p.s) { T = K.tall(T, p.name.length * 5 + 3, (x, y, used) => ![x, y].some(c => CLASH.some(([u, v]) => (u === c && used[v]) || (v === c && used[u])))); }
   const s = slots.get(p.name);
-  out.push({ n: p.name, w, h, a, at: s.at, v: s.v, t, colors: Object.keys(cnt).length });
+  out.push({ n: p.name, w: T.w, h: T.h, a: T.a, at: s.at, v: s.v, t, colors: Object.keys(cnt).length });
 }
 out.sort((a, b) => a.at - b.at);
 const js = out.map(p => ({ n: p.n, w: p.w, h: p.h, d: p.a.map(c => (c < 0 ? '.' : String.fromCharCode(97 + c))).join(''), pa: 1, v: p.v, at: p.at }));
