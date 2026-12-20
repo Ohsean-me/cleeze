@@ -1463,7 +1463,7 @@ function zoomHome(ms=650){const z0=view.z,x0=view.x,y0=view.y;if(z0<=1.01)return
 function win(){
   if(S.finished)return;S.finished=true;zoomHome(); // the finished picture comes back to full size (user 12-15)
  confetti();done++;
-  const first=S.back?!cleared.includes(S.back):!S.photo&&!cleared.includes(lv); /* clovers only for the first clear of a class (review 12-21: replaying a tiny class farmed clovers); my-photo boards pay none */
+  const first=S.back?!cleared.includes(S.back):S.photo||!cleared.includes(lv); /* clovers only for the first clear of a class (review 12-21: replaying a tiny class farmed clovers); my-photo boards always pay 10 (user 12-21) */
   if(S.photo&&!S.secret&&!S.back)addToCollection();
   if(S.back){if(!cleared.includes(S.back))cleared.push(S.back);clearedSt[S.back]=style} // every finished photo board is kept in the collection
   // every finished board pays 10 gems; a legendary (secret) picture pays 100 only the first time, nothing when replayed from the collection (user 12-16)
