@@ -281,7 +281,7 @@ html[data-shelf=gingham] .traySec{background:#fff}html[data-shelf=gingham] .tray
 .lvGrid .colIt.on{border-color:var(--acc);box-shadow:0 4px 0 var(--acc)}
 .colEmpty{grid-column:1/-1;text-align:center;color:var(--soft);line-height:1.7;margin:20px 0}
 /* start screen */
-.start{position:fixed;inset:0;z-index:40;background:radial-gradient(circle at 50% 35%,#6b8fac,var(--bg) 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;transition:opacity .35s,transform .45s cubic-bezier(.5,-.4,.6,1)}
+.start{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;transition:opacity .35s,transform .45s cubic-bezier(.5,-.4,.6,1)}
 .start.out{opacity:0;transform:scale(1.15);pointer-events:none}
 .start h1{font-size:72px;line-height:1;margin:6px 0 22px;color:var(--acc);letter-spacing:1px;text-shadow:0 5px 0 var(--logoSh);animation:titleBob 2.4s ease-in-out infinite}
 .start p{margin:0 0 18px;color:var(--soft);font-size:16px;font-family:"Gothic A1","Noto Sans KR",system-ui,sans-serif;font-weight:500;letter-spacing:-.01em}
@@ -1713,13 +1713,19 @@ $('sLv').onclick=()=>{ac();SFX.ui();openLevels()};
    Tap one: the picture drawn with the bead design you used when you finished it, and its one-line message. ---------- */
 const stName=k=>(STYLES.find(x=>x[0]===k)||[,'동글 광택'])[1];
 function openClasses(){const L=[...cleared].sort((a,b)=>a-b);let h='';
-  h+=L.length?L.map(k=>{const pi=(k-1)%PICS.length;if(!picThumb[pi]){const P=PICS[pi]();picThumb[pi]=picURL({w:P.w,h:P.h,c:P.cells},110)}const nm=PICS[pi]().name;return`<button class="colIt" data-lv="${k}"><img alt="" src="${picThumb[pi]}"><span>클래스 ${k}<br><b class="clsTag">${nm}</b></span></button>`}).join(''):'<p class="colEmpty">아직 깬 클래스가 없어!<br>판을 완성하면 여기 하나씩 모여 ✨</p>';
+  /* fast open (user 12-21): names are cached and thumbnails are drawn lazily, a few per frame, only when scrolled into view */
+  const it=(attr,k,pi,lab)=>`<button class="colIt" ${attr}="${k}"><img alt="" data-pi="${pi}"${picThumb[pi]?` src="${picThumb[pi]}"`:''}><span>${lab}</span></button>`;
+  h+=L.length?L.map(k=>{const pi=(k-1)%PICS.length;return it('data-lv',k,pi,`클래스 ${k}<br><b class="clsTag">${picName(pi)}</b>`)}).join(''):'<p class="colEmpty">아직 깬 클래스가 없어!<br>판을 완성하면 여기 하나씩 모여 ✨</p>';
   // pictures added before where you are now (new pastel ones): play them from here, first clear pays 10 like any class (user 12-17)
   const miss=[];for(let k=1;k<Math.min(lv,PICS.length+1);k++)if(!cleared.includes(k))miss.push(k);
-  if(miss.length){h=`<p class="secH">새 도안 🌸 (해보면 🍀10)</p>`+miss.map(k=>{const pi=k-1;if(!picThumb[pi]){const P=PICS[pi]();picThumb[pi]=picURL({w:P.w,h:P.h,c:P.cells},110)}return`<button class="colIt" data-new="${k}"><img alt="" src="${picThumb[pi]}"><span>클래스 ${k}<br><b class="clsTag">${PICS[pi]().name}</b></span></button>`}).join('')+(L.length?`<p class="secH">깬 클래스</p>`:'')+h}
+  if(miss.length){h=`<p class="secH">새 도안 🌸 (해보면 🍀10)</p>`+miss.map(k=>it('data-new',k,k-1,`클래스 ${k}<br><b class="clsTag">${picName(k-1)}</b>`)).join('')+(L.length?`<p class="secH">깬 클래스</p>`:'')+h}
   const own=SECRETS.map((P,i)=>[P,i]).filter(([,i])=>has('sec:'+i));
-  if(own.length){h+=`<p class="secH">전설 도안 ✦</p>`;own.forEach(([P,i])=>{h+=`<button class="colIt" data-sec="${i}"><img alt="" src="${picURL({w:P.w,h:P.h,c:P.cells},110)}"><span>${clearedSt['s'+i]?'✓ ':''}${P.name}</span></button>`})}
-  $('clsGrid').innerHTML=h;$('clsTitle').textContent=`클래스 컬렉션 ${L.length?L.length+'개':''}`;$('clsOv').hidden=false}
+  if(own.length){h+=`<p class="secH">전설 도안 ✦</p>`;own.forEach(([P,i])=>{h+=it('data-sec',i,'s'+i,`${clearedSt['s'+i]?'✓ ':''}${P.name}`)})}
+  $('clsGrid').innerHTML=h;$('clsTitle').textContent=`클래스 컬렉션 ${L.length?L.length+'개':''}`;$('clsOv').hidden=false;lazyThumbs($('clsGrid'))}
+const picNames={};function picName(pi){return picNames[pi]??(picNames[pi]=PICS[pi]().name)}
+function thumbOf(pi){if(picThumb[pi])return picThumb[pi];let P;if(typeof pi==='string'){P=SECRETS[+pi.slice(1)];}else P=PICS[pi]();return picThumb[pi]=picURL({w:P.w,h:P.h,c:P.cells},110)}
+let thQ=[],thRun=0,thIO=null;function thPump(){thRun=0;const t0=performance.now();while(thQ.length&&performance.now()-t0<12){const im=thQ.shift();if(!im.isConnected||im.src)continue;const k=im.dataset.pi;im.src=thumbOf(/^s/.test(k)?k:+k)}if(thQ.length){thRun=1;requestAnimationFrame(thPump)}}
+function lazyThumbs(root){if(thIO)thIO.disconnect();thQ=[];thIO=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){thIO.unobserve(e.target);thQ.push(e.target)}});if(thQ.length&&!thRun){thRun=1;requestAnimationFrame(thPump)}},{rootMargin:'300px'});root.querySelectorAll('img[data-pi]:not([src])').forEach(im=>thIO.observe(im))}
 // the picture filled with real beads of the given design
 function drawBeadPic(cv,P,st){const W=300,dpr=Math.min(2,window.devicePixelRatio||1),c=Math.max(4,Math.floor(W/Math.max(P.w,P.h))),w=c*P.w,h=c*P.h;cv.width=w*dpr;cv.height=h*dpr;cv.style.width=w+'px';cv.style.height=h+'px';
   const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);const r=c*.46*dpr;
