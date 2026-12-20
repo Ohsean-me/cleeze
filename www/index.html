@@ -786,7 +786,7 @@ function makeLevel(P,lvl,_try=0,_t0=performance.now()){
         cur[j]=a;cur[k]=b0;cur[i]=c;const v=cost(cur);if(v<bc){bc=v;best3=[j,k,c,b0]}cur[i]=a;cur[j]=b0;cur[k]=c}}
       if(best3){const[j,k,c,b0]=best3;cur[j]=a;cur[k]=b0;cur[i]=c;c0=bc;moved=true;break}}
     if(!moved){if(sx>=0&&side-->0){sw(sx,sy);continue}break}}})(best);
-  if(_try<12&&performance.now()-_t0<3000){const g=new Int32Array(n).fill(-1);let bad=0;for(let i=0;i<n&&!bad;i++){if(best[i]===tgt[i]){bad=1;break}if(g[i]>=0)continue;const q=[i];g[i]=1;let c=0;while(q.length){const p=q.pop();c++;for(const j of NB8[p])if(g[j]<0&&best[j]===best[i]){g[j]=1;q.push(j)}}if(c<3&&total[best[i]]>=3)bad=1}
+  if(_try<40&&performance.now()-_t0<9000){ /* user rule (12-21): never a lonely bead at the start, even on hard boards and slow phones: keep dealing until it's clean */const g=new Int32Array(n).fill(-1);let bad=0;for(let i=0;i<n&&!bad;i++){if(best[i]===tgt[i]){bad=1;break}if(g[i]>=0)continue;const q=[i];g[i]=1;let c=0;while(q.length){const p=q.pop();c++;for(const j of NB8[p])if(g[j]<0&&best[j]===best[i]){g[j]=1;q.push(j)}}if(c<3&&total[best[i]]>=3)bad=1}
     if(bad)return makeLevel(P,lvl,_try+1,_t0)} // still a lonely bead: deal the board again
   const full=new Array(W*H).fill(-1);act.forEach((p,k)=>full[p]=best[k]);
   return{w:W,h:H,tgt:P.cells.slice(),cur:full,tray:new Array(BASE).fill(-1),name:P.name};
