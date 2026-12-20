@@ -305,7 +305,7 @@ html[data-shelf=gingham] .traySec{background:#fff}html[data-shelf=gingham] .tray
 .start .sFr{min-width:0;min-height:0;aspect-ratio:1;height:auto;padding:5px;border-radius:6px;background:#fff;border:clamp(4px,1.3vw,6px) solid #d9a373;box-shadow:0 4px 0 #b07a46;display:flex;align-items:center;justify-content:center;overflow:hidden;font-family:Jua,sans-serif;font-size:clamp(12px,3.6vw,15px);line-height:1.25;color:#4b2a3b;word-break:keep-all;text-align:center}
 .start .sFr.t{background:#fff8f0}
 .start .sFr.pic img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
-.start .sFr.pic.empty{background:light-dark(#fdf3ec,#3a2a35);color:#c9a58a;font-size:22px}
+.start .sFr.pic.empty{background:light-dark(#fdf3ec,#3a2a35);color:#c9a58a;font-size:22px} .start .sFr.pic.empty img.sil{filter:brightness(0) blur(1.6px);opacity:.16} /* empty frame = blurry silhouette of an upcoming picture (user 12-21) */
 .start .sFr small{display:block;font-size:.72em;color:var(--soft);font-family:"Gothic A1",sans-serif}
 .start .sFr.lockB{opacity:1;filter:none;color:var(--soft)}
 .sWin{position:relative;width:min(340px,90vw);height:min(176px,24vh);border:7px solid #fff;border-radius:20px;box-shadow:0 0 0 2px var(--line),0 5px 0 var(--line);overflow:hidden;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
@@ -362,7 +362,7 @@ html[data-shelf=gingham] .traySec{background:#fff}html[data-shelf=gingham] .tray
 @keyframes tsh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .fly{position:fixed;left:0;top:0;border-radius:50%;z-index:15;pointer-events:none;background:var(--img) center/112% no-repeat;transition:transform .32s cubic-bezier(.4,.1,.3,1)}
 .ic{width:1.4em;height:1.4em;vertical-align:-.32em;vertical-align:calc(.5cap - .7em);display:inline-block;flex:none;overflow:visible} /* sticker edge + wobble filter reach past the box: don't clip them (user 12-21) */ /* icon centre on the middle of digits/capitals, whatever font the phone uses (user 12-18) */
-#toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-160%) scale(.8);background:var(--ink);color:var(--panel);padding:10px 18px;border-radius:999px;font-family:Jua,sans-serif;font-size:17px;transition:transform .5s cubic-bezier(.34,1.8,.5,1);z-index:30;max-width:92vw;text-align:center}
+#toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-160%) scale(.8);background:var(--panel);color:var(--ink);box-shadow:0 3px 0 var(--line),0 6px 14px rgba(0,0,0,.18);padding:10px 18px;border-radius:999px;font-family:Jua,sans-serif;font-size:17px;transition:transform .5s cubic-bezier(.34,1.8,.5,1);z-index:30;max-width:92vw;text-align:center}
 #toast{left:0;top:62px;transform:translateX(calc(-100% - 30px));visibility:hidden;border-radius:0 999px 999px 0;padding:10px 20px 10px 16px;text-align:left;max-width:calc(100vw - 30px);transition:transform .5s cubic-bezier(.34,1.45,.5,1),visibility 0s .5s}
 #toast.show{transform:translateX(0);visibility:visible;transition:transform .5s cubic-bezier(.34,1.45,.5,1),visibility 0s}
 html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slides in from the left, below the top bar */
@@ -406,7 +406,27 @@ html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slide
 .agType{display:flex;gap:8px;margin-top:12px}
 .agType input{flex:1;font:16px "Gowun Dodum",sans-serif;min-height:44px;border-radius:999px;border:2px solid var(--line);padding:0 14px;background:var(--bg);color:var(--ink)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
- #sPlay.press{animation:sPress .42s cubic-bezier(.3,1.6,.5,1)} @keyframes sPress{0%{transform:scale(1)}25%{transform:scale(.84,.76)}60%{transform:scale(1.08,1.04)}100%{transform:scale(1)}}</style>
+ #sPlay.press{animation:sPress .42s cubic-bezier(.3,1.6,.5,1)} @keyframes sPress{0%{transform:scale(1)}25%{transform:scale(.84,.76)}60%{transform:scale(1.08,1.04)}100%{transform:scale(1)}} /* home wallpapers (gacha prizes, user 12-21): picked from the 4 candidates A-D */
+html[data-wall] .start{isolation:isolate}
+html[data-wall] .start::before,html[data-wall] .start::after{content:'';position:absolute;left:0;right:0;z-index:-1;pointer-events:none}
+html[data-wall] #sFrames{position:relative}
+html[data-wall=stripe] .start{background:repeating-linear-gradient(90deg,#557997 0 14px,#5d82a0 14px 16px,#557997 16px 28px,#d6ef84 28px 29px)}
+html[data-wall=stripe] .start::before{bottom:calc(11% + env(safe-area-inset-bottom));height:16%;background:#4a6b85;border-top:6px solid #e9f0f5;box-shadow:inset 0 3px 0 rgba(0,0,0,.08)}
+html[data-wall=stripe] .start::after{bottom:0;height:calc(11% + env(safe-area-inset-bottom));background:repeating-linear-gradient(90deg,#c8955f 0 64px,#b9854f 64px 67px);border-top:7px solid #f4f8fb}
+html[data-wall=dot] .start{background:radial-gradient(circle,#d6ef84 0 1.8px,transparent 2.4px) 0 0/26px 26px,radial-gradient(circle,rgba(214,239,132,.55) 0 1.3px,transparent 1.9px) 13px 13px/26px 26px,#557997}
+html[data-wall=dot] .start::before{bottom:calc(9% + env(safe-area-inset-bottom));height:22%;background:repeating-linear-gradient(90deg,transparent 0 3%,#cbd8e2 3% 3.5%,transparent 3.5% 32%,#cbd8e2 32% 32.5%,transparent 32.5% 33.33%) 0 50%/100% 64% no-repeat,#e9f0f5;border-top:7px solid #f7fafc;box-shadow:inset 0 -2px 0 #cbd8e2}
+html[data-wall=dot] .start::after{bottom:0;height:calc(9% + env(safe-area-inset-bottom));background:#8fae5a;border-top:6px solid #d6ef84}
+html[data-wall=check] .start{background:linear-gradient(90deg,rgba(214,239,132,.16) 50%,transparent 50%) 0 0/30px 30px,linear-gradient(rgba(214,239,132,.16) 50%,transparent 50%) 0 0/30px 30px,#557997}
+html[data-wall=check] .start::before{bottom:calc(1.5% + env(safe-area-inset-bottom));left:22%;right:22%;height:8%;border-radius:50%;background:radial-gradient(ellipse,#d6ef84 0 40%,#c4df6c 41% 55%,#d6ef84 56%);z-index:-1}
+html[data-wall=check] .start::after{bottom:0;height:calc(12% + env(safe-area-inset-bottom));background:repeating-linear-gradient(90deg,#4a6b85 0 56px,#456580 56px 59px);border-top:6px solid #3b5970;z-index:-2}
+html[data-wall=check] #sFrames::after{content:'';position:absolute;left:-8%;right:-8%;top:calc(100% + 6px);height:12px;background:#c8955f;border-radius:4px;box-shadow:0 5px 0 #9a6b3c;z-index:-1}
+html[data-wall=tile] .start{background:radial-gradient(circle at 20% 15%,rgba(255,255,255,.07),transparent 40%),radial-gradient(circle at 80% 40%,rgba(0,0,0,.06),transparent 45%),#557997}
+html[data-wall=tile] .start::before{bottom:0;height:calc(30% + env(safe-area-inset-bottom));background:repeating-linear-gradient(#bcd08a 0 2px,transparent 2px 26px),repeating-linear-gradient(90deg,#bcd08a 0 2px,transparent 2px 52px),#e7f3bf;border-top:8px solid #f4f8fb}
+html[data-wall=tile] .start::after{bottom:0;height:calc(30% + env(safe-area-inset-bottom));background:repeating-linear-gradient(90deg,#bcd08a 0 2px,transparent 2px 52px) 26px 0;-webkit-mask:repeating-linear-gradient(transparent 0 26px,#000 26px 52px);mask:repeating-linear-gradient(transparent 0 26px,#000 26px 52px)}
+html[data-wall=tile] #sFrames::before{content:'';position:absolute;left:4%;right:4%;top:-26px;height:22px;background:linear-gradient(to top right,transparent calc(50% - 1.5px),#f4f8fb calc(50% - 1.5px) calc(50% + 1.5px),transparent calc(50% + 1.5px)) left/50% 100% no-repeat,linear-gradient(to top left,transparent calc(50% - 1.5px),#f4f8fb calc(50% - 1.5px) calc(50% + 1.5px),transparent calc(50% + 1.5px)) right/50% 100% no-repeat}
+html[data-wall=tile] #sFrames::after{content:'';position:absolute;left:50%;top:-31px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#d6ef84;box-shadow:0 2px 0 #a3bd52}
+html[data-wall=tile] #sPlay{background:#34506a;color:#d6ef84;border-color:#34506a;box-shadow:0 4px 0 #233a4e}
+</style>
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": []}</script>
 </head>
 <body>
@@ -461,7 +481,7 @@ html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slide
     <div class="menuCol" data-pane="deco" hidden>
       <details class="msec" name="menu"><summary><span>제자리 비즈 표시</span><small id="cur-placed"></small></summary><div id="placed" class="snds"></div></details>
       <details class="msec" name="menu"><summary><span>배경 테마</span><small id="cur-themes"></small></summary><div id="themes" class="snds"></div></details>
-      <details class="msec" name="menu"><summary><span>선반 꾸미기</span><small id="cur-shelves"></small></summary><div id="shelves" class="snds"></div></details>
+      <details class="msec" name="menu"><summary><span>선반 꾸미기</span><small id="cur-shelves"></small></summary><div id="shelves" class="snds"></div></details>       <details class="msec" name="menu"><summary><span>홈 벽지</span><small id="cur-walls"></small></summary><div id="walls" class="snds"></div></details>
       <details class="msec" name="menu"><summary><span>완성 축하 이펙트</span><small id="cur-effects"></small></summary><div id="effects" class="snds"></div></details>
     </div>
     <div class="menuCol" data-pane="etc" hidden>
@@ -791,7 +811,7 @@ const PENT=[523,587,659,784,880,1047,1175,1319,1568,1760,2093];
 const PUTS=[['yn_felt','펠트 톡'],['mm_chew','몰캉 쫀득'],['pd_tang','쪼옥 쩍'],['ct_paw','뽀용 꾸욱'],['k_cream','크림 도각'],['k_blue','청축'],['k_silent','저소음'],['k_brown','갈축'],['k_pebble','자갈 또각'],['k_pebble2','자갈 또각 + 딸깍'],['g_ssok','보석함 쏙'],['g_ttak','수정 딱'],['gl_jjal','유리구슬 짤랑'],['gl_ttok','맑은 똑'],['s_sand','모래 서걱'],['wd_knock','원목 노크 콩'],['ppyok','뾱'],['kb_low','키보드 낮은 톡'],['as_jjok','입소리 쪽'],['bubble','뽁 버블'],['bell','딸랑 방울'],['marimba','통 마림바']];
 const DONES=[['yn_warm','포근 화음'],['mm_chewy','쫀득쫀득'],['pd_shake','푸딩 뚜껑 퐁'],['ct_purr','냐아옹'],['k_roll','다다닥 띵'],['g_set','보석 세팅 반짝'],['gl_wind','유리 풍경'],['s_stones','조약돌 탑'],['wd_beat','우드블록 박자'],['chime','반짝 종소리'],['musicbox','오르골']];
 const LIFTS=[['kpull','키캡 뽑기'],['soft','톡 살짝'],['pong','퐁 동글'],['wood','똑 나무'],['blip','뽀글 방울'],['twinkle','띵 반짝'],['off','소리 없음']];
-let seaOld=true,glassOld=true,sndMem={},sndLift='soft',sndPut='ppyok',sndDone='chime',gems=0,owned=[],theme='base',shelf='base',effect='base',cleared=[],clearedSt={}; // clearedSt: bead design used when each class (or 's'+secret index) was finished
+let seaOld=true,glassOld=true,sndMem={},sndLift='soft',sndPut='ppyok',sndDone='chime',gems=0,owned=[],theme='base',shelf='base',wall='base',effect='base',cleared=[],clearedSt={}; // clearedSt: bead design used when each class (or 's'+secret index) was finished
 const SFX={
   put(t=0,low=0){const f=SFX['p_'+effPut()]||SFX.ppyok;f(t,low)},
   done(t=0){(SFX['d_'+effDone()]||SFX.ppyorong)(t)},
@@ -855,24 +875,24 @@ let shines=[]; // finished colours that glow once: {c, t0}
 let S=null,lv=1,done=0,anims=new Map(),busy=0,hintUntil=0,lastOk=0,combo=0;
 let stash=null; // the level-mode board kept aside while playing a photo board
 (()=>{try{if(localStorage.getItem('cleeze.wipe')!=='1'){Object.keys(localStorage).filter(k=>k.startsWith('cleeze')||k.startsWith('bizkongkong')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('cleeze.wipe','1')}}catch(e){}})(); // one-time full reset to a fresh install (user 12-15)
-function save(){try{localStorage.setItem(KEY,JSON.stringify({pv:PV,S,lv,done,muted,style,stash,sndLift,sndPut,sndDone,gems,owned,theme,shelf,effect,placedLook,hf:heldFloat,cleared,cst:clearedSt,vs:VS,vb:VB,vc:VC,seaNew:!seaOld,glassNew:!glassOld,sm:sndMem,pvb:PVB}))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({pv:PV,S,lv,done,muted,style,stash,sndLift,sndPut,sndDone,gems,owned,theme,shelf,wall,effect,placedLook,hf:heldFloat,cleared,cst:clearedSt,vs:VS,vb:VB,vc:VC,seaNew:!seaOld,glassNew:!glassOld,sm:sndMem,pvb:PVB}))}catch(e){}}
 let savedPvb=PVB;
 function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o){savedPvb=o.pvb|0;if(o.vc&&typeof o.vc==='object')VC={...VC,...o.vc};seaOld=!o.seaNew;glassOld=!o.glassNew;heldFloat=!!o.hf;if(o.sm&&typeof o.sm==='object')sndMem=o.sm;if(typeof o.vs==='number')VS=Math.min(1,Math.max(0,o.vs));if(typeof o.vb==='number')VB=Math.min(1,Math.max(0,o.vb))}if(o&&o.S&&o.S.tgt&&o.pv!==PV){ // level list was rebuilt: start levels again from 1, keep gems, prizes and settings
-    gems=o.gems|0;owned=Array.isArray(o.owned)?o.owned:[];done=o.done||0;muted=!!o.muted;if(STYLES.some(x=>x[0]===o.style))style=o.style;if(typeof o.theme==='string')theme=o.theme;if(typeof o.shelf==='string')shelf=o.shelf;if(PLACED.some(x=>x[0]===o.placedLook))placedLook=o.placedLook;if(typeof o.effect==='string')effect=o.effect;if(PUTS.some(x=>x[0]===o.sndPut))sndPut=o.sndPut;if(LIFTS.some(x=>x[0]===o.sndLift))sndLift=o.sndLift;if(DONES.some(x=>x[0]===o.sndDone))sndDone=o.sndDone;
+    gems=o.gems|0;owned=Array.isArray(o.owned)?o.owned:[];done=o.done||0;muted=!!o.muted;if(STYLES.some(x=>x[0]===o.style))style=o.style;if(typeof o.theme==='string')theme=o.theme;if(typeof o.shelf==='string')shelf=o.shelf;if(typeof o.wall==='string'&&WALLS.some(x=>x[0]===o.wall))wall=o.wall;if(PLACED.some(x=>x[0]===o.placedLook))placedLook=o.placedLook;if(typeof o.effect==='string')effect=o.effect;if(PUTS.some(x=>x[0]===o.sndPut))sndPut=o.sndPut;if(LIFTS.some(x=>x[0]===o.sndLift))sndLift=o.sndLift;if(DONES.some(x=>x[0]===o.sndDone))sndDone=o.sndDone;
     lv=1;cleared=[];clearedSt={};stash=null;S=null;return false}
-  if(o&&o.S&&o.S.tgt){S=o.S;lv=o.lv||1;done=o.done||0;muted=!!o.muted;stash=o.stash&&o.stash.tgt?o.stash:null;if(STYLES.some(x=>x[0]===o.style))style=o.style;gems=o.gems|0;owned=Array.isArray(o.owned)?o.owned:[];if(typeof o.theme==='string')theme=o.theme;if(typeof o.shelf==='string')shelf=o.shelf;clearedSt=o.cst&&typeof o.cst==='object'?o.cst:{};cleared=Array.isArray(o.cleared)?o.cleared:Array.from({length:Math.max(0,(o.lv||1)-1)},(_,k)=>k+1);if(PLACED.some(x=>x[0]===o.placedLook))placedLook=o.placedLook;if(typeof o.effect==='string')effect=o.effect;if(PUTS.some(x=>x[0]===o.sndPut))sndPut=o.sndPut;if(LIFTS.some(x=>x[0]===o.sndLift))sndLift=o.sndLift;if(DONES.some(x=>x[0]===o.sndDone))sndDone=o.sndDone;return true}}catch(e){}return false}
+  if(o&&o.S&&o.S.tgt){S=o.S;lv=o.lv||1;done=o.done||0;muted=!!o.muted;stash=o.stash&&o.stash.tgt?o.stash:null;if(STYLES.some(x=>x[0]===o.style))style=o.style;gems=o.gems|0;owned=Array.isArray(o.owned)?o.owned:[];if(typeof o.theme==='string')theme=o.theme;if(typeof o.shelf==='string')shelf=o.shelf;if(typeof o.wall==='string'&&WALLS.some(x=>x[0]===o.wall))wall=o.wall;clearedSt=o.cst&&typeof o.cst==='object'?o.cst:{};cleared=Array.isArray(o.cleared)?o.cleared:Array.from({length:Math.max(0,(o.lv||1)-1)},(_,k)=>k+1);if(PLACED.some(x=>x[0]===o.placedLook))placedLook=o.placedLook;if(typeof o.effect==='string')effect=o.effect;if(PUTS.some(x=>x[0]===o.sndPut))sndPut=o.sndPut;if(LIFTS.some(x=>x[0]===o.sndLift))sndLift=o.sndLift;if(DONES.some(x=>x[0]===o.sndDone))sndDone=o.sndDone;return true}}catch(e){}return false}
 const wrong=i=>S.cur[i]>=0&&S.cur[i]!==S.tgt[i];
 /* ---------- save code: move progress to another phone without a server ----------
    "CLZ1-" + base64(JSON) + "-" + 4-letter checksum. Holds level, cleared levels, gems, prizes and settings (not the board in play). */
 const ckSum=t=>{let h=7;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return h.toString(36).slice(-4).padStart(4,'0')};
 const ranges=a=>{const s=[...new Set(a)].sort((x,y)=>x-y),o=[];for(const n of s){const L=o[o.length-1];if(L&&L[1]===n-1)L[1]=n;else o.push([n,n])}return o.map(([a,b])=>a===b?a:a+'~'+b).join(',')};
 const unranges=t=>(t||'').split(',').filter(Boolean).flatMap(p=>{const[a,b]=p.split('~').map(Number);return b?Array.from({length:b-a+1},(_,k)=>a+k):[a]}).filter(n=>n>0);
-function makeCode(){const o={v:1,c:ranges(cleared),lv,done,gems,owned,style,sndLift,sndPut,sndDone,theme,shelf,effect,placedLook,vs:VS,vb:VB,vc:VC,seaNew:!seaOld,glassNew:!glassOld,sm:sndMem,pvb:PVB};const b=btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o))));return'CLZ1-'+b+'-'+ckSum(b)}
+function makeCode(){const o={v:1,c:ranges(cleared),lv,done,gems,owned,style,sndLift,sndPut,sndDone,theme,shelf,wall,effect,placedLook,vs:VS,vb:VB,vc:VC,seaNew:!seaOld,glassNew:!glassOld,sm:sndMem,pvb:PVB};const b=btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o))));return'CLZ1-'+b+'-'+ckSum(b)}
 function readCode(t){const m=/CLZ1-([A-Za-z0-9+/=]+)-([0-9a-z]{4})/.exec((t||'').replace(/\s+/g,''));if(!m||ckSum(m[1])!==m[2])return null;
   try{const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1]),c=>c.charCodeAt(0))));return o&&o.v===1?o:null}catch(e){return null}}
 function applyCode(o){if(o.vc&&typeof o.vc==='object')VC={...VC,...o.vc};seaOld=!o.seaNew;glassOld=!o.glassNew;heldFloat=!!o.hf;if(o.sm&&typeof o.sm==='object')sndMem=o.sm;lv=Math.max(1,o.lv|0);done=o.done|0;gems=Math.max(0,o.gems|0);owned=Array.isArray(o.owned)?o.owned.filter(k=>typeof k==='string'):[];cleared=unranges(o.c);
   if(STYLES.some(x=>x[0]===o.style))style=o.style;if(PUTS.some(x=>x[0]===o.sndPut))sndPut=o.sndPut;if(LIFTS.some(x=>x[0]===o.sndLift))sndLift=o.sndLift;if(DONES.some(x=>x[0]===o.sndDone))sndDone=o.sndDone;
-  if(typeof o.theme==='string')theme=o.theme;if(typeof o.shelf==='string')shelf=o.shelf;if(typeof o.effect==='string')effect=o.effect;if(PLACED.some(x=>x[0]===o.placedLook))placedLook=o.placedLook;if(typeof o.vs==='number')VS=Math.min(1,Math.max(0,o.vs));if(typeof o.vb==='number')VB=Math.min(1,Math.max(0,o.vb));
+  if(typeof o.theme==='string')theme=o.theme;if(typeof o.shelf==='string')shelf=o.shelf;if(typeof o.wall==='string'&&WALLS.some(x=>x[0]===o.wall))wall=o.wall;if(typeof o.effect==='string')effect=o.effect;if(PLACED.some(x=>x[0]===o.placedLook))placedLook=o.placedLook;if(typeof o.vs==='number')VS=Math.min(1,Math.max(0,o.vs));if(typeof o.vb==='number')VB=Math.min(1,Math.max(0,o.vb));
   stash=null;S=null;migrateLv(o.pvb|0);applyTheme();startLevel(builtin(),fracFor(lv));renderGems();renderStyles()}
 const leftCount=()=>S.cur.reduce((a,c,i)=>a+(c!==S.tgt[i]),0);
 const colorDone=c=>S.tgt.every((t,i)=>t!==c||S.cur[i]===c);
@@ -1499,7 +1519,7 @@ requestAnimationFrame(step)}
 /* ---------- gems & gacha ---------- */
 // The first items of each list are free; the rest come out of the capsule machine (30 gems a pull).
 const SHELVES=[['base','기본 선반','#f6e6d6'],['wood','원목 선반','#c98f5e'],['candy','캔디 줄무늬','#ffc4da'],['starry','별밤 선반','#2b2a5c'],['cloud','구름 선반','#dff1ff'],['gingham','체크무늬','#ffd9d9']];
-const EFFECTS=[['base','알록달록 구슬 폭죽'],['hearts','둥실 하트 풍선'],['stars','별똥별'],['bubbles','보글보글 거품'],['petals','벚꽃 바람']];
+const WALLS=[['base','기본 벽','#557997'],['stripe','줄무늬 벽지','repeating-linear-gradient(90deg,#557997 0 9px,#5d82a0 9px 11px,#557997 11px 18px,#d6ef84 18px 19px)'],['dot','라임 꽃점 벽지','radial-gradient(circle,#d6ef84 0 2px,transparent 2.6px) 0 0/12px 12px,#557997'],['check','체크 벽지','linear-gradient(90deg,rgba(214,239,132,.3) 50%,transparent 50%) 0 0/14px 14px,linear-gradient(rgba(214,239,132,.3) 50%,transparent 50%) 0 0/14px 14px,#557997'],['tile','페인트 벽 + 타일','linear-gradient(#557997 0 55%,#f4f8fb 55% 60%,#e7f3bf 60%)']]; /* home wallpapers (gacha, user 12-21) */ const EFFECTS=[['base','알록달록 구슬 폭죽'],['hearts','둥실 하트 풍선'],['stars','별똥별'],['bubbles','보글보글 거품'],['petals','벚꽃 바람']];
 // free from the start (user 12-15): 동글 광택 bead, 톡 살짝 pick-up, 뾱 put, 반짝 종소리 done, the base theme. Everything else comes from the capsule.
 // a special bead's own sounds come with the bead (see pkHas / effPut). 'off' (no pick-up sound) is a setting, not a prize.
 const FREE=new Set(['gloss','soft','ppyok','chime','base','off','kpull']);
@@ -1511,7 +1531,7 @@ const PRIZES=[...STYLES.filter(([k])=>!FREE.has(k)).map(([k,n])=>({k,n,t:'style'
   ...Object.entries(BUNDLE).filter(([f])=>f!=='n').flatMap(([f,B])=>B.puts.slice(1).map(k=>({k,n:(PUTS.find(x=>x[0]===k)||[,k])[1],t:'put',w:3,label:(FAM[f]||'특수비즈')+' 소리',sp:1,fam:f}))),
   ...THEMES.filter(([k])=>!FREE.has(k)).map(([k,n,c])=>({k,n,c,t:'theme',w:3,label:'배경 테마'})),
   ...SHELVES.filter(([k])=>k!=='base').map(([k,n,c])=>({k:'sh:'+k,n,c,t:'shelf',w:3,label:'선반 꾸미기'})),
-  ...EFFECTS.filter(([k])=>k!=='base').map(([k,n])=>({k:'fx:'+k,n,t:'effect',w:3,label:'완성 축하 이펙트'})),
+  ...EFFECTS.filter(([k])=>k!=='base').map(([k,n])=>({k:'fx:'+k,n,t:'effect',w:3,label:'완성 축하 이펙트'})),   ...WALLS.filter(([k])=>k!=='base').map(([k,n,c])=>({k:'wl:'+k,n,c,t:'wall',w:3,label:'홈 벽지'})),
   ...SECRETS.map((P,i)=>({k:'sec:'+i,n:P.name,t:'secret',w:1,i,label:'비밀 도안'})).filter(q=>q.i!==GROUP_SEC),
   ...[['chick','삐약'],['bunny','솜토'],['bear','곰돌콩']].map(([id,n])=>({k:'fr:'+id,n,id,t:'friend',w:1,label:'비즈 친구'}))]; /* animal friends sit on the home window sill (user 12-18) */ // the group photo is never in the capsule: it opens by clearing the whole brainrot set
 /* Cleeze bead friends: original characters, hand-drawn sticker look (same as icons). Outfits follow the home window time. */
@@ -1573,10 +1593,10 @@ const left_=()=>PRIZES.filter(q=>!owned.includes(q.k)&&(!q.fam||STYLES.some(([k,
 // developer switch: tap the menu title "Cleeze" 7 times to open (or close) everything. Players see items they haven't won as ???.
 let DEV_UNLOCK=(()=>{try{return localStorage.getItem('cleeze.dev')==='1'}catch(e){return false}})();
 const has=k=>DEV_UNLOCK||FREE.has(k)||owned.includes(k);
-function applyTheme(){const d=document.documentElement.dataset;if(theme==='base')delete d.theme;else d.theme=theme;if(shelf==='base')delete d.shelf;else d.shelf=shelf}
+function applyTheme(){const d=document.documentElement.dataset;if(theme==='base')delete d.theme;else d.theme=theme;if(shelf==='base')delete d.shelf;else d.shelf=shelf;if(wall==='base')delete d.wall;else d.wall=wall}
 function renderGems(){document.querySelectorAll('.gemN').forEach(e=>e.textContent=gems);$('gaCost').classList.toggle('no',gems<COST||!left_().length);$('gaGot').textContent=`모은 것 ${PRIZES.filter(p=>owned.includes(p.k)).length} / ${PRIZES.length}`}
 function prizeArt(p){if(p.t==='style'){const c=document.createElement('canvas');c.width=150;c.height=52;const g=c.getContext('2d');[6,12,2].forEach((ci,j)=>g.drawImage(sprite(ci,20,p.k),j*50+1,1));return`<img alt="" src="${c.toDataURL()}" style="width:150px">`}
-  if(p.t==='theme'||p.t==='shelf')return`<i class="gaSw" style="background:${p.c}"></i>`;if(p.t==='secret'){const P=SECRETS[p.i];return`<img alt="" src="${picURL({w:P.w,h:P.h,c:P.cells},140)}" style="width:140px">`}if(p.t==='friend')return`<div class="gaFr">${friendSketch(p.id,skyNow(),'B')}</div>`;if(p.t==='effect')return'<b class="gaNote">✨</b>';return'<b class="gaNote">♪</b>'}
+  if(p.t==='theme'||p.t==='shelf'||p.t==='wall')return`<i class="gaSw" style="background:${p.c}"></i>`;if(p.t==='secret'){const P=SECRETS[p.i];return`<img alt="" src="${picURL({w:P.w,h:P.h,c:P.cells},140)}" style="width:140px">`}if(p.t==='friend')return`<div class="gaFr">${friendSketch(p.id,skyNow(),'B')}</div>`;if(p.t==='effect')return'<b class="gaNote">✨</b>';return'<b class="gaNote">♪</b>'}
 // Capsule machine: crank the knob -> a capsule (colour = rarity) pops out -> tap it 3 times -> it bursts open.
 const TIER={nor:['일반','#ffc4da'],rare:['레어 ✦','#ffcd3c'],sp:['특수 ✦✦','#a77bf0'],leg:['전설 ✦✦✦','#ff7ab6']};
 // grades (user 12-15): 일반 = 젤리·하트·별·꽃 designs, themes, sounds, shelves, effects / 레어 = special beads' extra put sounds /
@@ -1618,7 +1638,7 @@ function gaQuake(k){const st=$('gaStage');st.classList.remove('quake','quake2');
 function gaShowPrize(){const{p,isNew,tier}=ga;const R=$('gaRes');R.className='gaRes '+tier;
   $('gaTier').textContent=TIER[tier][0];$('gaArt').innerHTML=prizeArt(p);$('gaKind').textContent=p.label;$('gaName').textContent=p.n;
   $('gaNew').textContent=isNew?'':`이미 있어서 🍀${REFUND} 돌려받았어`;$('gaNew').hidden=isNew;$('gaNew').className=isNew?'gaNew':'gaDup';
-  $('gaUse').hidden=!isNew||p.t==='friend';$('gaUse').textContent=p.t==='secret'?'바로 해보기':'바로 적용';$('gaUse').onclick=()=>{if(p.t==='style'){style=p.k;renderTray();drawBoard()}else if(p.t==='put'){sndPut=p.k;for(let i=0;i<4;i++)(SFX['p_'+p.k]||SFX.put)(i*.09)}else if(p.t==='done'){sndDone=p.k;(SFX['d_'+p.k]||SFX.done)()}else if(p.t==='lift'){sndLift=p.k;(SFX['l_'+p.k]||SFX.l_soft)(3)}else if(p.t==='shelf'){shelf=p.k.slice(3);applyTheme()}else if(p.t==='effect'){effect=p.k.slice(3);confetti()}else if(p.t==='secret'){$('gaOv').hidden=true;gaReset();playSecret(p.i);return}else{theme=p.k;applyTheme()}save();$('gaUse').hidden=true;toast(`${p.n} 장착!`)};
+  $('gaUse').hidden=!isNew||p.t==='friend';$('gaUse').textContent=p.t==='secret'?'바로 해보기':'바로 적용';$('gaUse').onclick=()=>{if(p.t==='style'){style=p.k;renderTray();drawBoard()}else if(p.t==='put'){sndPut=p.k;for(let i=0;i<4;i++)(SFX['p_'+p.k]||SFX.put)(i*.09)}else if(p.t==='done'){sndDone=p.k;(SFX['d_'+p.k]||SFX.done)()}else if(p.t==='lift'){sndLift=p.k;(SFX['l_'+p.k]||SFX.l_soft)(3)}else if(p.t==='shelf'){shelf=p.k.slice(3);applyTheme()}else if(p.t==='wall'){wall=p.k.slice(3);applyTheme()}else if(p.t==='effect'){effect=p.k.slice(3);confetti()}else if(p.t==='secret'){$('gaOv').hidden=true;gaReset();playSecret(p.i);return}else{theme=p.k;applyTheme()}save();$('gaUse').hidden=true;toast(`${p.n} 장착!`)};
   const snd=gaPrizeSnd(p);$('gaRes').querySelector('.gaResIn').onclick=e=>{if(e.target.closest('button')||!snd)return;ac();snd(0)};
   R.hidden=false;if(isNew)GS.reveal(tier);else SFX.drop();if(snd)snd(p.t==='lift'?.9:p.t==='done'?1:.9);
   gaHint(isNew?(tier==='leg'?'우와아 전설이야!!':tier==='sp'?'특수 등급이다!':tier==='rare'?'반짝반짝 레어!':'짜잔!'):'아깝다! 다음엔 새 거 나올 거야',false);
@@ -1752,11 +1772,11 @@ function renderSnds(){if($('cur-styles'))setTimeout(renderMenuCur);
   $('sndDone').innerHTML=tip+dg.filter(([k])=>has(k)).map(([k,n])=>`<button data-k="${k}" class="${k===effDone()?'on':''}">${n}</button>`).join('')+hint(lockN(dg));
   $('liftSec').hidden=kc;
   $('themes').innerHTML=THEMES.filter(([k])=>has(k)).map(([k,n,c])=>`<button data-k="${k}" class="${k===theme?'on':''}"><i style="background:${c}"></i>${n}</button>`).join('')+qs(lockN(THEMES),1)+hint(lockN(THEMES));
-  const okS=([k])=>k==='base'||has('sh:'+k),okE=([k])=>k==='base'||has('fx:'+k);
+  const okW=([k])=>k==='base'||has('wl:'+k);$('walls').innerHTML=WALLS.filter(okW).map(([k,n,c])=>`<button data-k="${k}" class="${k===wall?'on':''}"><i style="background:${c}"></i>${n}</button>`).join('')+qs(WALLS.filter(x=>!okW(x)).length,1)+hint(WALLS.filter(x=>!okW(x)).length);   const okS=([k])=>k==='base'||has('sh:'+k),okE=([k])=>k==='base'||has('fx:'+k);
   $('shelves').innerHTML=SHELVES.filter(okS).map(([k,n,c])=>`<button data-k="${k}" class="${k===shelf?'on':''}"><i style="background:${c}"></i>${n}</button>`).join('')+qs(SHELVES.filter(x=>!okS(x)).length,1)+hint(SHELVES.filter(x=>!okS(x)).length);
   $('effects').innerHTML=EFFECTS.filter(okE).map(([k,n])=>`<button data-k="${k}" class="${k===effect?'on':''}">${n}</button>`).join('')+qs(EFFECTS.filter(x=>!okE(x)).length)+hint(EFFECTS.filter(x=>!okE(x)).length);
-  ['themes','shelves','effects'].forEach(id=>$(id).querySelectorAll('button[data-lk]').forEach(b=>b.onclick=e=>{e.stopImmediatePropagation();pkLockMsg()}));
-  $('shelves').querySelectorAll('button:not([data-lk])').forEach(b=>b.onclick=()=>{shelf=b.dataset.k;applyTheme();save();renderSnds();SFX.ui()});
+  ['themes','shelves','walls','effects'].forEach(id=>$(id).querySelectorAll('button[data-lk]').forEach(b=>b.onclick=e=>{e.stopImmediatePropagation();pkLockMsg()}));
+  $('shelves').querySelectorAll('button:not([data-lk])').forEach(b=>b.onclick=()=>{shelf=b.dataset.k;applyTheme();save();renderSnds();SFX.ui()});   $('walls').querySelectorAll('button:not([data-lk])').forEach(b=>b.onclick=()=>{wall=b.dataset.k;applyTheme();save();renderSnds();SFX.ui()});
   $('effects').querySelectorAll('button:not([data-lk])').forEach(b=>b.onclick=()=>{effect=b.dataset.k;save();renderSnds();confetti()});
   $('placed').innerHTML=PLACED.map(([k,n])=>`<button data-k="${k}" class="plB ${k===placedLook?'on':''}"><img alt="" src="${placedPrev(k)}">${n}</button>`).join('');
   $('placed').querySelectorAll('button').forEach(b=>b.onclick=()=>{placedLook=b.dataset.k;save();renderSnds();drawBoard();SFX.ui()});
@@ -1764,7 +1784,7 @@ function renderSnds(){if($('cur-styles'))setTimeout(renderMenuCur);
   $('sndPut').querySelectorAll('button').forEach(b=>b.onclick=()=>{ac();sndPut=b.dataset.k;save();renderSnds();for(let i=0;i<4;i++)SFX.put(i*.09)});
   $('sndDone').querySelectorAll('button').forEach(b=>b.onclick=()=>{ac();sndDone=b.dataset.k;save();renderSnds();SFX.done()})}
 function renderMenuCur(){const nm=(L,k)=>(L.find(x=>x[0]===k)||[,''])[1];
-  $('cur-styles').textContent=nm(STYLES,style);$('cur-placed').textContent=nm(PLACED,placedLook);$('cur-themes').textContent=nm(THEMES,theme);$('cur-shelves').textContent=nm(SHELVES,shelf);
+  $('cur-styles').textContent=nm(STYLES,style);$('cur-placed').textContent=nm(PLACED,placedLook);$('cur-themes').textContent=nm(THEMES,theme);$('cur-shelves').textContent=nm(SHELVES,shelf);$('cur-walls').textContent=nm(WALLS,wall);
   $('cur-effects').textContent=nm(EFFECTS,effect);$('cur-sndLift').textContent=nm(LIFTS,sndLift);$('cur-sndPut').textContent=nm(PUTS,effPut());$('cur-sndDone').textContent=nm(DONES,effDone())}
 function renderStyles(){renderSnds();renderMenuCur();const box=$('styles'),ls=STYLES.filter(([k])=>!has(k)).length;
   box.innerHTML=Object.keys(FAM).map(f=>{const L=STYLES.filter(x=>x[2]===f&&has(x[0]));return L.length?`<p class="famH">${FAM[f]}${f==='n'?'':' <small>특수비즈</small>'}</p>`+L.map(([k,n])=>`<button data-st="${k}" class="${k===style?'on':''}"><canvas width="144" height="52"></canvas>${n}</button>`).join(''):''}).join('')+(ls?`<span class="lockHint">🔒 ${ls}개는 뽑기에서</span>`:'');
@@ -1920,7 +1940,7 @@ function homeFrames(){const R=getRecent().slice(),col=getCol();
     if(e&&e.k==='lv'){const pi=(e.n-1)%PICS.length;if(!picThumb[pi]){const P=PICS[pi]();picThumb[pi]=picURL({w:P.w,h:P.h,c:P.cells},110)}url=picThumb[pi];lab=`클래스 ${e.n} ${PICS[pi]().name}`}
     else if(e&&e.k==='sec'&&SECRETS[e.i]){const P=SECRETS[e.i];url=picURL({w:P.w,h:P.h,c:P.cells},110);lab='전설 도안 '+P.name}
     else if(e&&e.k==='ph'){const it=col.find(x=>x.t===e.t);if(it){url=picURL(it,110);lab='사진 도안'}}
-    b._e=url?e:null;b.classList.toggle('empty',!url);b.innerHTML=url?`<img alt="" src="${url}">`:'?';b.setAttribute('aria-label',url?lab:'빈 액자')})}
+    b._e=url?e:null;b.classList.toggle('empty',!url);let sil='';if(!url){const pi=(lv-1+j)%PICS.length;if(!picThumb[pi]){const P=PICS[pi]();picThumb[pi]=picURL({w:P.w,h:P.h,c:P.cells},110)}sil=`<img class="sil" alt="" src="${picThumb[pi]}">`}b.innerHTML=url?`<img alt="" src="${url}">`:sil;b.setAttribute('aria-label',url?lab:'빈 액자')})}
 function skyNow(){const d=new Date(),h=d.getHours(),m=d.getMonth(),win=m===11||m<=1,snow=win&&(d.getDate()*7+m)%3===0;return snow?'snow':h>=5&&h<9?'am':h>=9&&h<17?'day':h>=17&&h<19?'dusk':'night'}
 function homeSky(){const t=skyNow();$('sWin').className='sWin '+t;$('sFriends').innerHTML=FR_IDS.filter(id=>owned.includes('fr:'+id)) /* only friends you really drew, also in developer mode (user 12-18) */.map(id=>friendSketch(id,t,'B')).join('')}
 function showStart(){renderGems();lockPhoto();homeFrames();homeSky();const st=$('startOv');st.hidden=false;st.classList.remove('out');

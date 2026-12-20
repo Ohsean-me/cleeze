@@ -20,7 +20,7 @@ jobs:
       - run: npm install
       - run: node tools/build-patterns.mjs
       - run: npx cap add android
-      - run: npx @capacitor/assets generate --android --iconBackgroundColor '#ffe1ec' --splashBackgroundColor '#557997'
+      - run: npx @capacitor/assets generate --android --iconBackgroundColor '#557997' --splashBackgroundColor '#557997'
       - name: Mic permission + portrait
         run: |
           M=android/app/src/main/AndroidManifest.xml
