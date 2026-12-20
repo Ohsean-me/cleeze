@@ -7,7 +7,7 @@ import path from 'node:path';
 import { PNG } from 'pngjs';
 
 import { createRequire } from 'node:module';
-const { PAL } = createRequire(import.meta.url)('./palette.cjs'); // same colours as the game (www/index.html)
+const { PAL } = createRequire(import.meta.url)('./palette.cjs'); // same colours as the game (www/js/data.js)
 const MAX = 40; // bigger images are shrunk so a board stays playable
 
 const lin = v => { v /= 255; return v > .04045 ? ((v + .055) / 1.055) ** 2.4 : v / 12.92; };
