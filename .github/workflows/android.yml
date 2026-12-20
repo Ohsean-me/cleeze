@@ -17,7 +17,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - run: npm install
+      - run: npm ci # exact versions from package-lock.json, so every build uses the same libraries
       - run: node tools/build-patterns.mjs
       - run: npx cap add android
       - run: npx @capacitor/assets generate --android --iconBackgroundColor '#557997' --splashBackgroundColor '#557997'

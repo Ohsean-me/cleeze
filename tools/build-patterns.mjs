@@ -6,7 +6,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { PNG } from 'pngjs';
 
-const PAL = ['#fbfaf7','#fff0c2','#ffd23f','#ff9a3c','#ee4545','#ffa8c0','#ff5f9c','#c8a8ff','#8757d6','#8fd4ff','#3b7ddd','#283a7a','#8ce8c6','#4bbd68','#2b7a4b','#e9c59c','#98613d','#b6b6c0','#5d5f70','#24242c','#a8283d'];
+import { createRequire } from 'node:module';
+const { PAL } = createRequire(import.meta.url)('./palette.cjs'); // same colours as the game (www/index.html)
 const MAX = 40; // bigger images are shrunk so a board stays playable
 
 const lin = v => { v /= 255; return v > .04045 ? ((v + .055) / 1.055) ** 2.4 : v / 12.92; };

@@ -2,7 +2,7 @@
 // A picture is a w*h grid of bead colours (PAL index) or -1 for empty space.
 // Shapes use continuous coordinates: cell (i,j) has its centre at (i+.5, j+.5).
 const C = { W: 0, CR: 1, Y: 2, O: 3, R: 4, SP: 5, PK: 6, LV: 7, PU: 8, SK: 9, BL: 10, NV: 11, MI: 12, GR: 13, DG: 14, BE: 15, BR: 16, GY: 17, DGY: 18, BK: 19, BU: 20 };
-const PAL = ['#fbfaf7', '#fff0c2', '#ffd23f', '#ff9a3c', '#ee4545', '#ffa8c0', '#ff5f9c', '#c8a8ff', '#8757d6', '#8fd4ff', '#3b7ddd', '#283a7a', '#8ce8c6', '#4bbd68', '#2b7a4b', '#e9c59c', '#98613d', '#b6b6c0', '#5d5f70', '#24242c', '#a8283d'];
+const { PAL } = require('./palette.cjs'); // same colours as the game (www/index.html)
 
 function segDist(px, py, x0, y0, x1, y1) {
   const dx = x1 - x0, dy = y1 - y0, l = dx * dx + dy * dy;
