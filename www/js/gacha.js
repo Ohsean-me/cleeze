@@ -93,12 +93,12 @@ let ga=null,gaT=[];
 const gaLater=(f,ms)=>gaT.push(setTimeout(f,ms));
 const GS={tick(t=0){tone(1500,{t,d:.025,type:'square',v:.05});tone(520,{t:t+.015,d:.05,type:'triangle',v:.12})},
   rattle(t=0){for(let i=0;i<5;i++)tone(700+Math.random()*900,{t:t+i*.05+Math.random()*.02,d:.04,type:'triangle',v:.06})},
-  plop(t=0){tone(420,{t,d:.16,f2:180,v:.22});tone(300,{t:t+.17,d:.1,f2:160,v:.12});tone(260,{t:t+.3,d:.07,f2:150,v:.06})},
-  tap(n){const b=[660,880,1175][n]||1175;tone(b,{d:.1,type:'triangle',v:.16,f2:b*1.5});tone(b*2,{t:.04,d:.08,v:.05})},
-  open(){tone(1600,{d:.12,f2:300,type:'square',v:.06});tone(200,{d:.2,f2:60,v:.25});SFX.magic()},
+  plop(t=0){smp('sx_plop',t,{j:0})}, /* 캡슐 툭 1 달걀 톡 (user 12-22) */
+  tap(n){smp('sx_tap',0,{j:0})}, /* 캡슐 톡 1 플라스틱 통 톡 */
+  open(){smp('sx_open',0,{j:0});SFX.magic()}, /* 캡슐 열림 5 플라스틱 딱 + 마법 */
   tease(){[1319,1568,1976,2637].forEach((f,i)=>tone(f,{t:i*.07,d:.25,v:.07}))},
-  reveal(tier){if(tier==='nor'){SFX.win();return}
-    if(tier==='rare'||tier==='sp'){SFX.win();[1568,1976,2349,2637,3136].forEach((f,i)=>tone(f,{t:.6+i*.06,d:.2,v:.07}));return}
+  reveal(tier){if(tier==='nor'){SFX.win0();return}
+    if(tier==='rare'||tier==='sp'){SFX.win0();[1568,1976,2349,2637,3136].forEach((f,i)=>tone(f,{t:.6+i*.06,d:.2,v:.07}));return}
     [[523,659,784],[587,740,880],[659,831,988],[784,988,1175,1568]].forEach((ch,k)=>ch.forEach(f=>tone(f,{t:k*.18,d:k===3?.9:.2,type:'triangle',v:.1})));
     for(let i=0;i<18;i++)tone(1600+Math.random()*2200,{t:.75+i*.06,d:.14,v:.045})}};
 // capsule machine sounds use the same loudness trims (reveal is trimmed per rarity)
@@ -155,7 +155,7 @@ $('bHome').onclick=()=>{SFX.ui();showStart()};
 $('sGacha').onclick=()=>{ac();SFX.ui();openGacha()};
 // logo beads: tap to pop 뽁, they stay popped until the start screen opens again
 $('sFriends').onpointerdown=e=>{const f=e.target.closest('.fr2');if(!f)return;ac();f.classList.remove('boing');void f.getBoundingClientRect();f.classList.add('boing');SFX.fr_boing(0)};
-$('sBeads').onpointerdown=e=>{const b=e.target.closest('i');if(!b||b.classList.contains('pop'))return;ac();b.classList.add('pop');(SFX.p_bubble||SFX.put)(0);
+$('sBeads').onpointerdown=e=>{const b=e.target.closest('i');if(!b||b.classList.contains('pop'))return;ac();b.classList.add('pop');SFX.logo_pop(0);
   const box=$('sBeads'),R=box.getBoundingClientRect(),r=b.getBoundingClientRect(),cx=r.left-R.left+r.width/2,cy=r.top-R.top+r.height/2,col=PAL[+b.dataset.c][1];
   for(let k=0;k<8;k++){const a=k/8*Math.PI*2+Math.random()*.4,d=18+Math.random()*16,q=document.createElement('b');q.style.cssText=`left:${cx-3.5}px;top:${cy-3.5}px;--c:${col};--dx:${Math.cos(a)*d|0}px;--dy:${Math.sin(a)*d|0}px`;box.appendChild(q);setTimeout(()=>q.remove(),500)}
   if(!box.querySelector('i:not(.pop)'))setTimeout(()=>{SFX.magic&&SFX.magic()},350)};
