@@ -84,23 +84,30 @@ const FT_LK={
  2:{n:'2 통통 카툰',d:'세 번째 그림처럼 노릇한 그라데이션 + 광택 + 진한 테두리',fill:'url(#G)',sh:'#e8933a',hi:'#fff4cf',ln:'#8a4b1a',lw:2.6,cr:'#9a5420',in:'#c46f22',crumb:'#f0a848'},
  3:{n:'3 바삭 실사',d:'첫 번째 사진처럼 연한 밀가루색 + 깨알 결 + 부드러운 그림자',fill:'#f1d3a6',sh:'#dfb27a',hi:'#fbe8c8',ln:'#c4935c',lw:1.4,cr:'#b07a42',in:'#c89660',crumb:'#e8c08a'}};
 let FT_LOOK=1;
-function ftCookie(look){const L=FT_LK[look],id='ft'+(++ftN);let g='',dots='';
-  if(look===3){let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<46;i++){const x=16+r()*88,y=14+r()*52;dots+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(.5+r()*.7).toFixed(2)}" fill="#c8945a" opacity="${(.25+r()*.35).toFixed(2)}"/>`}}
-  g+=`<defs><linearGradient id="G${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd77a"/><stop offset="1" stop-color="#f2a640"/></linearGradient><clipPath id="C${id}"><path d="${FT_BODY}"/></clipPath></defs>`;
+/* cookie shapes (candidates): body outline, inner fold (arch), middle ridge, darker tips, highlight */
+const FT_SHAPES={
+ a:{n:'A 정면 텐트',d:'가운데 골이 있고 양쪽 끝이 뾰족하게 벌어진 정면 모양',body:FT_BODY,arch:FT_ARCH,ridge:'M60 18C56 28 57 38 60 46 63 38 64 28 60 18Z',tips:'M8 76C20 76 30 72 36 66 30 66 20 70 14 72ZM112 76C100 76 90 72 84 66 90 66 100 70 106 72Z',hl:'M22 40C24 28 32 18 44 16M80 16C90 18 98 26 100 36'},
+ b:{n:'B 옆으로 접힌 쿠키',d:'올려준 두 번째 그림 왼쪽 위처럼 한쪽은 동그랗고 한쪽은 뾰족한 3/4 모습',body:'M14 58C8 40 18 16 44 12 62 9 82 16 92 30 100 42 104 56 110 70 98 68 88 62 80 56 72 50 62 50 52 54 42 60 30 66 20 66 14 58Z',arch:'M30 66C42 60 52 54 62 50 72 50 80 56 88 62 78 60 68 59 58 62 48 66 38 68 30 66Z',ridge:'M70 14C60 26 58 38 62 50 65 38 67 26 70 14Z',tips:'M100 56C104 62 106 66 110 70 102 69 94 64 88 60Z',hl:'M22 36C26 24 34 18 44 16'},
+ c:{n:'C 누운 반달',d:'첫 번째 사진처럼 낮게 엎드린 반달, 양 끝이 바닥에 닿아',body:'M6 72C10 52 26 32 50 27 56 26 60 28 62 31 66 27 76 25 88 29 106 37 116 55 114 72 104 68 92 65 80 65 70 66 64 69 60 74 56 69 46 65 32 64 18 66 6 72Z',arch:'M24 66C36 64 48 65 56 69 58 71 59 73 60 74 61 73 62 71 64 69 72 65 84 64 98 66 86 68 74 69 66 72 62 75 60 78 58 75 52 71 44 68 34 67 24 66Z',ridge:'M62 31C58 44 58 60 60 74 63 60 65 44 62 31Z',tips:'M6 72C10 66 16 64 24 66 16 66 10 68 6 72ZM114 72C112 66 106 64 98 66 106 66 110 68 114 72Z',hl:'M16 56C22 44 32 36 44 32'},
+ d:{n:'D 통통 동글',d:'양쪽이 빵빵하게 부푼 짧고 동그란 쿠키',body:'M18 70C8 56 10 30 32 20 44 15 54 18 60 24 66 18 76 15 88 20 110 30 112 56 102 70 92 66 80 62 70 64 66 66 62 70 60 74 58 70 54 66 50 64 40 62 28 66 18 70Z',arch:'M40 64C48 60 56 61 60 68 64 61 72 60 80 64 72 64 66 66 62 72 60 75 58 72 54 66 48 64 40 64Z',ridge:'M60 24C57 38 57 56 60 72 63 56 63 38 60 24Z',tips:'M18 70C24 66 32 63 40 64 32 65 24 68 18 70ZM102 70C96 66 88 63 80 64 88 65 96 68 102 70Z',hl:'M22 44C24 32 32 24 42 22M84 22C94 26 102 34 104 44'}};
+let FT_SHAPE='a';
+function ftCookie(look=FT_LOOK,shape=FT_SHAPE){const L=FT_LK[look],S=FT_SHAPES[shape],id='ft'+(++ftN);let g='',dots='';
+  if(look===3){let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<60;i++){const x=6+r()*108,y=10+r()*64;dots+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(.5+r()*.7).toFixed(2)}" fill="#c8945a" opacity="${(.25+r()*.35).toFixed(2)}"/>`}}
+  g+=`<defs><linearGradient id="G${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd77a"/><stop offset="1" stop-color="#f2a640"/></linearGradient><clipPath id="C${id}"><path d="${S.body}"/></clipPath></defs>`;
   const fill=L.fill==='url(#G)'?`url(#G${id})`:L.fill;
-  g+=`<path d="${FT_BODY}" fill="${fill}"/>`;
-  g+=`<g clip-path="url(#C${id})"><path d="M8 76C20 76 30 72 36 66 30 66 20 70 14 72ZM112 76C100 76 90 72 84 66 90 66 100 70 106 72Z" fill="${L.sh}"/><path d="M60 18C56 28 57 38 60 46 63 38 64 28 60 18Z" fill="${L.sh}"/>${dots}</g>`;
-  g+=`<path d="${FT_ARCH}" fill="${L.in}"${L.lw?` stroke="${L.ln}" stroke-width="${L.lw*.8}" stroke-linejoin="round"`:''}/>`;
-  g+=`<path d="M22 40C24 28 32 18 44 16" fill="none" stroke="${L.hi}" stroke-width="${look===2?4:3.4}" stroke-linecap="round" opacity="${look===2?.95:.8}"/><path d="M80 16C90 18 98 26 100 36" fill="none" stroke="${L.hi}" stroke-width="2.4" stroke-linecap="round" opacity=".6"/>`;
-  if(L.lw)g+=`<path d="${FT_BODY}" fill="none" stroke="${L.ln}" stroke-width="${L.lw}" stroke-linejoin="round"/>`;
+  g+=`<path d="${S.body}" fill="${fill}"/>`;
+  g+=`<g clip-path="url(#C${id})"><path d="${S.tips}" fill="${L.sh}"/><path d="${S.ridge}" fill="${L.sh}"/>${dots}</g>`;
+  g+=`<path d="${S.arch}" fill="${L.in}"${L.lw?` stroke="${L.ln}" stroke-width="${L.lw*.8}" stroke-linejoin="round"`:''}/>`;
+  g+=`<path d="${S.hl}" fill="none" stroke="${L.hi}" stroke-width="${look===2?4:3.2}" stroke-linecap="round" opacity="${look===2?.95:.75}"/>`;
+  if(L.lw)g+=`<path d="${S.body}" fill="none" stroke="${L.ln}" stroke-width="${L.lw}" stroke-linejoin="round"/>`;
   return g}
 /* clear bag tied with a lime ribbon, drawn over the cookie */
 const FT_BAG=`<path d="M10 22C10 16 16 12 24 12h72c8 0 14 4 14 10v62c0 6-5 10-11 10H21c-6 0-11-4-11-10Z" fill="rgba(255,255,255,.28)" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M18 26v50" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity=".75"/><path d="M26 22v8" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/><path d="M34 12c8 6 44 6 52 0" fill="none" stroke="#fff" stroke-width="2.4" opacity=".7"/>`;
 const FT_RIB=`<path d="M60 12c-9-11-25-13-23-3 2 7 16 6 23 3Zm0 0c9-11 25-13 23-3-2 7-16 6-23 3Z" fill="#d6ef84" stroke="#4e6b2a" stroke-width="2.2" stroke-linejoin="round"/><path d="M57 12l-7 13M63 12l7 13" stroke="#4e6b2a" stroke-width="5" stroke-linecap="round"/><path d="M57 12l-7 13M63 12l7 13" stroke="#d6ef84" stroke-width="2.6" stroke-linecap="round"/><circle cx="60" cy="12" r="4.2" fill="#d6ef84" stroke="#4e6b2a" stroke-width="2.2"/>`;
 /* the home icon: the cookie in its bag */
-function ftIcon(look){return`<svg viewBox="0 -8 120 108" class="ftIc" aria-hidden="true"><g transform="translate(10 14) scale(.84)">${ftCookie(look||FT_LOOK)}</g>${FT_BAG}${FT_RIB}</svg>`}
+function ftIcon(look,shape){return`<svg viewBox="0 -8 120 108" class="ftIc" aria-hidden="true"><g transform="translate(10 14) scale(.84)">${ftCookie(look||FT_LOOK,shape||FT_SHAPE)}</g>${FT_BAG}${FT_RIB}</svg>`}
 /* ---------- sound: real recordings (Freesound CC0), b = bag rustle, p = 파삭 crack, k = 콰작 split ---------- */
-let FT_S={bag:'b1',crack:'p1',split:'k2'};
+let FT_S={bag:'b3',crack:'p3',split:'k3'}; /* user 12-21: 333 */
 const ftBuf=new WeakMap();
 function ftSmp(c,dest,name,v=1){if(!c||!FT_SMP[name])return;let M=ftBuf.get(c);if(!M){M={};ftBuf.set(c,M)}
   const go=b=>{const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.playbackRate.value=1+(Math.random()-.5)*.06;g.gain.value=v;s.connect(g).connect(dest);s.start()};
