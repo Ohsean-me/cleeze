@@ -186,9 +186,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();agClos
 /* back button (user 12-17: one press closed the whole app). A spare history entry catches the press:
    top open window closes first, then the board goes back to the start screen, and on the start screen a second press within 2 s leaves */
 {const guard=()=>{try{history.pushState({cz:1},'')}catch(e){}};guard();let quitAt=0;
- const OVS=['legOv','clsPop','clsOv','colOv','lvOv','codeOv','gaOv','agOv','modal','menuOv','doneOv'];
+ const OVS=['legOv','clsPop','clsOv','colOv','lvOv','codeOv','gaOv','ftOv','agOv','modal','menuOv','doneOv'];
  addEventListener('popstate',()=>{const top=OVS.map(id=>document.getElementById(id)).find(o=>o&&!o.hidden);
-  if(top){if(top.id==='gaOv')$('gaClose').click();else if(top.id==='colOv'&&!$('colBig').hidden)$('colBack').click();else if(top.id==='modal')$('mCancel').click();else if(top.id==='legOv'){const b=top.querySelector('button');if(b)b.click();else top.hidden=true}else top.hidden=true;guard();return}
+  if(top){if(top.id==='gaOv')$('gaClose').click();else if(top.id==='ftOv')$('ftClose').click();else if(top.id==='colOv'&&!$('colBig').hidden)$('colBack').click();else if(top.id==='modal')$('mCancel').click();else if(top.id==='legOv'){const b=top.querySelector('button');if(b)b.click();else top.hidden=true}else top.hidden=true;guard();return}
   if($('startOv').hidden){showStart();guard();return}
   if(Date.now()-quitAt<2000)return history.back();quitAt=Date.now();toast('한 번 더 누르면 나가져');guard()})}
 new MutationObserver(()=>{sprites.clear();urls.clear();drawBoard();if(typeof renderTray==='function')renderTray()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-mode']});

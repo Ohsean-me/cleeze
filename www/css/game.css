@@ -410,3 +410,12 @@ html[data-wall=tile] .start::after{bottom:0;height:calc(30% + env(safe-area-inse
 html[data-wall=tile] #sFrames::before{content:'';position:absolute;left:4%;right:4%;top:-26px;height:22px;background:linear-gradient(to top right,transparent calc(50% - 1.5px),#f4f8fb calc(50% - 1.5px) calc(50% + 1.5px),transparent calc(50% + 1.5px)) left/50% 100% no-repeat,linear-gradient(to top left,transparent calc(50% - 1.5px),#f4f8fb calc(50% - 1.5px) calc(50% + 1.5px),transparent calc(50% + 1.5px)) right/50% 100% no-repeat}
 html[data-wall=tile] #sFrames::after{content:'';position:absolute;left:50%;top:-31px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#d6ef84;box-shadow:0 2px 0 #a3bd52}
 html[data-wall=tile] #sPlay{background:#34506a;color:#d6ef84;border-color:#34506a;box-shadow:0 4px 0 #233a4e}
+/* 오늘의 운세: fortune cookie next to the capsule machine (user 12-21) */
+.start .sFt,.start .sFt:active,.start .sFt:hover{position:absolute;left:calc(50% + 64px);bottom:max(14px,env(safe-area-inset-bottom));min-width:0;min-height:0;padding:0;background:none;box-shadow:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--ink);transform:none!important;animation:none!important}
+.start .sFt>span{animation:gaFloat 2.4s ease-in-out infinite;animation-delay:-1.2s}
+.sFtL{font-family:Jua,sans-serif;font-size:15px;background:#ffd36b;color:#5a4030;border-radius:99px;padding:3px 10px;box-shadow:0 3px 0 #c9953a;white-space:nowrap}
+.sFtM{width:76px;height:74px;display:flex;align-items:flex-end;justify-content:center}.sFtM svg{width:76px}
+.start .sFt.used>span{animation:none}.sFt.used{filter:grayscale(1) opacity(.55)}
+.ftStage{position:relative;width:300px;height:330px;margin:8px auto 0}
+#ftHost{position:absolute;inset:0}
+#ftOv .card{width:min(560px,100%)}
