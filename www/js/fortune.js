@@ -121,10 +121,13 @@ function ftCookie(look=FT_LOOK,shape=FT_SHAPE){const L=FT_LK[look],S=FT_SHAPES[s
   if(L.lw)g+=`<path d="${S.body}" fill="none" stroke="${L.ln}" stroke-width="${L.lw}" stroke-linejoin="round"/>`;
   return g}
 /* clear bag tied with a lime ribbon, drawn over the cookie */
-const FT_BAG=`<path d="M10 22C10 16 16 12 24 12h72c8 0 14 4 14 10v62c0 6-5 10-11 10H21c-6 0-11-4-11-10Z" fill="rgba(255,255,255,.28)" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M18 26v50" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity=".75"/><path d="M26 22v8" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/><path d="M34 12c8 6 44 6 52 0" fill="none" stroke="#fff" stroke-width="2.4" opacity=".7"/>`;
+const FT_BAG=`<path d="M48 13L46 3 52 8 55 0 60 7 65 0 68 8 74 3 72 13Z" fill="rgba(255,255,255,.3)" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><path d="M53 12l2-7M60 12V6M67 12l-2-7" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".6"/>
+<path d="M54 16C44 22 24 24 16 32 12 36 12 40 12 44V84c0 6 5 10 11 10h74c6 0 11-4 11-10V44c0-4 0-8-4-12-8-8-28-10-38-16Z" fill="rgba(255,255,255,.28)" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+<path d="M55 18Q46 26 30 31M58 18Q55 28 47 37M62 18Q65 28 73 37M65 18Q74 26 90 31M60 18V30" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".55"/>
+<path d="M19 44v34" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity=".75"/>`;
 const FT_RIB=`<path d="M60 12c-9-11-25-13-23-3 2 7 16 6 23 3Zm0 0c9-11 25-13 23-3-2 7-16 6-23 3Z" fill="#d6ef84" stroke="#4e6b2a" stroke-width="2.2" stroke-linejoin="round"/><path d="M57 12l-7 13M63 12l7 13" stroke="#4e6b2a" stroke-width="5" stroke-linecap="round"/><path d="M57 12l-7 13M63 12l7 13" stroke="#d6ef84" stroke-width="2.6" stroke-linecap="round"/><circle cx="60" cy="12" r="4.2" fill="#d6ef84" stroke="#4e6b2a" stroke-width="2.2"/>`;
 /* the home icon: the cookie in its bag */
-function ftIcon(look,shape){return`<svg viewBox="0 -8 120 108" class="ftIc" aria-hidden="true"><g transform="translate(10 14) scale(.84)">${ftCookie(look||FT_LOOK,shape||FT_SHAPE)}</g>${FT_BAG}${FT_RIB}</svg>`}
+function ftIcon(look,shape){return`<svg viewBox="0 -8 120 108" class="ftIc" aria-hidden="true"><g transform="translate(14 24) scale(.77)">${ftCookie(look||FT_LOOK,shape||FT_SHAPE)}</g>${FT_BAG}${FT_RIB}</svg>`}
 /* ---------- sound: real recordings (Freesound CC0), b = bag rustle, p = 파삭 crack, k = 콰작 split ---------- */
 let FT_S={bag:'b3',crack:'p3',split:'k3'}; /* user 12-21: 333 */
 const ftBuf=new WeakMap();
@@ -176,7 +179,7 @@ function ftOpened(host,f,snd,onClose,anim){const d=new Date();
   const r=document.createElement('i');r.className='ftRays';host.append(r);
   const SS=FT_SHAPES[FT_SHAPE];const halves=[-1,1].map(s=>{const h=document.createElement('div');h.className='ftHalf';const id='h'+(++ftN);
     const inner=SS.left?ftLayers(s<0?SS.left:SS.right,FT_LK[FT_LOOK]):`<g clip-path="url(#${id})">${ftCookie(FT_LOOK)}</g>`;
-    h.innerHTML=`<svg viewBox="0 -8 120 108"><defs><clipPath id="${id}"><path d="${s<0?'M0 0H60L'+FT_ZIG+' 60 90H0Z':'M120 0H60L'+FT_ZIG+' 60 90H120Z'}"/></clipPath></defs><g transform="translate(10 14) scale(.84)">${inner}</g></svg>`;host.append(h);return[h,s]});
+    h.innerHTML=`<svg viewBox="0 -8 120 108"><defs><clipPath id="${id}"><path d="${s<0?'M0 0H60L'+FT_ZIG+' 60 90H0Z':'M120 0H60L'+FT_ZIG+' 60 90H120Z'}"/></clipPath></defs><g transform="translate(14 24) scale(.77)">${inner}</g></svg>`;host.append(h);return[h,s]});
   const p=document.createElement('div');p.className='ftPaper';p.innerHTML=`<small>${d.getMonth()+1}월 ${d.getDate()}일 · 오늘의 운세</small><p>${FT_MSG[f.m]}</p>`;host.append(p);
   const inf=document.createElement('div');inf.className='ftInfo';inf.innerHTML=ftInfoHTML(f);host.append(inf);
   inf.querySelector('.ftOk').onclick=e=>{e.stopPropagation();snd.ui&&snd.ui();onClose&&onClose()};
@@ -193,7 +196,7 @@ function ftOpened(host,f,snd,onClose,anim){const d=new Date();
    the halves move apart and the paper unrolls between them with today's fortune.
    snd = {smp(name),reveal(),ui(),hint(text,pulse)} */
 function ftStage(host,snd,pay,onClose,cost){ftCss();host.innerHTML='';host.classList.add('ftHost');const H=snd.hint||(()=>{}),L=FT_LK[FT_LOOK];
-  const o=document.createElement('div');o.className='ftObj bob';o.innerHTML=`<div class="ftIn"><svg viewBox="0 -8 120 108"><g class="ck" transform="translate(10 14) scale(.84)">${ftCookie(FT_LOOK)}${FT_CRK}</g><g class="bag">${FT_BAG}</g><g class="rib">${FT_RIB}</g></svg></div>`;
+  const o=document.createElement('div');o.className='ftObj bob';o.innerHTML=`<div class="ftIn"><svg viewBox="0 -8 120 108"><g class="ck" transform="translate(14 24) scale(.77)">${ftCookie(FT_LOOK)}${FT_CRK}</g><g class="bag">${FT_BAG}</g><g class="rib">${FT_RIB}</g></svg></div>`;
   const tag=document.createElement('span');tag.className='ftTag';tag.textContent='🍀'+cost;host.append(o,tag);
   H('봉지를 톡 눌러 벗겨봐!',true);let taps=0,f=null,busy=false;
   o.onclick=()=>{if(busy||taps>=3)return;if(!taps){f=pay();if(!f)return;tag.remove()}taps++;
