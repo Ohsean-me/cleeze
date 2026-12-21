@@ -147,7 +147,7 @@ function win(){
 }
 // legendary (secret) picture finished: a big rainbow moment, then the gems counting up (user 12-16)
 function legendWin(name,got){const o=$('legOv');$('legName').textContent=name;$('legGemN').textContent='+0';$('legTot').textContent='';o.hidden=false;
-  setTimeout(()=>{GS.reveal('leg');confetti();setTimeout(confetti,700)},250);
+  setTimeout(()=>{GS.reveal('legwin');confetti();setTimeout(confetti,700)},250);
   const t0=performance.now()+600;const step=()=>{const p=Math.min(1,(performance.now()-t0)/900);if(p>0){$('legGemN').textContent='+'+Math.round(got*p)}if(p<1)requestAnimationFrame(step);else{$('legTot').textContent=got?`🍀${gems} (+${got})`:'다시 깬 거라 클로버는 없어';SFX.ui()}};requestAnimationFrame(step)}
 $('legOk').onclick=()=>{SFX.ui();$('legOv').hidden=true};
 // celebration effects (user 12-17 picked 구슬 A, 하트 A, 별똥별 C, 비눗방울 C, 꽃잎 B from the candidates page): one canvas over the whole screen,

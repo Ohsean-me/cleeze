@@ -91,16 +91,15 @@ function rollPrize(){const left=left_(),O=ODDS.filter(([k])=>left.some(p=>tierOf
 const CAPC=['#ff9cc4','#8fe3c7','#9fd4ff','#ffe27a','#c9b3ff','#ffb98a'];
 let ga=null,gaT=[];
 const gaLater=(f,ms)=>gaT.push(setTimeout(f,ms));
-const GS={tick(t=0){tone(1500,{t,d:.025,type:'square',v:.05});tone(520,{t:t+.015,d:.05,type:'triangle',v:.12})},
-  rattle(t=0){for(let i=0;i<5;i++)tone(700+Math.random()*900,{t:t+i*.05+Math.random()*.02,d:.04,type:'triangle',v:.06})},
+/* 효과음 개편 2차 (user 12-22, recordings): 손잡이 = 2차 6 다이얼 딸깍, 전설 예고 = 2차 1 마라카스, 공개 일반 = 여럿이 오오~, 레어·특수 = 나팔 빵+박수,
+   뽑기 전설 = 2차 5 야호, 전설 도안 클리어(legwin) = 2차 1 파티 나팔, 포춘쿠키 운세 도착(ft) = 지도 펼치기 */
+const GS={tick(t=0){smp('sx_turn',t,{j:0})},
+  rattle(t=0){},
   plop(t=0){smp('sx_plop',t,{j:0})}, /* 캡슐 툭 1 달걀 톡 (user 12-22) */
   tap(n){smp('sx_tap',0,{j:0})}, /* 캡슐 톡 1 플라스틱 통 톡 */
   open(){smp('sx_open',0,{j:0});SFX.magic()}, /* 캡슐 열림 5 플라스틱 딱 + 마법 */
-  tease(){[1319,1568,1976,2637].forEach((f,i)=>tone(f,{t:i*.07,d:.25,v:.07}))},
-  reveal(tier){if(tier==='nor'){SFX.win0();return}
-    if(tier==='rare'||tier==='sp'){SFX.win0();[1568,1976,2349,2637,3136].forEach((f,i)=>tone(f,{t:.6+i*.06,d:.2,v:.07}));return}
-    [[523,659,784],[587,740,880],[659,831,988],[784,988,1175,1568]].forEach((ch,k)=>ch.forEach(f=>tone(f,{t:k*.18,d:k===3?.9:.2,type:'triangle',v:.1})));
-    for(let i=0;i<18;i++)tone(1600+Math.random()*2200,{t:.75+i*.06,d:.14,v:.045})}};
+  tease(){smp('sx_tease',0,{j:0})},
+  reveal(tier){smp({nor:'sx_nor',rare:'sx_rare',sp:'sx_rare',leg:'sx_gleg',legwin:'sx_lwin',ft:'sx_ft'}[tier]||'sx_rare',0,{j:0})}};
 // capsule machine sounds use the same loudness trims (reveal is trimmed per rarity)
 for(const k of Object.keys(GS)){const f=GS[k];GS[k]=function(...a){const key=k==='reveal'?'gs_reveal_'+a[0]:'gs_'+k;if(SGon)return f.apply(this,a);SG=(LOUD[key]||1)*VS;SGon=true;try{return f.apply(this,a)}finally{SG=1;SGon=false}}}
 function gaHint(t,pulse){const h=$('gaHint');h.textContent=t;h.classList.toggle('pulse',!!pulse)}
