@@ -115,3 +115,23 @@ function makeLevel(P,lvl,_try=0,_t0=performance.now()){
   return{w:W,h:H,tgt:P.cells.slice(),cur:full,tray:new Array(BASE).fill(-1),name:P.name};
 }
 
+
+/* ---------- pre-dealt start layouts (user 12-21) ----------
+   Every built-in picture starts from a layout dealt ahead of time by tools/build-deals.mjs and checked there:
+   no bead starts in its own spot, and no bead starts alone (every clump 3+, diagonals count) unless its colour has
+   fewer than 3 beads on the whole board. Same layout for everyone, no waiting on the phone. A picture with no
+   stored layout (new picture not dealt yet, or my-photo boards) is still dealt live by makeLevel. */
+function patKey(P){let h=2166136261;const add=v=>{h^=v+2;h=Math.imul(h,16777619)>>>0};add(P.w);add(P.h);for(const c of P.cells)add(c);return h.toString(36)}
+/* cur = colours of the board's beads in reading order (void cells left out). true when the layout keeps every rule above */
+function dealOK(P,cur){const W=P.w,H=P.h,act=[],back=new Int32Array(W*H).fill(-1);P.cells.forEach((c,i)=>{if(c>=0){back[i]=act.length;act.push(i)}});
+  const n=act.length;if(!cur||cur.length!==n)return false;const tot={},have={};for(let k=0;k<n;k++){const t=P.cells[act[k]];tot[t]=(tot[t]||0)+1;have[cur[k]]=(have[cur[k]]||0)+1;if(cur[k]===t)return false}
+  for(const c in have)if(have[c]!==tot[c])return false;for(const c in tot)if(have[c]!==tot[c])return false;
+  const seen=new Uint8Array(n);for(let k=0;k<n;k++){if(seen[k])continue;const q=[k];seen[k]=1;let m=0;while(q.length){const p=q.pop();m++;const x=act[p]%W,y=act[p]/W|0;
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const j=back[Y*W+X];if(j>=0&&!seen[j]&&cur[j]===cur[k]){seen[j]=1;q.push(j)}}}
+    if(m<3&&tot[cur[k]]>=3)return false}
+  return true}
+/* stored layout: one character per bead, colour index + 48 ('0' = colour 0) */
+function dealOf(P){const D=typeof window!=='undefined'&&window.CLEEZE_DEALS,s=D&&D[patKey(P)];if(!s)return null;
+  const cur=[...s].map(ch=>ch.charCodeAt(0)-48);if(!dealOK(P,cur))return null;
+  const full=new Array(P.w*P.h).fill(-1);let k=0;P.cells.forEach((c,i)=>{if(c>=0)full[i]=cur[k++]});
+  return{w:P.w,h:P.h,tgt:P.cells.slice(),cur:full,tray:new Array(BASE).fill(-1),name:P.name}}

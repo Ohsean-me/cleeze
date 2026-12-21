@@ -33,6 +33,7 @@ function dealWorker(){if(dealW!==undefined)return dealW;try{const src=`const BAS
   dealW=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})))}catch(e){dealW=null}return dealW}
 function startLevel(P,frac,extra,after){sel=null;autoNext=false;const id=++dealSeq;
   const go=L=>{if(id!==dealSeq)return;dealing=false;clearTimeout(dealT);$('dealTag').hidden=true;view.z=1;view.x=view.y=0;S=L;if(extra)Object.assign(S,extra);S.total=leftCount();S.awarded=[...new Set(S.tgt)].filter(c=>c>=0&&colorDone(c));anims.clear();trayVis.clear();busy=0;save();renderAll();if(after)after()};
+  const pre=dealOf(P);if(pre){go(pre);return} /* built-in pictures start from their checked, pre-dealt layout (user 12-21) */
   const w=S?dealWorker():null; /* very first board (no S yet) is dealt right away: tutorial boards are tiny */
   if(!w){go(makeLevel(P,frac));return}
   dealing=true;renderTray();clearTimeout(dealT);dealT=setTimeout(()=>{if(dealing)$('dealTag').hidden=false},200);

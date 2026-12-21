@@ -19,6 +19,7 @@ jobs:
           java-version: 21
       - run: npm ci # exact versions from package-lock.json, so every build uses the same libraries
       - run: node tools/build-patterns.mjs
+      - run: node tools/build-deals.mjs # start layouts for new pictures, checked: no bead starts alone (user 12-21)
       - run: npx cap add android
       - run: npx @capacitor/assets generate --android --iconBackgroundColor '#557997' --splashBackgroundColor '#557997'
       - name: Mic permission + portrait
