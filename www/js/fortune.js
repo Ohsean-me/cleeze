@@ -118,16 +118,16 @@ const FT_CSS=`
 .ftTag{position:absolute;left:150px;top:8px;font-family:Jua,sans-serif;font-size:15px;line-height:1;white-space:nowrap;background:#fff;color:#5a4030;border:2px solid #ffd36b;border-radius:99px;padding:4px 10px;box-shadow:0 2px 0 rgba(0,0,0,.12);pointer-events:none;animation:ftTagF 2.2s ease-in-out infinite}
 .ftHalf{position:absolute;left:150px;top:140px;width:190px;margin:-85px 0 0 -95px;pointer-events:none}.ftHalf svg{display:block;width:100%;height:auto;overflow:visible}
 .ftCrumb{position:absolute;border-radius:40% 55% 45% 50%;pointer-events:none}
-.ftPaper{position:absolute;left:150px;top:104px;translate:-50% -50%;width:232px;overflow:hidden;padding:12px 14px;box-sizing:border-box;background:#fffafa;border-radius:4px;box-shadow:0 3px 0 rgba(0,0,0,.14);background-image:linear-gradient(#ffd0dc 0 0),linear-gradient(#ffd0dc 0 0);background-size:100% 2px;background-position:0 5px,0 calc(100% - 5px);background-repeat:no-repeat;text-align:center;z-index:2}
-.ftPaper small{display:block;font-family:Jua,sans-serif;font-size:13px;color:#e0789a;white-space:nowrap}
-.ftPaper p{margin:4px 0 0;font-family:"IBM Plex Sans KR","Gowun Dodum",sans-serif;font-weight:500;font-size:16px;line-height:1.45;word-break:keep-all;color:#5a3a46}
+.ftPaper{position:absolute;left:150px;top:104px;translate:-50% -50%;rotate:-1.2deg;width:232px;overflow:hidden;padding:12px 16px;box-sizing:border-box;border-radius:1px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='90'%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .06' numOctaves='4' seed='8'/%3E%3CfeDiffuseLighting surfaceScale='3.2' lighting-color='%23fff'%3E%3CfeDistantLight azimuth='225' elevation='48'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .33 0 0 0 0 .24 -.9 0 0 0 .78'/%3E%3C/filter%3E%3Crect width='240' height='90' filter='url(%23c)'/%3E%3C/svg%3E") center/cover,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .45 0 0 0 0 .35 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='120' height='60' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(90deg,rgba(120,90,60,.08) 0,transparent 5%,transparent 31.5%,rgba(120,90,60,.1) 33%,rgba(255,255,255,.7) 33.6%,transparent 35.5%,transparent 64.5%,rgba(120,90,60,.1) 66%,rgba(255,255,255,.7) 66.6%,transparent 68.5%,transparent 95%,rgba(120,90,60,.08)),linear-gradient(rgba(255,255,255,.5),transparent 40%,rgba(120,90,60,.06)),#fbf7ee;box-shadow:0 1px 1px rgba(0,0,0,.12),0 4px 8px rgba(0,0,0,.18);text-align:center;z-index:2}
+.ftPaper small{display:block;font-family:"IBM Plex Sans KR","Gowun Dodum",sans-serif;font-weight:500;font-size:11px;letter-spacing:.5px;color:#c0392b;opacity:.8;white-space:nowrap}
+.ftPaper p{margin:3px 0 0;font-family:"IBM Plex Sans KR","Gowun Dodum",sans-serif;font-weight:500;font-size:16px;line-height:1.45;word-break:keep-all;color:#b0302a}
 .ftInfo{position:absolute;left:150px;top:172px;translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:8px;width:260px}
 .ftInfo .ftLuck{font-size:20px;letter-spacing:2px;line-height:1}.ftInfo .ftLuck .off{opacity:.22;filter:grayscale(1)}
 .ftInfo .ftCol{display:flex;align-items:center;gap:8px;font-family:Jua,sans-serif;font-size:15px;padding:4px 12px 4px 6px;border-radius:99px;background:#fff1d0;color:#5a4030}
 .ftInfo .ftCol b{font-weight:400;color:#c0873a}
 .ftInfo .ftBd{width:26px;height:26px;border-radius:50%;display:block}
 .ftInfo .ftOk{min-height:40px;padding:0 22px;border-radius:99px;border:none;background:#ffd36b;color:#5a4030;font-family:Jua,sans-serif;font-size:16px;cursor:pointer;box-shadow:none}
-.ftRays{position:absolute;left:150px;top:104px;width:440px;height:440px;margin:-220px;border-radius:50%;pointer-events:none;background:repeating-conic-gradient(rgba(255,214,107,.55) 0 9deg,transparent 9deg 22deg);-webkit-mask:radial-gradient(closest-side,#000 25%,transparent);mask:radial-gradient(closest-side,#000 25%,transparent);animation:ftSpin 9s linear infinite}
+.ftRays{position:absolute;left:150px;top:104px;width:440px;height:440px;margin:-220px;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(255,226,150,.55),rgba(255,214,107,.18) 55%,transparent)}
 .ftIc{display:block;width:100%;height:auto;overflow:visible}
 @keyframes ftSpin{to{rotate:360deg}}
 @keyframes ftWig{0%,100%{rotate:0deg}25%{rotate:-8deg}75%{rotate:8deg}}
@@ -149,7 +149,7 @@ function ftOpened(host,f,snd,onClose,anim){const d=new Date();
   const SS=FT_SHAPES[FT_SHAPE];const halves=[-1,1].map(s=>{const h=document.createElement('div');h.className='ftHalf';const id='h'+(++ftN);
     const inner=SS.left?ftLayers(s<0?SS.left:SS.right,FT_LK[FT_LOOK]):`<g clip-path="url(#${id})">${ftCookie(FT_LOOK)}</g>`;
     h.innerHTML=`<svg viewBox="0 -8 120 108"><defs><clipPath id="${id}"><path d="${s<0?'M0 0H60L'+FT_ZIG+' 60 90H0Z':'M120 0H60L'+FT_ZIG+' 60 90H120Z'}"/></clipPath></defs><g transform="translate(14 24) scale(.77)">${inner}</g></svg>`;host.append(h);return[h,s]});
-  const p=document.createElement('div');p.className='ftPaper';p.innerHTML=`<small>${d.getMonth()+1}월 ${d.getDate()}일 · 오늘의 운세</small><p>${FT_MSG[f.m]}</p>`;host.append(p);
+  const p=document.createElement('div');p.className='ftPaper';p.innerHTML=`<small>${d.getMonth()+1}월 ${d.getDate()}일</small><p>${FT_MSG[f.m]}</p>`;host.append(p);
   const inf=document.createElement('div');inf.className='ftInfo';inf.innerHTML=ftInfoHTML(f);host.append(inf);
   inf.querySelector('.ftOk').onclick=e=>{e.stopPropagation();snd.ui&&snd.ui();onClose&&onClose()};
   const end=s=>`translate(${s*124}px,-34px) rotate(${s*24}deg) scale(.62)`;
@@ -176,19 +176,19 @@ function ftStage(host,snd,pay,onClose,cost){ftCss();host.innerHTML='';host.class
       H('이제 가운데를 톡! ●○○',false);return}
     if(taps===2){snd.smp(FT_S.crack);const SS=FT_SHAPES[FT_SHAPE];if(SS.crack){o.querySelector('.ck').innerHTML=ftLayers(SS.crack,FT_LK[FT_LOOK])+(SS.crackLine?`<path d="${SS.crackLine}" fill="none" stroke="#5a2e10" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="${SS.crackLine}" fill="none" stroke="#ffe2b0" stroke-width=".5" stroke-linecap="round" stroke-linejoin="round" transform="translate(.6 .4)" opacity=".6"/>`:'')}else o.classList.add('cracked');ftCrumbs(host,150,96,8,L.crumb);H('한 번 더 톡! 쪼개보자 ●●○',false);return}
     busy=true;snd.smp(FT_S.split);o.remove();ftCrumbs(host,150,118,18,L.crumb);
-    ftOpened(host,f,snd,onClose,true);setTimeout(()=>{snd.reveal&&snd.reveal();H('오늘의 운세 도착!',false)},620)}}
+    ftOpened(host,f,snd,onClose,true);setTimeout(()=>{snd.reveal&&snd.reveal();H('포춘쿠키 도착!',false)},620)}}
 /* today's fortune again: the opened cookie, no animation */
-function ftAgain(host,f,snd,onClose){ftCss();host.innerHTML='';host.classList.add('ftHost');ftOpened(host,f,snd,onClose,false);snd.hint&&snd.hint('오늘 운세는 이거야. 내일 또 만나!',false)}
+function ftAgain(host,f,snd,onClose){ftCss();host.innerHTML='';host.classList.add('ftHost');ftOpened(host,f,snd,onClose,false);snd.hint&&snd.hint('',false)}
 
 /* ---------- game hook-up ---------- */
 if(typeof GS!=='undefined'){ftCss();
-  $('sGacha').insertAdjacentHTML('afterend',`<button id="sFortune" class="sFt" aria-label="오늘의 운세 (클로버 ${FT_COST}개)"><span class="sFtL">운세 🍀${FT_COST}</span><span class="sFtM">${ftIcon()}</span></button>`);
-  document.body.insertAdjacentHTML('beforeend',`<div id="ftOv" class="ov" hidden style="z-index:46"><div class="card" style="text-align:center"><h2>오늘의 운세</h2><p class="gaTop">🍀 <span class="gemN">${gems}</span> · 하루 한 번</p><div id="ftStage" class="ftStage"><div id="ftHost"></div></div><p id="ftHint" class="gaHint"></p><div class="row" style="justify-content:center;margin-top:12px"><button id="ftClose">닫기</button></div></div></div>`)}
+  $('sGacha').insertAdjacentHTML('afterend',`<button id="sFortune" class="sFt" aria-label="포춘쿠키 (클로버 ${FT_COST}개)"><span class="sFtL">포춘쿠키 🍀${FT_COST}</span><span class="sFtM">${ftIcon()}</span></button>`);
+  document.body.insertAdjacentHTML('beforeend',`<div id="ftOv" class="ov" hidden style="z-index:46"><div class="card" style="text-align:center"><h2>포춘쿠키</h2><p class="gaTop">🍀 <span class="gemN">${gems}</span> · 하루 한 번</p><div id="ftStage" class="ftStage"><div id="ftHost"></div></div><p id="ftHint" class="gaHint"></p><div class="row" style="justify-content:center;margin-top:12px"><button id="ftClose">닫기</button></div></div></div>`)}
 const ftSnd=()=>({smp:n=>{if(muted)return;const c=ac();ftSmp(c,master,n,VS)},reveal:()=>GS.reveal('ft'),ui:()=>SFX.ui(),hint:(t,p)=>{const h=$('ftHint');h.textContent=t;h.classList.toggle('pulse',!!p)}});
 /* grey once today's cookie is opened */
-function ftHome(){const b=$('sFortune');if(b)b.classList.toggle('used',!!ftGet())}
+function ftHome(){const b=$('sFortune');if(b)b.classList.toggle('used',!DEV_UNLOCK&&!!ftGet())} /* developer mode: no daily limit (user 12-22) */
 function ftClose(){$('ftOv').hidden=true;$('ftHost').innerHTML='';ftHome()}
-function openFortune(){const c=ac();SFX.ui();ftWarm(c);const st=$('ftHost'),today=ftGet();$('ftOv').hidden=false;renderGems();
+function openFortune(){const c=ac();SFX.ui();ftWarm(c);const st=$('ftHost'),today=DEV_UNLOCK?null:ftGet();$('ftOv').hidden=false;renderGems();
   if(today){ftAgain(st,today,ftSnd(),ftClose);return}
   ftStage(st,ftSnd(),()=>{if(gems<FT_COST){SFX.wrong();toast(`클로버가 ${FT_COST}개 필요해! 판을 깨면 10개씩 받아`);return null}
     gems-=FT_COST;const f=ftNew();ftSave(f);save();renderGems();ftHome();return f},ftClose,FT_COST)}
