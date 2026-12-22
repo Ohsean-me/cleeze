@@ -22,7 +22,8 @@
 <body>
 <div id="startOv" class="start">
   <div class="sFrames" id="sFrames"><button class="sFr pic" data-k=""></button><button class="sFr pic" data-k=""></button><button class="sFr pic" data-k=""></button><button id="sPhoto" class="sFr t">내 사진<br>도안 만들기</button><button id="sCls" class="sFr t">클래스<br>컬렉션</button><button id="sCol" class="sFr t">사진<br>컬렉션</button></div>
-  <div class="sWin" id="sWin"><div class="sky"><i class="sun"></i><i class="cl c1"></i><i class="cl c2"></i><i class="st"></i><i class="sn"></i></div><i class="mull"></i><i class="cur l"></i><i class="cur r"></i><div class="sFriends" id="sFriends"></div><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="skA1"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.8"/></filter><filter id="skA2"><feTurbulence type="fractalNoise" baseFrequency=".12" numOctaves="2" seed="9"/><feDisplacementMap in="SourceGraphic" scale="2.4"/></filter><filter id="skB"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1.25" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter><pattern id="hatch" width="2.2" height="2.2" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><path d="M0 0v2.2" stroke="#5a4650" stroke-width=".35" opacity=".5"/></pattern></defs></svg><div class="sLogo"><div class="beads" id="sBeads"></div><h1>Cleeze</h1></div></div>
+  <div class="sWinBox" id="sWinBox"><div class="sWin" id="sWin"><div class="sky"><i class="sun"></i><i class="cl c1"></i><i class="cl c2"></i><i class="st"></i><i class="sn"></i></div><i class="mull"></i><i class="cur l"></i><i class="cur r"></i><div class="sLogo"><div class="beads" id="sBeads"></div><h1>Cleeze</h1></div></div><i class="sSill"></i><div class="sFriends" id="sFriends"></div></div>
+  <button id="sSet" class="gear" aria-label="설정"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
   <button id="sPlay" class="pri">시작하기</button>
   <button id="sLv" hidden style="display:none">클래스 고르기</button>
   <button id="sGacha" class="sGa" aria-label="뽑기"><span class="sGaL">뽑기 🍀<span class="gemN">0</span></span><span class="sGaM"><i class="d"><i></i><i></i><i></i><i></i><i></i></i><i class="b"><i class="k"></i></i></span></button>
@@ -40,10 +41,10 @@
     <div class="trayFoot"><span id="trayInfo"></span><button id="bPlus" class="mint">애교로 +칸</button></div>
   </div>
 </div>
-<div id="menuOv" class="ov" hidden>
-  <div class="card done">
-    <h2>Cleeze</h2>
-    <div class="mtabs" role="tablist"><button data-tab="bead" class="on" role="tab">비즈</button><button data-tab="deco" role="tab">꾸미기</button><button data-tab="etc" role="tab">기타</button></div>
+<div id="menuOv" class="ov" hidden style="z-index:45">
+  <div class="card mv">
+    <h2>설정</h2>
+    <div class="mtabs" role="tablist"><button data-tab="bead" class="on" role="tab">비즈</button><button data-tab="snd" role="tab">소리</button><button data-tab="deco" role="tab">꾸미기</button><button data-tab="etc" role="tab">기타</button></div>
     <div class="menuCol" data-pane="bead">
       <div class="picker" id="picker">
         <p class="pkH">비즈 디자인</p>
@@ -68,21 +69,29 @@
       <details class="msec" name="menu"><summary><span>색 완성 소리</span><small id="cur-sndDone"></small></summary><div id="sndDone" class="snds"></div></details>
       </div>
     </div>
+    <div class="menuCol" data-pane="snd" hidden>
+      <div class="mvBox"><button id="bMute" class="muteBtn" aria-pressed="true"><span>소리</span><i class="tgl"><b></b><em>ON</em></i></button></div>
+      <div class="mvBox">
+        <label class="volRow"><span>효과음</span><input id="volS" type="range" min="0" max="100" step="5"><b id="volSv"></b></label>
+        <label class="volRow"><span>버튼음</span><input id="volB" type="range" min="0" max="100" step="5"><b id="volBv"></b></label>
+      </div>
+    </div>
     <div class="menuCol" data-pane="deco" hidden>
-      <details class="msec" name="menu"><summary><span>제자리 비즈 표시</span><small id="cur-placed"></small></summary><div id="placed" class="snds"></div></details>
-      <details class="msec" name="menu"><summary><span>배경 테마</span><small id="cur-themes"></small></summary><div id="themes" class="snds"></div></details>
-      <details class="msec" name="menu"><summary><span>선반 꾸미기</span><small id="cur-shelves"></small></summary><div id="shelves" class="snds"></div></details>       <details class="msec" name="menu"><summary><span>홈 벽지</span><small id="cur-walls"></small></summary><div id="walls" class="snds"></div></details>
-      <details class="msec" name="menu"><summary><span>완성 축하 이펙트</span><small id="cur-effects"></small></summary><div id="effects" class="snds"></div></details>
+      <div class="mvSeg" id="mvSeg"><button data-k="themes" class="on">배경</button><button data-k="shelves">선반</button><button data-k="walls">벽지</button><button data-k="placed">제자리</button><button data-k="effects">이펙트</button></div>
+      <div data-deco="themes"><div id="mvBig"></div><div id="themes" class="snds"></div></div>
+      <div data-deco="shelves" hidden><div id="shelves" class="snds"></div></div>
+      <div data-deco="walls" hidden><div id="walls" class="snds"></div></div>
+      <div data-deco="placed" hidden><div id="placed" class="snds"></div></div>
+      <div data-deco="effects" hidden><div id="effects" class="snds"></div></div>
     </div>
     <div class="menuCol" data-pane="etc" hidden>
-      <button id="bMute" class="muteBtn" aria-pressed="true"><span>소리</span><i class="tgl"><b></b><em>ON</em></i></button>
-      <label class="volRow"><span>효과음</span><input id="volS" type="range" min="0" max="100" step="5"><b id="volSv"></b></label>
-      <label class="volRow"><span>버튼음</span><input id="volB" type="range" min="0" max="100" step="5"><b id="volBv"></b></label>
-      <div class="modeRow"><span>화면</span><button data-m="auto">자동</button><button data-m="light">밝게</button><button data-m="dark">어둡게</button></div>
-      <button id="bFloat" class="muteBtn" aria-pressed="false"><span>집은 비즈 더 띄우기</span><i class="tgl"><b></b><em>OFF</em></i></button>
-      <button id="bCode">저장 코드 (다른 폰으로 옮기기)</button>
+      <div class="mvBox">
+        <div class="modeRow"><span>화면</span><button data-m="auto">자동</button><button data-m="light">밝게</button><button data-m="dark">어둡게</button></div>
+        <button id="bFloat" class="muteBtn" aria-pressed="false"><span>집은 비즈 더 띄우기</span><i class="tgl"><b></b><em>OFF</em></i></button>
+      </div>
+      <div class="mvBox"><button id="bCode" class="mvRow"><span>저장 코드</span><small>다른 폰으로 옮기기</small><b>›</b></button></div>
     </div>
-    <div class="menuCol">
+    <div class="mvFoot">
       <button id="bPhoto" class="pri" hidden style="display:none">사진으로 도안 만들기</button>
       <button id="bInstall" hidden>PC 앱으로 설치</button>
       <button id="menuClose" hidden style="display:none">닫기</button>
@@ -90,7 +99,7 @@
   </div>
 </div>
 <div id="toast" role="status"></div>
-<div id="codeOv" class="ov" hidden>
+<div id="codeOv" class="ov" hidden style="z-index:45">
   <div class="card done codeCard">
     <h2>저장 코드</h2>
     <p class="codeNote">이 코드를 복사해 두면 다른 폰이나 앱을 다시 깔았을 때 클래스, 클로버, 뽑은 것, 설정을 그대로 가져올 수 있어. (하던 판은 처음부터 다시 시작해)</p>
@@ -191,8 +200,10 @@
 <script src="js/sound-special.js"></script>
 <script src="js/draw.js"></script>
 <script src="js/play.js"></script>
+<script src="js/friends.js"></script>
 <script src="js/gacha.js"></script>
 <script src="js/fortune.js"></script>
+<script src="js/menu.js"></script>
 <script src="js/screens.js"></script>
 <script src="js/extras.js"></script>
 <script src="js/boot.js"></script>

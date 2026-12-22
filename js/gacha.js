@@ -16,61 +16,8 @@ const PRIZES=[...STYLES.filter(([k])=>!FREE.has(k)).map(([k,n])=>({k,n,t:'style'
   ...SHELVES.filter(([k])=>k!=='base').map(([k,n,c])=>({k:'sh:'+k,n,c,t:'shelf',w:3,label:'선반 꾸미기'})),
   ...EFFECTS.filter(([k])=>k!=='base').map(([k,n])=>({k:'fx:'+k,n,t:'effect',w:3,label:'완성 축하 이펙트'})),   ...WALLS.filter(([k])=>k!=='base').map(([k,n,c])=>({k:'wl:'+k,n,c,t:'wall',w:3,label:'홈 벽지'})),
   ...SECRETS.map((P,i)=>({k:'sec:'+i,n:P.name,t:'secret',w:1,i,label:'비밀 도안'})).filter(q=>q.i!==GROUP_SEC),
-  ...[['chick','삐약'],['bunny','솜토'],['bear','곰돌콩']].map(([id,n])=>({k:'fr:'+id,n,id,t:'friend',w:1,label:'비즈 친구'}))]; /* animal friends sit on the home window sill (user 12-18) */ // the group photo is never in the capsule: it opens by clearing the whole brainrot set
-/* Cleeze bead friends: original characters, hand-drawn sticker look (same as icons). Outfits follow the home window time. */
-const FC={y:'#ffd65a',o:'#ff9e4a',w:'#fff6f0',pk:'#ff9fc0',br:'#c98a5c',lb:'#f0d2b0',mw:'#fff0f5',pu:'#ffd877',cr:'#b0652f',jl:'#ff8fb8',mt:'#8fe0c8',st:'#ffd04d',ht:'#ff86ad',wg:'#eaf6ff',rd:'#ff6b6b',bl:'#7aa6f0',nv:'#5b6fc4',sw:'#f3d38a',sc:'#ffa94d',kn:'#ff6f7d',gd:'#ffd34d'};
-const FO=(x,y,r)=>`M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`;
-const FE=(x,y,rx,ry)=>`M${x-rx} ${y}a${rx} ${ry} 0 1 0 ${2*rx} 0a${rx} ${ry} 0 1 0 ${-2*rx} 0Z`;
-const FSTAR=(cx,cy,R,r)=>{const P=[];for(let i=0;i<10;i++){const a=(-90+i*36)*Math.PI/180,q=i%2?r:R;P.push([cx+Math.cos(a)*q,cy+Math.sin(a)*q])}const m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],f=v=>v.toFixed(2);let s='';P.forEach((p,i)=>{const a=m(P[(i+9)%10],p),b=m(p,P[(i+1)%10]);s+=(i?'L':'M')+f(a[0])+' '+f(a[1])+'Q'+f(p[0])+' '+f(p[1])+' '+f(b[0])+' '+f(b[1])});return s+'Z'};
-/* each friend: parts behind the face, face centre (fx,fy), head top (top), neck line (neck) */
-const FRIENDS={
-  chick:{n:'삐약',body:[['f','M30 13c-1-4 1-7 3-6-1 2-1 4-1 6Z','y'],['f',FO(30,35,17),'y'],['f','M14 37c-4 0-6 3-4 5 2 1 4 0 5-2Z','y'],['f','M46 37c4 0 6 3 4 5-2 1-4 0-5-2Z','y']],extra:[['f','M27.6 38.6h4.8l-2.4 2.6Z','o']],fx:30,fy:34,top:18,neck:42,w:17},
-  bunny:{n:'솜토',body:[['f','M22 22c-3-9-1-17 3-17s4 9 1 17Z','w'],['f','M38 22c3-9 1-17-3-17s-4 9-1 17Z','w'],['f',FO(30,36,16),'w']],extra:[['q','M23 19c-1.6-5-.6-10 1.6-10s2 5 .6 10Z'],['q','M37 19c1.6-5 .6-10-1.6-10s-2 5-.6 10Z'],['k','M28.8 39.4h2.4l-1.2 1.2Z']],fx:30,fy:35,top:20,neck:43,w:16},
-  bear:{n:'곰돌콩',body:[['f',FO(17.5,22,5.5),'br'],['f',FO(42.5,22,5.5),'br'],['f',FO(30,35,17),'br']],extra:[['q',FO(17.5,22,2.6)],['q',FO(42.5,22,2.6)],['f',FE(30,40.4,5.6,4),'lb'],['k',FE(30,38.8,1.7,1.2)]],fx:30,fy:33,top:18,neck:42,w:17}
-};
-/* outfits by window time: am 아침, day 낮, dusk 노을, night 밤, snow 눈 */
-function outfit(F,t){const x=30,T=F.top,N=F.neck,W=F.w,P=[];
-  if(t==='am'){P.push(['f',`M${x+5} ${T+1}c-3-4-8-4-8-1s5 3 8 1Z`,'pk'],['f',`M${x+5} ${T+1}c3-4 8-4 8-1s-5 3-8 1Z`,'pk'],['f',FO(x+5,T+1,1.8),'ht'])}
-  if(t==='day'){P.push(['f',FE(x,T+2,W*.85,3.2),'sw'],['f',`M${x-8} ${T+2}c0-7 3-9.6 8-9.6s8 2.6 8 9.6Z`,'sw'],['f',`M${x-8} ${T+.4}h16v1.8h-16Z`,'rd'])}
-  if(t==='dusk'){P.push(['f',`M${x-W*.8} ${N-3}h${W*1.6}a2 2 0 0 1 0 4h${-W*1.6}a2 2 0 0 1 0-4Z`,'sc'],['f',`M${x+W*.35} ${N}l2 7 3.4-1-2-6.6Z`,'sc'])}
-  if(t==='night'){P.push(['f',`M${x-9} ${T+3}Q${x-2} ${T-12} ${x+12} ${T-8}L${x+9} ${T+3}Z`,'nv'],['f',`M${x-10} ${T+1.6}h20a1.6 1.6 0 0 1 0 3.2h-20a1.6 1.6 0 0 1 0-3.2Z`,'wg'],['f',FO(x+12.4,T-8,2.4),'wg'])}
-  if(t==='snow'){P.push(['f',`M${x-10} ${T+4}a10 9 0 0 1 20 0Z`,'kn'],['f',`M${x-11} ${T+2.4}h22a1.8 1.8 0 0 1 0 3.6h-22a1.8 1.8 0 0 1 0-3.6Z`,'wg'],['f',FO(x,T-5,2.6),'wg'],['f',`M${x-W*.8} ${N-3}h${W*1.6}a2 2 0 0 1 0 4h${-W*1.6}a2 2 0 0 1 0-4Z`,'kn'],['f',`M${x-W*.3} ${N}l-1.6 7 3.4.6 1-7Z`,'kn'])}
-  return P}
-function face(F,t,stage){const{fx:x,fy:y}=F,P=[];
-  if(t==='night')P.push(['l',`M${x-7.6} ${y}q2 1.8 4 0M${x+3.6} ${y}q2 1.8 4 0`]);else P.push(['k',FO(x-5.6,y,1.7)],['k',FO(x+5.6,y,1.7)],['h',FO(x-5,y-.6,.55)],['h',FO(x+6.2,y-.6,.55)]);
-  P.push(['q',FE(x-9,y+3.6,2.6,1.8)],['q',FE(x+9,y+3.6,2.6,1.8)]);
-  if(F!==FRIENDS.chick&&F!==FRIENDS.bear&&F!==FRIENDS.bunny)P.push(['l',`M${x-1.6} ${y+3.4}q1.6 1.6 3.2 0`]);
-  if(stage>=3)P.push(['f',FSTAR(x+14,y-14,3.6,1.8),'gd']);
-  return P}
-function friendSVG(id,t,stage){const F=FRIENDS[id],DK='#4e3140',P=[...F.body,...F.extra,...face(F,t,stage),...outfit(F,t)];let base='',line='',fill='',det='';
-  for(const[k,d,c,x]of P){const C=c&&FC[c];
-    if(k==='f'){base+=`<path d="${d}"/>`;line+=`<path d="${d}" fill="${DK}" stroke="${DK}" stroke-width="2.8" stroke-linejoin="round"/>`;fill+=`<path d="${d}" fill="${C}"/>`}
-    else if(k==='s'){base+=`<path d="${d}" fill="none" stroke-width="${x+4}"/>`;line+=`<path d="${d}" fill="none" stroke="${DK}" stroke-width="${x+2.6}" stroke-linecap="round"/>`;fill+=`<path d="${d}" fill="none" stroke="${C}" stroke-width="${x}" stroke-linecap="round"/>`}
-    else if(k==='k')det+=`<path d="${d}" fill="${DK}"/>`;
-    else if(k==='l')det+=`<path d="${d}" fill="none" stroke="${DK}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>`;
-    else if(k==='q')det+=`<path d="${d}" fill="#ff7fa6" opacity=".5"/>`;
-    else if(k==='h')det+=`<path d="${d}" fill="#fff" opacity=".9"/>`}
-  /* line and fill are interleaved part by part so later parts (hats, ears) keep their own outline */
-  let lay='';P.forEach(([k,d,c,x])=>{const C=c&&FC[c];if(k==='f')lay+=`<g filter="url(#icwob)"><path d="${d}" fill="${DK}" stroke="${DK}" stroke-width="2.8" stroke-linejoin="round"/></g><path d="${d}" fill="${C}"/>`;else if(k==='s')lay+=`<g filter="url(#icwob)"><path d="${d}" fill="none" stroke="${DK}" stroke-width="${x+2.6}" stroke-linecap="round"/></g><path d="${d}" fill="none" stroke="${C}" stroke-width="${x}" stroke-linecap="round"/>`});
-  const sc=stage===1?.82:stage===2?1:1.08;
-  return`<svg viewBox="0 -6 60 66" class="bf" aria-hidden="true"><g transform="translate(30 60) scale(${sc}) translate(-30 -60)"><g fill="#fff" stroke="#fff" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round" filter="url(#icwob)" style="filter:url(#icwob) drop-shadow(0 1px 1px rgba(90,50,70,.35))">${base}</g>${lay}<g filter="url(#icwob)">${det}</g></g></svg>`}
-/* 비즈 친구 새 그림 후보 (user 12-18: hand-sketch look, little idle moves, tap = 뽀용) */
-const SK={
- A:{n:'A 연필 스케치',d:'연필로 두 번 그은 듯한 선, 연한 색, 아래쪽에 빗금 그림자'},
- B:{n:'B 크레용',d:'몸 색보다 진한 크레용 선, 크레용 결이 보이는 색칠'},
- C:{n:'C 사인펜 낙서',d:'굵은 사인펜 선에 색이 살짝 삐져나간 낙서 느낌'}};
-const dk=(h,t)=>{const n=parseInt(h.slice(1),16),c=[n>>16,n>>8&255,n&255].map(v=>Math.round(v*(1-t)));return`rgb(${c})`};
-function friendSketch(id,t,st){const F=FRIENDS[id],L='#5a4650',fc=face(F,t,2),eyes=t==='night'?[]:fc.slice(0,4),rest=t==='night'?fc:fc.slice(4),P=[...F.body,...F.extra,...outfit(F,t)];
-  const parts=P.filter(p=>p[0]==='f'||p[0]==='s');let g='';
-  const detail=list=>list.map(([k,d])=>k==='k'?`<path d="${d}" fill="${L}"/>`:k==='l'?`<path d="${d}" fill="none" stroke="${L}" stroke-width="1.3" stroke-linecap="round"/>`:k==='q'?`<path d="${d}" fill="#ff7fa6" opacity=".45"/>`:k==='h'?`<path d="${d}" fill="#fff"/>`:'').join('');
-  for(const[k,d,c,x]of P){const C=c&&FC[c];if(k!=='f'&&k!=='s'){continue}
-    const isS=k==='s',fillA=isS?`fill="none" stroke="${C}" stroke-width="${x}" stroke-linecap="round"`:`fill="${C}"`;
-    if(st==='A'){g+=`<path d="${d}" ${isS?fillA:`fill="${C}" opacity=".78"`}/>`+(isS?'':`<path d="${d}" fill="url(#hatch)" opacity=".5" clip-path="none"/>`)+`<g filter="url(#skA1)"><path d="${d}" fill="none" stroke="${L}" stroke-width="1.1" stroke-linejoin="round"/></g><g filter="url(#skA2)"><path d="${d}" fill="none" stroke="${L}" stroke-width=".7" opacity=".7"/></g>`}
-    if(st==='B'){const D=dk(C,.35);g+=`<g filter="url(#skB)"><path d="${d}" ${fillA}/></g><g filter="url(#skA1)"><path d="${d}" fill="none" stroke="${D}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></g>`}
-    if(st==='C'){g+=`<g transform="translate(1.2 1)"><path d="${d}" ${fillA}/></g><g filter="url(#skA1)"><path d="${d}" fill="none" stroke="#3b2a33" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></g>`}}
-  const ex=F.fx,ey=F.fy;
-  return`<svg viewBox="0 -6 60 66" class="fr2 st${st} fr-${id}" aria-hidden="true" data-fr="${id}"><g class="frB">${g}<g filter="url(#skA1)">${detail(rest)}</g><g class="blink" style="transform-origin:${ex}px ${ey}px">${detail(eyes)}</g></g></svg>`}
-const FR_IDS=['chick','bunny','bear'];
+  ...[['chick','삐약'],['bunny','솜토'],['mouse','찍콩']].map(([id,n])=>({k:'fr:'+id,n,id,t:'friend',w:1,label:'비즈 친구'}))]; /* animal friends sit on the home window sill (user 12-18) */ // the group photo is never in the capsule: it opens by clearing the whole brainrot set
+const FR_IDS=FR2.ids; /* drawn in friends.js */
 const COST=40,REFUND=10;
 const left_=()=>PRIZES.filter(q=>!owned.includes(q.k)&&(!q.fam||STYLES.some(([k,,f])=>f===q.fam&&has(k)))); // a special bead's extra sounds only come out once you own that bead (user 12-18) // prizes not collected yet: the capsule only ever gives these
 // developer switch: tap the menu title "Cleeze" 7 times to open (or close) everything. Players see items they haven't won as ???.
@@ -79,7 +26,7 @@ const has=k=>DEV_UNLOCK||FREE.has(k)||owned.includes(k);
 function applyTheme(){const d=document.documentElement.dataset;if(theme==='base')delete d.theme;else d.theme=theme;if(shelf==='base')delete d.shelf;else d.shelf=shelf;if(wall==='base')delete d.wall;else d.wall=wall}
 function renderGems(){document.querySelectorAll('.gemN').forEach(e=>e.textContent=gems);$('gaCost').classList.toggle('no',gems<COST||!left_().length);$('gaGot').textContent=`모은 것 ${PRIZES.filter(p=>owned.includes(p.k)).length} / ${PRIZES.length}`}
 function prizeArt(p){if(p.t==='style'){const c=document.createElement('canvas');c.width=150;c.height=52;const g=c.getContext('2d');[6,12,2].forEach((ci,j)=>g.drawImage(sprite(ci,20,p.k),j*50+1,1));return`<img alt="" src="${c.toDataURL()}" style="width:150px">`}
-  if(p.t==='theme'||p.t==='shelf'||p.t==='wall')return`<i class="gaSw" style="background:${p.c}"></i>`;if(p.t==='secret'){const P=SECRETS[p.i];return`<img alt="" src="${picURL({w:P.w,h:P.h,c:P.cells},140)}" style="width:140px">`}if(p.t==='friend')return`<div class="gaFr">${friendSketch(p.id,skyNow(),'B')}</div>`;if(p.t==='effect')return'<b class="gaNote">✨</b>';return'<b class="gaNote">♪</b>'}
+  if(p.t==='theme'||p.t==='shelf'||p.t==='wall')return`<i class="gaSw" style="background:${p.c}"></i>`;if(p.t==='secret'){const P=SECRETS[p.i];return`<img alt="" src="${picURL({w:P.w,h:P.h,c:P.cells},140)}" style="width:140px">`}if(p.t==='friend')return`<div class="gaFr">${FR2.svg(p.id,skyNow(),true)}</div>`;if(p.t==='effect')return'<b class="gaNote">✨</b>';return'<b class="gaNote">♪</b>'}
 // Capsule machine: crank the knob -> a capsule (colour = rarity) pops out -> tap it 3 times -> it bursts open.
 const TIER={nor:['일반','#ffc4da'],rare:['레어 ✦','#ffcd3c'],sp:['특수 ✦✦','#a77bf0'],leg:['전설 ✦✦✦','#ff7ab6']};
 // grades (user 12-15): 일반 = 젤리·하트·별·꽃 designs, themes, sounds, shelves, effects / 레어 = special beads' extra put sounds /
@@ -153,7 +100,7 @@ $('gaKnob').onclick=()=>{ac();pull()};$('gaCap').onclick=gaTap;$('gaClose').oncl
 $('bHome').onclick=()=>{SFX.ui();showStart()};
 $('sGacha').onclick=()=>{ac();SFX.ui();openGacha()};
 // logo beads: tap to pop 뽁, they stay popped until the start screen opens again
-$('sFriends').onpointerdown=e=>{const f=e.target.closest('.fr2');if(!f)return;ac();f.classList.remove('boing');void f.getBoundingClientRect();f.classList.add('boing');SFX.fr_boing(0)};
+$('sFriends').onpointerdown=e=>{const f=e.target.closest('.f2');if(!f)return;ac();f.classList.remove('hop');void f.getBoundingClientRect();f.classList.add('hop');setTimeout(()=>f.classList.remove('hop'),640);SFX.fr_boing(0)};
 $('sBeads').onpointerdown=e=>{const b=e.target.closest('i');if(!b||b.classList.contains('pop'))return;ac();b.classList.add('pop');SFX.logo_pop(0);
   const box=$('sBeads'),R=box.getBoundingClientRect(),r=b.getBoundingClientRect(),cx=r.left-R.left+r.width/2,cy=r.top-R.top+r.height/2,col=PAL[+b.dataset.c][1];
   for(let k=0;k<8;k++){const a=k/8*Math.PI*2+Math.random()*.4,d=18+Math.random()*16,q=document.createElement('b');q.style.cssText=`left:${cx-3.5}px;top:${cy-3.5}px;--c:${col};--dx:${Math.cos(a)*d|0}px;--dy:${Math.sin(a)*d|0}px`;box.appendChild(q);setTimeout(()=>q.remove(),500)}

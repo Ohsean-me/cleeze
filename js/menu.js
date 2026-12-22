@@ -1,0 +1,50 @@
+/* Cleeze game: js/menu.js. The settings window (user 12-23): four tabs, real pictures for 배경·선반·벽지, reopens where it was closed.
+   Loaded before screens.js, which fills the choices and calls menuDress() / menuBack(). */
+
+/* The pictures are small copies of the screen, drawn with the game's own style rules: the rules for themes, shelves and
+   wallpapers are repeated under .x- names inside a .mvSc box, so a picture can't drift from the real look. */
+function menuRules(){const out=[];for(const sh of document.styleSheets){let R;try{if(!sh.href||!sh.href.includes('game.css'))continue;R=sh.cssRules}catch(e){continue}
+ for(const r of R){if(!r.selectorText)continue;const sel=r.selectorText.split(/,(?![^(]*\))/).map(x=>x.trim());
+  const rootVars=sel.includes(':root')&&r.style.getPropertyValue('--bg'),own=sel.filter(x=>/^html\[data-(theme|shelf|wall)|^\.(start|traySec|tray)(?!\w)/.test(x)).map(x=>x.replace(/^html/,'.mvSc').replace(/#(\w+)/g,'.x-$1').replace(/\.(start|traySec|tray)(?!\w)/g,'.x-$1'));
+  if(rootVars)own.push('.mvSc[data-theme=base]');if(own.length)out.push(own.join(',')+'{'+r.style.cssText+'}')}}
+ const st=document.createElement('style');st.textContent=out.join('\n');document.head.append(st)}
+menuRules();
+let menuPicL=null;const menuPics=()=>menuPicL||(menuPicL=[0,1,2].map(n=>{const P=PICS[n]();return picURL({w:P.w,h:P.h,c:P.cells},110)}));
+const menuSlots=(n,on)=>`<div class="x-tray hole" data-st="${style}" style="--hole:url(${holeURL()});grid-template-columns:repeat(${n>12?12:6},minmax(0,1fr))">${Array.from({length:n},(_,i)=>on[i]===undefined?'<i class="s"></i>':`<i class="s b" style="--img:url(${beadURL(on[i])})"></i>`).join('')}</div>`;
+const MENU_SCENE={
+ themes:k=>`<div class="mvSc" data-theme="${k}"><div class="mvGame"><div class="mvTop"><u></u><b>클래스 1</b><em></em></div><img alt="" src="${menuPics()[0]}"><div class="x-traySec">${menuSlots(12,[6,6,2,2,12])}</div></div></div>`,
+ shelves:k=>`<div class="mvSc" data-shelf="${k}"><div class="x-traySec">${menuSlots(24,[6,6,6,2,2,12,12,12,9,9])}</div></div>`,
+ walls:k=>`<div class="mvSc"${k==='base'?'':` data-wall="${k}"`}><div class="x-start"><div class="x-sFrames">${menuPics().map(p=>`<span class="sFr pic"><img alt="" src="${p}"></span>`).join('')}</div></div></div>`};
+const menuThumb=(id,k)=>`<span class="mvTh mvTh-${id}">${k?MENU_SCENE[id](k):'<q>?</q>'}</span>`;
+/* small drawing for each finish effect */
+const MENU_FX={base:'<circle cx="7" cy="8" r="4" fill="#ff9cc0"/><circle cx="19" cy="6" r="3" fill="#ffd84d"/><circle cx="29" cy="11" r="4.500" fill="#8fd8ff"/><circle cx="14" cy="18" r="4.500" fill="#d6ef84"/><circle cx="25" cy="22" r="3" fill="#c9a6ff"/>',
+ hearts:'<path d="M12 20C4 14 4 6 9 6q3 0 3 3 0-3 3-3c5 0 5 8-3 14z" fill="#ff8fb5"/><path d="M27 26c-6-4-6-10-2-10q2 0 2 2 0-2 2-2c4 0 4 6-2 10z" fill="#ffc0d6"/>',
+ stars:'<path d="m22 5 2.500 5.500 6 .6-4.500 4 1.300 6L22 18l-5.300 3.100 1.300-6-4.500-4 6-.6z" fill="#ffd84d"/><path d="M13 17 4 25M16 22l-6 5" stroke="#ffe99a" stroke-width="2" stroke-linecap="round"/>',
+ bubbles:'<g fill="rgba(190,232,255,.35)" stroke="#bfe8ff" stroke-width="1.600"><circle cx="12" cy="17" r="8"/><circle cx="26" cy="9" r="5"/><circle cx="26" cy="23" r="3.500"/></g>',
+ petals:'<g fill="#ffc0d6"><path d="M6 14c2-7 8-8 10-7 0 5-4 9-10 7z"/><path d="M18 24c0-6 6-9 10-8 0 5-4 10-10 8z"/><path d="M24 9c1-4 4-5 7-4 0 3-3 6-7 4z"/></g>'};
+/* each kind of thing gets its own way of choosing:
+   배경 = big screen + paint dots, 선반 = shelves stacked full width, 벽지 = rooms you swipe through, 제자리 = pictures to compare, 이펙트 = tap to play */
+function menuDress(){if($('menuOv').hidden)return; /* only needed while it's open; menuBack() dresses it on opening */
+ const each=(id,fn)=>$(id).querySelectorAll('button').forEach(b=>{if(b._d)return;b._d=1;fn(b,b.dataset.k,b.querySelector('i'))});
+ each('themes',(b,k)=>{b.setAttribute('aria-label',k?b.textContent:'아직 못 뽑은 배경');b.innerHTML=k?`<i style="background:${THEMES.find(x=>x[0]===k)[2]}"></i>`:'<i class="q">?</i>'});
+ ['shelves','walls'].forEach(id=>each(id,(b,k,i)=>{if(i)i.remove();b.insertAdjacentHTML('afterbegin',menuThumb(id,k))}));
+ each('effects',(b,k)=>b.insertAdjacentHTML('afterbegin',k?`<svg viewBox="0 0 35 30" aria-hidden="true">${MENU_FX[k]||''}</svg>`:'<q>?</q>'));
+ const big=$('mvBig'),key=theme+'|'+style;if(big._k!==key){big._k=key;big.innerHTML=menuThumb('themes',theme)+`<b>${THEMES.find(x=>x[0]===theme)[1]}</b>`}
+ menuMid()}
+function menuMid(){const w=$('walls'),b=w.querySelector('.on');if(b&&b.offsetParent)w.scrollLeft=b.offsetLeft-(w.clientWidth-b.offsetWidth)/2}
+
+/* where the window was: tab, 꾸미기 part, and how far each page was scrolled */
+const MPKEY='cleeze.menu',menuPos={tab:'bead',deco:'themes',y:{},...(()=>{try{return JSON.parse(localStorage.getItem(MPKEY))||{}}catch(e){return{}}})()};
+const menuSave=()=>{try{localStorage.setItem(MPKEY,JSON.stringify(menuPos))}catch(e){}};
+const menuPage=()=>menuPos.tab+(menuPos.tab==='deco'?'/'+menuPos.deco:'');
+function menuShow(){
+ if(!document.querySelector(`[data-pane="${menuPos.tab}"]`))menuPos.tab='bead';if(!document.querySelector(`[data-deco="${menuPos.deco}"]`))menuPos.deco='themes';
+ document.querySelectorAll('.mtabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===menuPos.tab));
+ document.querySelectorAll('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==menuPos.tab);
+ document.querySelectorAll('#mvSeg button').forEach(b=>b.classList.toggle('on',b.dataset.k===menuPos.deco));
+ document.querySelectorAll('[data-deco]').forEach(p=>p.hidden=p.dataset.deco!==menuPos.deco);
+ document.querySelector(`[data-pane="${menuPos.tab}"]`).scrollTop=menuPos.y[menuPage()]||0;menuMid()}
+function menuBack(){menuDress();menuShow()}
+document.querySelectorAll('.mtabs button').forEach(b=>b.onclick=()=>{SFX.ui();menuPos.tab=b.dataset.tab;menuShow();menuSave()});
+document.querySelectorAll('#mvSeg button').forEach(b=>b.onclick=()=>{SFX.ui();menuPos.deco=b.dataset.k;menuShow();menuSave()});
+{let t=0;document.querySelectorAll('[data-pane]').forEach(p=>p.addEventListener('scroll',()=>{if(p.hidden||$('menuOv').hidden||p.dataset.pane!==menuPos.tab)return;menuPos.y[menuPage()]=Math.round(p.scrollTop);clearTimeout(t);t=setTimeout(menuSave,200)},{passive:true}))}

@@ -40,9 +40,6 @@ canvas#cv{display:block;border-radius:0;cursor:pointer}
 .card{touch-action:pan-y}
 .menuCol{display:grid;gap:8px}
 .menuCol+.menuCol{margin-top:8px}
-.mtabs{display:flex;gap:6px;justify-content:center;margin:0 0 10px}
-.mtabs button{flex:1;max-width:160px}
-.mtabs button.on{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
 .styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;align-content:start;flex:none}
 .styles button{height:78px;min-height:0;align-content:center;padding:8px 4px;border-radius:16px;display:grid;gap:4px;justify-items:center;font-size:14px}
 .xBtn{position:sticky;top:0;float:right;z-index:3;width:40px;height:40px;min-width:0;min-height:0;padding:0;margin:-4px -4px 0 0;border-radius:50%;font-size:18px;line-height:1;display:grid;place-items:center}
@@ -208,7 +205,6 @@ html[data-theme=night]{--bg:#1d1838;--panel:#2c2550;--ink:#fdf2ff;--soft:#b9a9e0
 .volRow input{flex:1;accent-color:var(--acc);height:28px}
 .pkVol{margin:2px 44px 0;padding:0 4px;gap:6px;font-size:12px;border:0;background:none;border-radius:0}.pkVol span{min-width:0;font:12px "Gowun Dodum",sans-serif;color:var(--soft)}.pkVol input{height:16px}.pkVol b{min-width:34px;font-size:11px}
 /* slim menu (user 12-17): the bead tab fits on one screen without scrolling */
-#menuOv .card{padding:14px 14px 16px}#menuOv h2{margin:0 0 8px;font-size:30px;line-height:1.1}#menuOv .mtabs{margin-bottom:8px}#menuOv .mtabs button{min-height:40px;font-size:16px}
 #picker{padding:10px 10px}#picker .pkH{margin:8px 4px 3px;font-size:13px}#picker .pkH:first-child{margin-top:0}#picker .pkVal{min-height:38px;font-size:16px}#picker .pkA{min-height:38px}
 #picker .pkBox{padding:6px}#picker .pkName{margin-top:4px}#picker .pkBtns{margin-top:10px}#picker .pkBtns button{min-height:44px}#picker .pkTg{margin-bottom:4px;font-size:13px}
 .muteBtn{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px}
@@ -309,19 +305,18 @@ html[data-shelf=gingham] .traySec{background:#fff}html[data-shelf=gingham] .tray
 .sWin.dusk .sky{background:linear-gradient(#c48cff,#ff9a7a 70%,#ffc58a)}.sWin.dusk .sun{left:70%;top:62%;background:#ff7a59;box-shadow:0 0 18px #ff9a7a}.sWin.dusk .cl{background:#ffd0e0}
 .sWin.night .sky{background:linear-gradient(#1d1838,#3a3a7a)}.sWin.night .sun{left:74%;top:10%;width:26px;height:26px;background:transparent;box-shadow:-8px 5px 0 0 #fff3b0}.sWin.night .st{opacity:1}.sWin.night .cl{opacity:.15}
 .sWin.snow .sky{background:linear-gradient(#9fb2cc,#dfe7f2)}.sWin.snow .sun{opacity:0}.sWin.snow .sn{opacity:1}.sWin.snow .cl{background:#eef2f8}
-.sFriends .fr2{width:min(46px,11vw,6.4vh);height:auto;margin-bottom:-2px;pointer-events:auto;cursor:pointer;overflow:visible;-webkit-tap-highlight-color:transparent}.gaFr .fr2{width:130px;overflow:visible}
-.fr2 .frB{transform-origin:30px 58px}.fr2 .blink{animation:frBlink 4.2s infinite}.fr2:nth-child(2) .blink{animation-delay:-1.3s}.fr2:nth-child(3) .blink{animation-delay:-2.6s}
-.fr-chick .frB{animation:frChick 1.8s ease-in-out infinite}.fr-bunny .frB{animation:frBunny 2.2s cubic-bezier(.3,1.4,.5,1) infinite}.fr-bear .frB{animation:frBear 3.4s ease-in-out infinite}
-.fr-chick.boing .frB{animation:frChickT .6s ease-out}.fr-bunny.boing .frB{animation:frBunnyT .7s cubic-bezier(.3,1.5,.5,1)}.fr-bear.boing .frB{animation:frBearT .7s ease-in-out}
-@keyframes frBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
-@keyframes frChick{0%,60%,100%{transform:translateY(0) rotate(0)}68%{transform:translateY(-3px) rotate(-6deg)}76%{transform:translateY(0) rotate(0)}84%{transform:translateY(-2px) rotate(6deg)}92%{transform:translateY(0)}}
-@keyframes frBunny{0%,55%,100%{transform:translateY(0) scale(1,1)}62%{transform:translateY(0) scale(1.08,.9)}75%{transform:translateY(-5px) scale(.94,1.08)}88%{transform:translateY(0) scale(1.04,.96)}}
-@keyframes frBear{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) scale(1.02,.98)}}
-@keyframes frChickT{0%{transform:translateY(0)}20%{transform:translateY(-7px) rotate(-10deg)}40%{transform:translateY(0) scale(1.1,.9)}60%{transform:translateY(-5px) rotate(10deg)}80%{transform:translateY(0) scale(1.06,.94)}100%{transform:none}}
-@keyframes frBunnyT{0%{transform:scale(1,1)}20%{transform:scale(1.2,.78)}50%{transform:translateY(-12px) scale(.86,1.16)}75%{transform:translateY(0) scale(1.1,.9)}100%{transform:none}}
-@keyframes frBearT{0%{transform:scale(1,1)}20%{transform:scale(1.16,.84)}40%{transform:rotate(-8deg) scale(.95,1.05)}60%{transform:rotate(8deg)}80%{transform:rotate(-3deg) scale(1.03,.97)}100%{transform:none}} /* each friend moves its own way, tap = 뽀용 (user 12-18) */
-.sFriends{position:absolute;left:15%;right:15%;bottom:0;z-index:3;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}.sFriends .bf{width:min(46px,11vw,6.4vh);height:auto;margin-bottom:-2px}
-.gaFr .bf{width:130px;height:auto}
+/* bead friends (user 12-23): plush dolls sitting on a sill in front of the window. The window grows and the logo moves up only once a friend is there */
+.sWinBox{position:relative}.sSill{display:none}
+.sWinBox.hasFr{padding-bottom:16px}.hasFr .sWin{height:min(214px,28vh);align-items:flex-start}.hasFr .sLogo{margin-top:min(34px,4.4vh)}
+.hasFr .sSill{display:block;position:absolute;left:-2px;right:-2px;bottom:4px;height:16px;border-radius:7px;background:#fff;box-shadow:0 4px 0 #c9d6e0}
+.sFriends{position:absolute;left:14%;right:14%;bottom:15px;z-index:3;display:flex;justify-content:space-around;align-items:flex-end;pointer-events:none}
+.f2{overflow:visible;-webkit-tap-highlight-color:transparent}.sFriends .f2{width:min(68px,17vw,8.6vh);height:auto;pointer-events:auto;cursor:pointer}.gaFr .f2{width:130px;height:auto}
+.f2b{transform-origin:60px 132px;animation:f2br 2.8s ease-in-out infinite}.f2-bunny .f2b{animation-delay:-.9s}.f2-mouse .f2b{animation-delay:-1.8s;animation-duration:3.4s}
+.f2e{animation:f2bl 4.4s infinite}.f2-bunny .f2e{animation-delay:-1.4s}.f2-mouse .f2e{animation-delay:-2.7s}
+.f2.hop .f2b{animation:f2hop .62s cubic-bezier(.3,1.3,.5,1)}
+@keyframes f2br{0%,100%{transform:scale(1)}50%{transform:scale(1.018,.978)}}
+@keyframes f2bl{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes f2hop{0%{transform:scale(1)}18%{transform:scale(1.12,.84)}48%{transform:translateY(-20px) scale(.94,1.08)}76%{transform:scale(1.07,.92)}100%{transform:scale(1)}}
 .sLogo{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center}
 .sWin h1{font-size:min(66px,15vw,8vh);margin:4px 0 0;text-shadow:0 5px 0 var(--logoSh),0 0 12px #fff,0 0 22px #fff}
 .sWin .beads i{width:min(30px,7vw,4vh)!important;height:min(30px,7vw,4vh)!important}
@@ -346,7 +341,7 @@ html[data-shelf=gingham] .traySec{background:#fff}html[data-shelf=gingham] .tray
 @keyframes tsh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .fly{position:fixed;left:0;top:0;border-radius:50%;z-index:15;pointer-events:none;background:var(--img) center/112% no-repeat;transition:transform .32s cubic-bezier(.4,.1,.3,1)}
 .ic{width:1.4em;height:1.4em;vertical-align:-.32em;vertical-align:calc(.5cap - .7em);display:inline-block;flex:none;overflow:visible} /* sticker edge + wobble filter reach past the box: don't clip them (user 12-21) */ /* icon centre on the middle of digits/capitals, whatever font the phone uses (user 12-18) */
-#toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-160%) scale(.8);background:var(--panel);color:var(--ink);box-shadow:0 3px 0 var(--line),0 6px 14px rgba(0,0,0,.18);padding:10px 18px;border-radius:999px;font-family:Jua,sans-serif;font-size:17px;transition:transform .5s cubic-bezier(.34,1.8,.5,1);z-index:30;max-width:92vw;text-align:center}
+#toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-160%) scale(.8);background:var(--panel);color:var(--ink);box-shadow:0 3px 0 var(--line),0 6px 14px rgba(0,0,0,.18);padding:10px 18px;border-radius:999px;font-family:Jua,sans-serif;font-size:17px;transition:transform .5s cubic-bezier(.34,1.8,.5,1);z-index:90;max-width:92vw;text-align:center}
 #toast{left:0;top:62px;transform:translateX(calc(-100% - 30px));visibility:hidden;border-radius:0 999px 999px 0;padding:10px 20px 10px 16px;text-align:left;max-width:calc(100vw - 30px);transition:transform .5s cubic-bezier(.34,1.45,.5,1),visibility 0s .5s}
 #toast.show{transform:translateX(0);visibility:visible;transition:transform .5s cubic-bezier(.34,1.45,.5,1),visibility 0s}
 html.native #toast{top:calc(max(env(safe-area-inset-top),28px) + 68px)} /* slides in from the left, below the top bar */
@@ -419,3 +414,93 @@ html[data-wall=tile] #sPlay{background:#34506a;color:#d6ef84;border-color:#34506
 .ftStage{position:relative;width:300px;height:330px;margin:8px auto 0}
 #ftHost{position:absolute;inset:0}
 #ftOv .card{width:min(560px,100%)}
+
+/* fortune cookie (js/fortune.js) */
+.ftHost{position:absolute;inset:0}
+.ftObj{position:absolute;left:150px;top:140px;width:190px;margin:-85px 0 0 -95px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.ftObj svg{display:block;width:100%;height:auto;overflow:visible}
+.ftObj.bob .ftIn{animation:ftBob 1.1s ease-in-out infinite}
+.ftObj.wig .ftIn{animation:ftWig .32s}
+.ftIn{transform-origin:50% 70%}
+.ftTag{position:absolute;left:150px;top:8px;font-family:Jua,sans-serif;font-size:15px;line-height:1;white-space:nowrap;background:#fff;color:#5a4030;border:2px solid #ffd36b;border-radius:99px;padding:4px 10px;box-shadow:0 2px 0 rgba(0,0,0,.12);pointer-events:none;animation:ftTagF 2.2s ease-in-out infinite}
+.ftHalf{position:absolute;left:150px;top:140px;width:190px;margin:-85px 0 0 -95px;pointer-events:none}.ftHalf svg{display:block;width:100%;height:auto;overflow:visible}
+.ftCrumb{position:absolute;border-radius:40% 55% 45% 50%;pointer-events:none}
+.ftPaper{position:absolute;left:150px;top:104px;translate:-50% -50%;rotate:-1.2deg;width:232px;overflow:hidden;padding:12px 16px;box-sizing:border-box;border-radius:1px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='90'%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .06' numOctaves='4' seed='8'/%3E%3CfeDiffuseLighting surfaceScale='3.2' lighting-color='%23fff'%3E%3CfeDistantLight azimuth='225' elevation='48'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .33 0 0 0 0 .24 -.9 0 0 0 .78'/%3E%3C/filter%3E%3Crect width='240' height='90' filter='url(%23c)'/%3E%3C/svg%3E") center/cover,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .45 0 0 0 0 .35 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='120' height='60' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(90deg,rgba(120,90,60,.08) 0,transparent 5%,transparent 31.5%,rgba(120,90,60,.1) 33%,rgba(255,255,255,.7) 33.6%,transparent 35.5%,transparent 64.5%,rgba(120,90,60,.1) 66%,rgba(255,255,255,.7) 66.6%,transparent 68.5%,transparent 95%,rgba(120,90,60,.08)),linear-gradient(rgba(255,255,255,.5),transparent 40%,rgba(120,90,60,.06)),#fbf7ee;box-shadow:0 1px 1px rgba(0,0,0,.12),0 4px 8px rgba(0,0,0,.18);text-align:center;z-index:2}
+.ftPaper small{display:block;font-family:"IBM Plex Sans KR","Gowun Dodum",sans-serif;font-weight:500;font-size:11px;letter-spacing:.5px;color:#c0392b;opacity:.8;white-space:nowrap}
+.ftPaper p{margin:3px 0 0;font-family:"IBM Plex Sans KR","Gowun Dodum",sans-serif;font-weight:500;font-size:16px;line-height:1.45;word-break:keep-all;color:#b0302a}
+.ftInfo{position:absolute;left:150px;top:172px;translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:8px;width:260px}
+.ftInfo .ftLuck{font-size:20px;letter-spacing:2px;line-height:1}.ftInfo .ftLuck .off{opacity:.22;filter:grayscale(1)}
+.ftInfo .ftCol{display:flex;align-items:center;gap:8px;font-family:Jua,sans-serif;font-size:15px;padding:4px 12px 4px 6px;border-radius:99px;background:#fff1d0;color:#5a4030}
+.ftInfo .ftCol b{font-weight:400;color:#c0873a}
+.ftInfo .ftBd{width:26px;height:26px;border-radius:50%;display:block}
+.ftRays{position:absolute;left:150px;top:104px;width:440px;height:440px;margin:-220px;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(255,226,150,.55),rgba(255,214,107,.18) 55%,transparent)}
+.ftIc{display:block;width:100%;height:auto;overflow:visible}
+@keyframes ftWig{0%,100%{rotate:0deg}25%{rotate:-8deg}75%{rotate:8deg}}
+@keyframes ftBob{0%,100%{translate:0 0}50%{translate:0 -7px}}
+@keyframes ftTagF{0%,100%{translate:-50% 0}50%{translate:-50% -5px}}
+/* home: settings gear, in the same spot as the gear on the board; the frames start below it (user 12-23) */
+.start{--gearTop:8px;padding-top:max(calc(var(--gearTop) + 52px),env(safe-area-inset-top))}
+html.native .start{--gearTop:calc(max(env(safe-area-inset-top),28px) + 14px)}
+.start #sSet{position:absolute;top:var(--gearTop);left:max(12px,calc(50% - 298px));z-index:4;width:44px;height:44px;min-width:0;min-height:0;padding:0}
+@media(max-width:400px){.start #sSet{width:40px;height:40px}}
+
+/* ---------- settings window (user 12-23): four tabs, the window keeps one size, pages scroll inside it (js/menu.js) ---------- */
+#menuOv .mv{display:flex;flex-direction:column;height:min(560px,88vh);padding:16px;position:relative;overflow:hidden;text-align:left}
+#menuOv .mv h2{font-size:24px;line-height:40px;margin:0 0 12px;text-align:center;color:var(--ink);animation:none}
+.mtabs{flex:none;display:flex;background:var(--slot);border-radius:16px;padding:4px;margin-bottom:12px}
+#menuOv .mtabs button{flex:1;min-height:44px;padding:0;border:0;border-radius:13px;background:none;box-shadow:none;font-size:17px;color:var(--soft)}#menuOv .mtabs button.on{background:var(--acc);color:var(--accInk)}
+.mv [data-pane]{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;overflow-y:auto;margin:0 -6px;padding:0 6px 4px;scrollbar-width:none}.mv [data-pane][hidden]{display:none}.mv [data-pane]>*{flex-shrink:0}
+.mvFoot{flex:none;display:grid}.mvFoot button:not([hidden]){margin-top:10px}
+.mvBox{background:var(--slot);border-radius:18px;padding:4px 14px}
+.mvBox>*+*{border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent)!important}
+.mv .muteBtn,.mvBox .volRow,.mv .modeRow{width:100%;min-height:52px;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;font:16px Jua,sans-serif;opacity:1;gap:12px;color:var(--ink)}
+.mvBox .volRow span{min-width:56px;font:16px Jua,sans-serif;color:var(--ink)}.mvBox .volRow b{min-width:42px;font-size:13px}.mvBox .volRow input{height:28px}
+.mv .modeRow{gap:4px}.mv .modeRow span{font-size:16px}.mv .modeRow button{border:0;background:none;min-height:36px;padding:0 12px;color:var(--soft)}.mv .modeRow button.on{background:var(--acc);color:var(--accInk)}
+.mv .tgl{width:52px;height:30px;flex:none}.mv .tgl em{display:none}.mv .muteBtn[aria-pressed=true] .tgl b{left:25px}
+.mv .muteBtn:not([aria-pressed=true]) .tgl{background:color-mix(in srgb,var(--ink) 28%,transparent)}
+.mv .mvRow{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--ink);font-size:16px;text-align:left}
+.mvRow small{margin-left:auto;font:14px "Gowun Dodum",sans-serif;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mvRow span{flex:none}.mvRow b{font-weight:400;font-size:22px;color:var(--soft);flex:none;padding-bottom:3px}
+/* bead tab: the design large, then one line per sound with its own volume under it (user: keep the sounds here) */
+.mv #picker{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 6px;background:none;padding:0;border-radius:0}
+.mv #picker .pkH{margin:0 0 0 4px;font-size:16px;color:var(--ink)}.mv #picker>.pkH:first-child{display:none}
+.mv #picker .pkTg{grid-column:1/-1;grid-row:2;margin:6px 0 0}
+.mv #picker .pkRow{gap:0}.mv #picker .pkTg+.pkRow{grid-column:1/-1;grid-row:1;background:var(--slot);border-radius:18px;padding:8px 4px}
+.mv #picker .pkBox{background:none;padding:0}.mv #picker .pkName{margin-top:6px}.mv #picker .pkVal{background:none;min-height:40px;padding:0}.mv #picker .pkA{color:var(--ink);background:none;box-shadow:none}
+.mv #picker .pkVol{grid-column:2;margin:-4px 36px 6px;padding:0}.mv #picker .pkBtns{grid-column:1/-1;margin-top:6px}
+.mv #picker .pkTg+.pkRow{margin-bottom:6px}
+/* 꾸미기: parts along the top, each with its own way of choosing */
+.mvSeg{position:sticky;top:0;z-index:3;display:flex;background:var(--panel);border-bottom:1px solid var(--line)}
+#menuOv .mvSeg button{flex:1;min-height:44px;padding:0;border:0;border-radius:0;background:none;font-size:15px;color:var(--soft);border-bottom:3px solid transparent}#menuOv .mvSeg button.on{color:var(--ink);border-bottom-color:var(--acc)}
+[data-deco] .snds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+[data-deco] .snds button{min-height:52px;border:0;border-radius:16px;background:var(--slot);font-size:15px;padding:4px 8px;line-height:1.2}
+[data-deco] .snds button.on{background:var(--acc);color:var(--accInk)}[data-deco] .snds button.lk{opacity:.5}
+/* 배경: the screen itself, big, and paint dots to try */
+#mvBig{padding-top:4px}#mvBig{display:grid;justify-items:center;gap:8px;font:18px Jua,sans-serif}#mvBig b{font-weight:400}#mvBig .mvTh{width:min(100%,280px,38vh);border-radius:20px;box-shadow:0 0 0 3px var(--line)}
+[data-deco=themes] #themes{margin-top:14px;grid-template-columns:repeat(7,minmax(0,44px));justify-content:center;gap:0}
+[data-deco=themes] #themes button{width:100%;min-height:0;height:auto;aspect-ratio:1;padding:4px;border-radius:50%;background:none;border:3px solid transparent}[data-deco=themes] #themes button.on{border-color:var(--acc);background:none}
+[data-deco=themes] #themes i{display:grid;place-items:center;width:100%;height:100%;margin:0;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35);font:16px Jua,sans-serif}[data-deco=themes] #themes i.q{background:var(--holeC);color:var(--soft)}
+/* 선반: a rack of shelves, one under another */
+[data-deco=shelves] #shelves{grid-template-columns:minmax(0,1fr);gap:10px}
+[data-deco=shelves] #shelves button{display:block;min-height:0;padding:0 0 6px;overflow:hidden;font-size:16px}[data-deco=shelves] #shelves .mvTh{border-radius:0;margin-bottom:6px}
+[data-deco=shelves] #shelves .lk{padding:0}[data-deco=shelves] #shelves .lk .mvTh{aspect-ratio:auto;height:40px;margin:0}[data-deco=shelves] #shelves .lk{font-size:0}
+/* 벽지: rooms side by side, swipe to look around */
+[data-deco=walls] #walls{position:relative;scroll-padding:0;display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -10px;padding:6px calc(50% - 115px) 8px;scrollbar-width:none;touch-action:pan-x pan-y}
+[data-deco=walls] #walls button{flex:none;width:230px;scroll-snap-align:center;display:flex;flex-direction:column;gap:8px;padding:8px 8px 12px;border-radius:22px;font-size:17px}[data-deco=walls] #walls .mvTh{border-radius:16px}[data-deco=walls] #walls .lk{font-size:0;padding-bottom:8px}[data-deco=walls] #walls .lk .mvTh{flex:1;aspect-ratio:auto}
+/* 제자리 비즈: three pictures to compare, one per line */
+[data-deco=placed] #placed{grid-template-columns:minmax(0,1fr);gap:10px}[data-deco=placed] #placed .plB{flex-direction:row;gap:14px;min-height:84px;padding:12px 14px!important;font-size:16px!important;background:var(--slot)!important;text-align:left}
+[data-deco=placed] #placed .plB.on{background:var(--acc)!important;color:var(--accInk)!important;font-weight:400}#menuOv [data-deco=placed] #placed .plB img{width:150px;margin:0;border:0;border-radius:12px;flex:none}
+/* 완성 이펙트: tap to play it */
+[data-deco=effects] #effects button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:116px}[data-deco=effects] #effects svg{width:64px;height:55px}[data-deco=effects] #effects .lk{font-size:0}[data-deco=effects] #effects q{quotes:none;font:28px Jua,sans-serif}
+/* small pictures of the real screen, used by 배경·선반·벽지 */
+.mvTh{position:relative;display:block;width:100%;overflow:hidden;border-radius:12px;pointer-events:none;container-type:inline-size;background:var(--bg)}
+.mvTh-themes{aspect-ratio:1/.95}.mvTh-shelves{aspect-ratio:3.6/1}.mvTh-walls{aspect-ratio:1/1.3}
+[data-deco] .lk .mvTh{background:var(--holeC)}.mvTh q{quotes:none;position:absolute;inset:0;display:grid;place-items:center;font-size:26px;color:var(--soft)}
+.mvSc{position:absolute;left:0;top:0;width:240px;height:228px;transform-origin:0 0;transform:scale(tan(atan2(100cqw,240px)));text-align:center;color:var(--ink)}
+.mvSc *{animation:none!important;transition:none!important}
+.mvTh-shelves .mvSc{width:360px;height:100px;transform:scale(tan(atan2(100cqw,360px)));display:grid;align-items:center;padding:0 12px}.mvTh-walls .mvSc{width:300px;height:390px;transform:scale(tan(atan2(100cqw,300px)))}
+.mvGame{height:100%;background:var(--bg);display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 12px}
+.mvTop{width:100%;display:flex;align-items:center;gap:8px;font:17px Jua,sans-serif}.mvTop u,.mvTop em{width:26px;height:26px;border-radius:9px;background:var(--panel);border:2px solid var(--line)}.mvTop em{margin-left:auto;width:44px;border-radius:99px}.mvTop b{font-weight:400;white-space:nowrap}
+#menuOv .mvGame>img{height:92px;width:auto;margin:0;border-radius:0;image-rendering:auto}.mvSc .x-traySec{width:100%;margin:0}
+.mvSc .x-start{position:absolute;inset:0;z-index:0;padding:44px 20px 0;justify-content:flex-start;gap:34px}
+.mvSc .x-sFrames{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;position:relative}.mvSc .sFr img{margin:0;border-radius:0}
+.mv #picker .pkVal,.mvBox .modeRow button,[data-deco=themes] #themes button{box-shadow:none!important} /* keyboard theme adds a key shadow to every button */
