@@ -140,7 +140,7 @@ function ftStage(host,snd,pay,onClose,cost){host.innerHTML='';host.classList.add
       H('이제 가운데를 톡! ●○○',false);return}
     if(taps===2){snd.smp(FT_S.crack);const SS=FT_SHAPES[FT_SHAPE];{o.querySelector('.ck').innerHTML=ftLayers(SS.crack,FT_LK[FT_LOOK])+(SS.crackLine?`<path d="${SS.crackLine}" fill="none" stroke="#5a2e10" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="${SS.crackLine}" fill="none" stroke="#ffe2b0" stroke-width=".5" stroke-linecap="round" stroke-linejoin="round" transform="translate(.6 .4)" opacity=".6"/>`:'')}ftCrumbs(host,150,96,8,L.crumb);H('한 번 더 톡! 쪼개보자 ●●○',false);return}
     busy=true;snd.smp(FT_S.split);o.remove();ftCrumbs(host,150,118,18,L.crumb);
-    ftOpened(host,f,snd,onClose,true);setTimeout(()=>{snd.reveal&&snd.reveal();H('포춘쿠키 도착!',false)},620)}}
+    ftOpened(host,f,snd,onClose,true);setTimeout(()=>{snd.reveal&&snd.reveal()},250);setTimeout(()=>H('포춘쿠키 도착!',false),620)}} /* paper sound sooner (user 12-23) */
 /* today's fortune again: the opened cookie, no animation */
 function ftAgain(host,f,snd,onClose){host.innerHTML='';host.classList.add('ftHost');ftOpened(host,f,snd,onClose,false);snd.hint&&snd.hint('',false)}
 
