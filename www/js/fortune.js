@@ -149,7 +149,7 @@ function ftOpened(host,f,snd,onClose,anim){const d=new Date();
   const SS=FT_SHAPES[FT_SHAPE];const halves=[-1,1].map(s=>{const h=document.createElement('div');h.className='ftHalf';const id='h'+(++ftN);
     const inner=SS.left?ftLayers(s<0?SS.left:SS.right,FT_LK[FT_LOOK]):`<g clip-path="url(#${id})">${ftCookie(FT_LOOK)}</g>`;
     h.innerHTML=`<svg viewBox="0 -8 120 108"><defs><clipPath id="${id}"><path d="${s<0?'M0 0H60L'+FT_ZIG+' 60 90H0Z':'M120 0H60L'+FT_ZIG+' 60 90H120Z'}"/></clipPath></defs><g transform="translate(14 24) scale(.77)">${inner}</g></svg>`;host.append(h);return[h,s]});
-  const p=document.createElement('div');p.className='ftPaper';p.innerHTML=`<small>${d.getMonth()+1}월 ${d.getDate()}일 · 오늘의 운세</small><p>${FT_MSG[f.m]}</p>`;host.append(p);
+  const p=document.createElement('div');p.className='ftPaper';p.innerHTML=`<small>${d.getMonth()+1}월 ${d.getDate()}일 · 포춘쿠키</small><p>${FT_MSG[f.m]}</p>`;host.append(p);
   const inf=document.createElement('div');inf.className='ftInfo';inf.innerHTML=ftInfoHTML(f);host.append(inf);
   inf.querySelector('.ftOk').onclick=e=>{e.stopPropagation();snd.ui&&snd.ui();onClose&&onClose()};
   const end=s=>`translate(${s*124}px,-34px) rotate(${s*24}deg) scale(.62)`;
@@ -176,14 +176,14 @@ function ftStage(host,snd,pay,onClose,cost){ftCss();host.innerHTML='';host.class
       H('이제 가운데를 톡! ●○○',false);return}
     if(taps===2){snd.smp(FT_S.crack);const SS=FT_SHAPES[FT_SHAPE];if(SS.crack){o.querySelector('.ck').innerHTML=ftLayers(SS.crack,FT_LK[FT_LOOK])+(SS.crackLine?`<path d="${SS.crackLine}" fill="none" stroke="#5a2e10" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="${SS.crackLine}" fill="none" stroke="#ffe2b0" stroke-width=".5" stroke-linecap="round" stroke-linejoin="round" transform="translate(.6 .4)" opacity=".6"/>`:'')}else o.classList.add('cracked');ftCrumbs(host,150,96,8,L.crumb);H('한 번 더 톡! 쪼개보자 ●●○',false);return}
     busy=true;snd.smp(FT_S.split);o.remove();ftCrumbs(host,150,118,18,L.crumb);
-    ftOpened(host,f,snd,onClose,true);setTimeout(()=>{snd.reveal&&snd.reveal();H('오늘의 운세 도착!',false)},620)}}
+    ftOpened(host,f,snd,onClose,true);setTimeout(()=>{snd.reveal&&snd.reveal();H('포춘쿠키 도착!',false)},620)}}
 /* today's fortune again: the opened cookie, no animation */
 function ftAgain(host,f,snd,onClose){ftCss();host.innerHTML='';host.classList.add('ftHost');ftOpened(host,f,snd,onClose,false);snd.hint&&snd.hint('오늘 운세는 이거야. 내일 또 만나!',false)}
 
 /* ---------- game hook-up ---------- */
 if(typeof GS!=='undefined'){ftCss();
   $('sGacha').insertAdjacentHTML('afterend',`<button id="sFortune" class="sFt" aria-label="포춘쿠키 (클로버 ${FT_COST}개)"><span class="sFtL">포춘쿠키 🍀${FT_COST}</span><span class="sFtM">${ftIcon()}</span></button>`);
-  document.body.insertAdjacentHTML('beforeend',`<div id="ftOv" class="ov" hidden style="z-index:46"><div class="card" style="text-align:center"><h2>오늘의 운세</h2><p class="gaTop">🍀 <span class="gemN">${gems}</span> · 하루 한 번</p><div id="ftStage" class="ftStage"><div id="ftHost"></div></div><p id="ftHint" class="gaHint"></p><div class="row" style="justify-content:center;margin-top:12px"><button id="ftClose">닫기</button></div></div></div>`)}
+  document.body.insertAdjacentHTML('beforeend',`<div id="ftOv" class="ov" hidden style="z-index:46"><div class="card" style="text-align:center"><h2>포춘쿠키</h2><p class="gaTop">🍀 <span class="gemN">${gems}</span> · 하루 한 번</p><div id="ftStage" class="ftStage"><div id="ftHost"></div></div><p id="ftHint" class="gaHint"></p><div class="row" style="justify-content:center;margin-top:12px"><button id="ftClose">닫기</button></div></div></div>`)}
 const ftSnd=()=>({smp:n=>{if(muted)return;const c=ac();ftSmp(c,master,n,VS)},reveal:()=>GS.reveal('rare'),ui:()=>SFX.ui(),hint:(t,p)=>{const h=$('ftHint');h.textContent=t;h.classList.toggle('pulse',!!p)}});
 /* grey once today's cookie is opened */
 function ftHome(){const b=$('sFortune');if(b)b.classList.toggle('used',!!ftGet())}
