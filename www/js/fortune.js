@@ -127,7 +127,7 @@ const FT_CSS=`
 .ftInfo .ftCol b{font-weight:400;color:#c0873a}
 .ftInfo .ftBd{width:26px;height:26px;border-radius:50%;display:block}
 .ftInfo .ftOk{min-height:40px;padding:0 22px;border-radius:99px;border:none;background:#ffd36b;color:#5a4030;font-family:Jua,sans-serif;font-size:16px;cursor:pointer;box-shadow:none}
-.ftRays{position:absolute;left:150px;top:104px;width:440px;height:440px;margin:-220px;border-radius:50%;pointer-events:none;background:repeating-conic-gradient(rgba(255,214,107,.55) 0 9deg,transparent 9deg 22deg);-webkit-mask:radial-gradient(closest-side,#000 25%,transparent);mask:radial-gradient(closest-side,#000 25%,transparent);animation:ftSpin 9s linear infinite}
+.ftRays{position:absolute;left:150px;top:104px;width:440px;height:440px;margin:-220px;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(255,226,150,.55),rgba(255,214,107,.18) 55%,transparent)}
 .ftIc{display:block;width:100%;height:auto;overflow:visible}
 @keyframes ftSpin{to{rotate:360deg}}
 @keyframes ftWig{0%,100%{rotate:0deg}25%{rotate:-8deg}75%{rotate:8deg}}
