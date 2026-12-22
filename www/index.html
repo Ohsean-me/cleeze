@@ -40,9 +40,9 @@
   </div>
 </div>
 <div id="menuOv" class="ov" hidden style="z-index:45">
-  <div class="card done">
-    <h2>Cleeze</h2>
-    <div class="mtabs" role="tablist"><button data-tab="bead" class="on" role="tab">비즈</button><button data-tab="deco" role="tab">꾸미기</button><button data-tab="etc" role="tab">기타</button></div>
+  <div class="card mv">
+    <h2>설정</h2>
+    <div class="mtabs" role="tablist"><button data-tab="bead" class="on" role="tab">비즈</button><button data-tab="snd" role="tab">소리</button><button data-tab="deco" role="tab">꾸미기</button><button data-tab="etc" role="tab">기타</button></div>
     <div class="menuCol" data-pane="bead">
       <div class="picker" id="picker">
         <p class="pkH">비즈 디자인</p>
@@ -67,21 +67,29 @@
       <details class="msec" name="menu"><summary><span>색 완성 소리</span><small id="cur-sndDone"></small></summary><div id="sndDone" class="snds"></div></details>
       </div>
     </div>
+    <div class="menuCol" data-pane="snd" hidden>
+      <div class="mvBox"><button id="bMute" class="muteBtn" aria-pressed="true"><span>소리</span><i class="tgl"><b></b><em>ON</em></i></button></div>
+      <div class="mvBox">
+        <label class="volRow"><span>효과음</span><input id="volS" type="range" min="0" max="100" step="5"><b id="volSv"></b></label>
+        <label class="volRow"><span>버튼음</span><input id="volB" type="range" min="0" max="100" step="5"><b id="volBv"></b></label>
+      </div>
+    </div>
     <div class="menuCol" data-pane="deco" hidden>
-      <details class="msec" name="menu"><summary><span>제자리 비즈 표시</span><small id="cur-placed"></small></summary><div id="placed" class="snds"></div></details>
-      <details class="msec" name="menu"><summary><span>배경 테마</span><small id="cur-themes"></small></summary><div id="themes" class="snds"></div></details>
-      <details class="msec" name="menu"><summary><span>선반 꾸미기</span><small id="cur-shelves"></small></summary><div id="shelves" class="snds"></div></details>       <details class="msec" name="menu"><summary><span>홈 벽지</span><small id="cur-walls"></small></summary><div id="walls" class="snds"></div></details>
-      <details class="msec" name="menu"><summary><span>완성 축하 이펙트</span><small id="cur-effects"></small></summary><div id="effects" class="snds"></div></details>
+      <div class="mvSeg" id="mvSeg"><button data-k="themes" class="on">배경</button><button data-k="shelves">선반</button><button data-k="walls">벽지</button><button data-k="placed">제자리</button><button data-k="effects">이펙트</button></div>
+      <div data-deco="themes"><div id="mvBig"></div><div id="themes" class="snds"></div></div>
+      <div data-deco="shelves" hidden><div id="shelves" class="snds"></div></div>
+      <div data-deco="walls" hidden><div id="walls" class="snds"></div></div>
+      <div data-deco="placed" hidden><div id="placed" class="snds"></div></div>
+      <div data-deco="effects" hidden><div id="effects" class="snds"></div></div>
     </div>
     <div class="menuCol" data-pane="etc" hidden>
-      <button id="bMute" class="muteBtn" aria-pressed="true"><span>소리</span><i class="tgl"><b></b><em>ON</em></i></button>
-      <label class="volRow"><span>효과음</span><input id="volS" type="range" min="0" max="100" step="5"><b id="volSv"></b></label>
-      <label class="volRow"><span>버튼음</span><input id="volB" type="range" min="0" max="100" step="5"><b id="volBv"></b></label>
-      <div class="modeRow"><span>화면</span><button data-m="auto">자동</button><button data-m="light">밝게</button><button data-m="dark">어둡게</button></div>
-      <button id="bFloat" class="muteBtn" aria-pressed="false"><span>집은 비즈 더 띄우기</span><i class="tgl"><b></b><em>OFF</em></i></button>
-      <button id="bCode">저장 코드 (다른 폰으로 옮기기)</button>
+      <div class="mvBox">
+        <div class="modeRow"><span>화면</span><button data-m="auto">자동</button><button data-m="light">밝게</button><button data-m="dark">어둡게</button></div>
+        <button id="bFloat" class="muteBtn" aria-pressed="false"><span>집은 비즈 더 띄우기</span><i class="tgl"><b></b><em>OFF</em></i></button>
+      </div>
+      <div class="mvBox"><button id="bCode" class="mvRow"><span>저장 코드</span><small>다른 폰으로 옮기기</small><b>›</b></button></div>
     </div>
-    <div class="menuCol">
+    <div class="mvFoot">
       <button id="bPhoto" class="pri" hidden style="display:none">사진으로 도안 만들기</button>
       <button id="bInstall" hidden>PC 앱으로 설치</button>
       <button id="menuClose" hidden style="display:none">닫기</button>
@@ -193,6 +201,7 @@
 <script src="js/friends.js"></script>
 <script src="js/gacha.js"></script>
 <script src="js/fortune.js"></script>
+<script src="js/menu.js"></script>
 <script src="js/screens.js"></script>
 <script src="js/extras.js"></script>
 <script src="js/boot.js"></script>

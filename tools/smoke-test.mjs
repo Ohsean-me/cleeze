@@ -48,6 +48,21 @@ await step('finish a class and go to the next', async () => {
 await step('menu', async () => { await page.click('#bMenu'); await until(() => !document.getElementById('menuOv').hidden); await page.mouse.click(4, 4); await until(() => document.getElementById('menuOv').hidden); });
 await step('home', async () => { await page.click('#bHome'); await until(() => !document.getElementById('startOv').hidden); await page.waitForTimeout(500); });
 await step('settings from home', async () => { await page.click('#sSet'); await until(() => !document.getElementById('menuOv').hidden); await page.click('[data-tab=etc]'); await page.click('#bCode'); await until(() => !document.getElementById('codeOv').hidden); await page.mouse.click(4, 4); await until(() => document.getElementById('codeOv').hidden); if (await page.evaluate(() => document.getElementById('startOv').hidden)) throw new Error('left the home screen'); });
+await step('settings pictures', async () => {
+  await page.evaluate(() => { DEV_UNLOCK = true; }); await page.click('#sSet'); await page.click('[data-tab=deco]');
+  for (const k of ['themes', 'shelves', 'walls', 'placed', 'effects']) {
+    await page.click(`#mvSeg [data-k=${k}]`);
+    const n = await page.evaluate(k => { const b = [...document.querySelectorAll(`#${k} button`)]; return b.length && b.every(x => x.offsetParent && x.querySelector(k === 'themes' ? 'i' : '.mvTh,img,svg')); }, k);
+    if (!n) throw new Error(`no pictures in ${k}`);
+  }
+});
+await step('settings reopen where they were closed', async () => {
+  await page.click('#mvSeg [data-k=shelves]'); await page.evaluate(() => { document.querySelector('[data-pane=deco]').scrollTop = 120; }); await page.waitForTimeout(400);
+  await page.mouse.click(4, 4); await page.evaluate(() => localStorage.setItem('cleeze.dev', '1')); await page.reload(); await page.waitForTimeout(1500); await page.click('#sSet');
+  const at = await page.evaluate(() => [document.querySelector('.mtabs .on').dataset.tab, document.querySelector('#mvSeg .on').dataset.k, document.querySelector('[data-pane=deco]').scrollTop]);
+  if (at[0] !== 'deco' || at[1] !== 'shelves' || Math.abs(at[2] - 120) > 2) throw new Error('came back at ' + at.join(' '));
+  await page.click('[data-tab=bead]'); await page.mouse.click(4, 4); await page.evaluate(() => { DEV_UNLOCK = false; localStorage.removeItem('cleeze.dev'); });
+});
 await step('capsule machine', async () => { await page.click('#sGacha'); await until(() => !document.getElementById('gaOv').hidden); await page.click('#gaClose'); await until(() => document.getElementById('gaOv').hidden); });
 await step('fortune cookie', async () => {
   await page.evaluate(() => { gems = Math.max(gems, 50); localStorage.removeItem('cleeze.ft'); ftHome(); });

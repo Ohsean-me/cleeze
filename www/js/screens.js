@@ -106,12 +106,11 @@ function renderSnds(){if($('cur-styles'))setTimeout(renderMenuCur);
   $('effects').querySelectorAll('button:not([data-lk])').forEach(b=>b.onclick=()=>{effect=b.dataset.k;save();renderSnds();confetti()});
   $('placed').innerHTML=PLACED.map(([k,n])=>`<button data-k="${k}" class="plB ${k===placedLook?'on':''}"><img alt="" src="${placedPrev(k)}">${n}</button>`).join('');
   $('placed').querySelectorAll('button').forEach(b=>b.onclick=()=>{placedLook=b.dataset.k;save();renderSnds();drawBoard();SFX.ui()});
-  $('themes').querySelectorAll('button:not([data-lk])').forEach(b=>b.onclick=()=>{theme=b.dataset.k;applyTheme();save();renderSnds();SFX.ui()});
+  $('themes').querySelectorAll('button:not([data-lk])').forEach(b=>b.onclick=()=>{theme=b.dataset.k;applyTheme();save();renderSnds();SFX.ui()});menuDress(); /* pictures for 배경·선반·벽지·이펙트 (menu.js) */
   $('sndPut').querySelectorAll('button').forEach(b=>b.onclick=()=>{ac();sndPut=b.dataset.k;save();renderSnds();for(let i=0;i<4;i++)SFX.put(i*.09)});
   $('sndDone').querySelectorAll('button').forEach(b=>b.onclick=()=>{ac();sndDone=b.dataset.k;save();renderSnds();SFX.done()})}
 function renderMenuCur(){const nm=(L,k)=>(L.find(x=>x[0]===k)||[,''])[1];
-  $('cur-styles').textContent=nm(STYLES,style);$('cur-placed').textContent=nm(PLACED,placedLook);$('cur-themes').textContent=nm(THEMES,theme);$('cur-shelves').textContent=nm(SHELVES,shelf);$('cur-walls').textContent=nm(WALLS,wall);
-  $('cur-effects').textContent=nm(EFFECTS,effect);$('cur-sndLift').textContent=nm(LIFTS,sndLift);$('cur-sndPut').textContent=nm(PUTS,effPut());$('cur-sndDone').textContent=nm(DONES,effDone())}
+  $('cur-styles').textContent=nm(STYLES,style);$('cur-sndLift').textContent=nm(LIFTS,sndLift);$('cur-sndPut').textContent=nm(PUTS,effPut());$('cur-sndDone').textContent=nm(DONES,effDone())}
 function renderStyles(){renderSnds();renderMenuCur();const box=$('styles'),ls=STYLES.filter(([k])=>!has(k)).length;
   box.innerHTML=Object.keys(FAM).map(f=>{const L=STYLES.filter(x=>x[2]===f&&has(x[0]));return L.length?`<p class="famH">${FAM[f]}${f==='n'?'':' <small>특수비즈</small>'}</p>`+L.map(([k,n])=>`<button data-st="${k}" class="${k===style?'on':''}"><canvas width="144" height="52"></canvas>${n}</button>`).join(''):''}).join('')+(ls?`<span class="lockHint">🔒 ${ls}개는 뽑기에서</span>`:'');
   box.querySelectorAll('button[data-st]').forEach(b=>{const g=b.firstChild.getContext('2d');[6,12,2].forEach((ci,j)=>g.drawImage(sprite(ci,20,b.dataset.st),j*48+1,1));b.onclick=()=>{ac();style=b.dataset.st;for(let i=0;i<2;i++)SFX.put(i*.09);save();renderStyles();renderTray();drawBoard()}})}
@@ -161,7 +160,7 @@ $('pkLift').onclick=()=>{ac();if(!pkHas('lift'))return pkLockMsg();(SFX['l_'+PK.
 $('pkSeaOld').onchange=e=>{if(PK.style==='glass')glassOld=!e.target.checked;else seaOld=!e.target.checked;sprites.clear();urls.clear();save();SFX.ui();pkDraw();renderTray();drawBoard()};
 $('pkPlay').onclick=()=>{ac();pkT0=performance.now();(SFX['l_'+PK.lift]||SFX.l_soft)(LCNT.has(PK.lift)?4:0);const kc=isKC(PK.style);for(let i=0;i<6;i++)(SFX['p_'+PK.put]||SFX.ppyok)(.25+i*.13+(kc?.06:.03),i%2);(SFX['d_'+PK.done]||SFX.d_chime)(.25+6*.13+.2);pkDraw()};
 $('pkOk').onclick=()=>{style=PK.style;sndPut=PK.put;sndDone=PK.done;if(!BUNDLE[famOf(style)].lift||DEV_UNLOCK)sndLift=PK.lift;sndMem[style]={put:PK.put,done:PK.done,lift:PK.lift};save();renderStyles();renderTray();drawBoard();SFX.ui();$('menuOv').hidden=true;toast(`${(STYLES.find(x=>x[0]===style)||[,''])[1]}(으)로 바꿨어!`)};
-$('bMenu').onclick=()=>{SFX.ui();renderStyles();pkInit();$('menuOv').hidden=false};
+$('bMenu').onclick=()=>{SFX.ui();renderStyles();pkInit();$('menuOv').hidden=false;menuBack()}; /* back to where it was closed (menu.js) */
 $('sSet').onclick=()=>{ac();$('bMenu').onclick()}; /* same menu from the home screen (user 12-23) */
 const homeAgain=()=>{if(!$('startOv').hidden)showStart()}; /* menu changed something the home screen shows */
 $('menuClose').onclick=()=>{SFX.ui();$('menuOv').hidden=true};
@@ -173,7 +172,6 @@ $('codeLoad').onclick=()=>{const o=readCode($('codeIn').value);if(!o){SFX.ui();t
   applyCode(o);$('codeOv').hidden=true;homeAgain();SFX.magic();toast(`불러왔어! 클래스 ${lv}부터 이어서 하자`)};
 $('codeOv').addEventListener('click',e=>{if(e.target.id==='codeOv')$('codeOv').hidden=true})}
 {let n=0,t=0;document.querySelector('#menuOv h2').addEventListener('click',()=>{const now=Date.now();n=now-t<800?n+1:1;t=now;if(n<7)return;n=0;DEV_UNLOCK=!DEV_UNLOCK;try{localStorage.setItem('cleeze.dev',DEV_UNLOCK?'1':'0')}catch(e){}renderStyles();pkInit();homeAgain();toast(DEV_UNLOCK?'개발자 모드: 전부 열림':'개발자 모드 끔: 못 뽑은 건 ???')})}
-document.querySelectorAll('.mtabs button').forEach(b=>b.onclick=()=>{SFX.ui();document.querySelectorAll('.mtabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==b.dataset.tab)});
 // one tap sets: keyboard ASMR (keycaps, switch sounds, keyboard theme) or back to the original beads. Each piece can still be changed on its own below.
 const setPack=(st,put,lift,dn,th,msg)=>{ac();style=st;sndPut=put;sndLift=lift;sndDone=dn;theme=th;applyTheme();save();renderStyles();renderTray();drawBoard();for(let i=0;i<3;i++)SFX.put(i*.13);toast(msg)};
 $('bKbd').onclick=()=>setPack('kc','k_cream','kpull','k_roll','keyboard','키보드 ASMR 모드!');

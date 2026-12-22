@@ -40,9 +40,6 @@ canvas#cv{display:block;border-radius:0;cursor:pointer}
 .card{touch-action:pan-y}
 .menuCol{display:grid;gap:8px}
 .menuCol+.menuCol{margin-top:8px}
-.mtabs{display:flex;gap:6px;justify-content:center;margin:0 0 10px}
-.mtabs button{flex:1;max-width:160px}
-.mtabs button.on{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
 .styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;align-content:start;flex:none}
 .styles button{height:78px;min-height:0;align-content:center;padding:8px 4px;border-radius:16px;display:grid;gap:4px;justify-items:center;font-size:14px}
 .xBtn{position:sticky;top:0;float:right;z-index:3;width:40px;height:40px;min-width:0;min-height:0;padding:0;margin:-4px -4px 0 0;border-radius:50%;font-size:18px;line-height:1;display:grid;place-items:center}
@@ -208,7 +205,6 @@ html[data-theme=night]{--bg:#1d1838;--panel:#2c2550;--ink:#fdf2ff;--soft:#b9a9e0
 .volRow input{flex:1;accent-color:var(--acc);height:28px}
 .pkVol{margin:2px 44px 0;padding:0 4px;gap:6px;font-size:12px;border:0;background:none;border-radius:0}.pkVol span{min-width:0;font:12px "Gowun Dodum",sans-serif;color:var(--soft)}.pkVol input{height:16px}.pkVol b{min-width:34px;font-size:11px}
 /* slim menu (user 12-17): the bead tab fits on one screen without scrolling */
-#menuOv .card{padding:14px 14px 16px}#menuOv h2{margin:0 0 8px;font-size:30px;line-height:1.1}#menuOv .mtabs{margin-bottom:8px}#menuOv .mtabs button{min-height:40px;font-size:16px}
 #picker{padding:10px 10px}#picker .pkH{margin:8px 4px 3px;font-size:13px}#picker .pkH:first-child{margin-top:0}#picker .pkVal{min-height:38px;font-size:16px}#picker .pkA{min-height:38px}
 #picker .pkBox{padding:6px}#picker .pkName{margin-top:4px}#picker .pkBtns{margin-top:10px}#picker .pkBtns button{min-height:44px}#picker .pkTg{margin-bottom:4px;font-size:13px}
 .muteBtn{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px}
@@ -447,3 +443,64 @@ html[data-wall=tile] #sPlay{background:#34506a;color:#d6ef84;border-color:#34506
 html.native .start{--gearTop:calc(max(env(safe-area-inset-top),28px) + 14px)}
 .start #sSet{position:absolute;top:var(--gearTop);left:max(12px,calc(50% - 298px));z-index:4;width:44px;height:44px;min-width:0;min-height:0;padding:0}
 @media(max-width:400px){.start #sSet{width:40px;height:40px}}
+
+/* ---------- settings window (user 12-23): four tabs, the window keeps one size, pages scroll inside it (js/menu.js) ---------- */
+#menuOv .mv{display:flex;flex-direction:column;height:min(560px,88vh);padding:16px;position:relative;overflow:hidden;text-align:left}
+#menuOv .mv h2{font-size:24px;line-height:40px;margin:0 0 12px;text-align:center;color:var(--ink);animation:none}
+.mtabs{flex:none;display:flex;background:var(--slot);border-radius:16px;padding:4px;margin-bottom:12px}
+#menuOv .mtabs button{flex:1;min-height:44px;padding:0;border:0;border-radius:13px;background:none;box-shadow:none;font-size:17px;color:var(--soft)}#menuOv .mtabs button.on{background:var(--acc);color:var(--accInk)}
+.mv [data-pane]{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;overflow-y:auto;margin:0 -6px;padding:0 6px 4px;scrollbar-width:none}.mv [data-pane][hidden]{display:none}.mv [data-pane]>*{flex-shrink:0}
+.mvFoot{flex:none;display:grid}.mvFoot button:not([hidden]){margin-top:10px}
+.mvBox{background:var(--slot);border-radius:18px;padding:4px 14px}
+.mvBox>*+*{border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent)!important}
+.mv .muteBtn,.mvBox .volRow,.mv .modeRow{width:100%;min-height:52px;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;font:16px Jua,sans-serif;opacity:1;gap:12px;color:var(--ink)}
+.mvBox .volRow span{min-width:56px;font:16px Jua,sans-serif;color:var(--ink)}.mvBox .volRow b{min-width:42px;font-size:13px}.mvBox .volRow input{height:28px}
+.mv .modeRow{gap:4px}.mv .modeRow span{font-size:16px}.mv .modeRow button{border:0;background:none;min-height:36px;padding:0 12px;color:var(--soft)}.mv .modeRow button.on{background:var(--acc);color:var(--accInk)}
+.mv .tgl{width:52px;height:30px;flex:none}.mv .tgl em{display:none}.mv .muteBtn[aria-pressed=true] .tgl b{left:25px}
+.mv .muteBtn:not([aria-pressed=true]) .tgl{background:color-mix(in srgb,var(--ink) 28%,transparent)}
+.mv .mvRow{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--ink);font-size:16px;text-align:left}
+.mvRow small{margin-left:auto;font:14px "Gowun Dodum",sans-serif;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mvRow span{flex:none}.mvRow b{font-weight:400;font-size:22px;color:var(--soft);flex:none;padding-bottom:3px}
+/* bead tab: the design large, then one line per sound with its own volume under it (user: keep the sounds here) */
+.mv #picker{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 6px;background:none;padding:0;border-radius:0}
+.mv #picker .pkH{margin:0 0 0 4px;font-size:16px;color:var(--ink)}.mv #picker>.pkH:first-child{display:none}
+.mv #picker .pkTg{grid-column:1/-1;grid-row:2;margin:6px 0 0}
+.mv #picker .pkRow{gap:0}.mv #picker .pkTg+.pkRow{grid-column:1/-1;grid-row:1;background:var(--slot);border-radius:18px;padding:8px 4px}
+.mv #picker .pkBox{background:none;padding:0}.mv #picker .pkName{margin-top:6px}.mv #picker .pkVal{background:none;min-height:40px;padding:0}.mv #picker .pkA{color:var(--ink);background:none;box-shadow:none}
+.mv #picker .pkVol{grid-column:2;margin:-4px 36px 6px;padding:0}.mv #picker .pkBtns{grid-column:1/-1;margin-top:6px}
+.mv #picker .pkTg+.pkRow{margin-bottom:6px}
+/* 꾸미기: parts along the top, each with its own way of choosing */
+.mvSeg{position:sticky;top:0;z-index:3;display:flex;background:var(--panel);border-bottom:1px solid var(--line)}
+#menuOv .mvSeg button{flex:1;min-height:44px;padding:0;border:0;border-radius:0;background:none;font-size:15px;color:var(--soft);border-bottom:3px solid transparent}#menuOv .mvSeg button.on{color:var(--ink);border-bottom-color:var(--acc)}
+[data-deco] .snds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+[data-deco] .snds button{min-height:52px;border:0;border-radius:16px;background:var(--slot);font-size:15px;padding:4px 8px;line-height:1.2}
+[data-deco] .snds button.on{background:var(--acc);color:var(--accInk)}[data-deco] .snds button.lk{opacity:.5}
+/* 배경: the screen itself, big, and paint dots to try */
+#mvBig{padding-top:4px}#mvBig{display:grid;justify-items:center;gap:8px;font:18px Jua,sans-serif}#mvBig b{font-weight:400}#mvBig .mvTh{width:min(100%,280px,38vh);border-radius:20px;box-shadow:0 0 0 3px var(--line)}
+[data-deco=themes] #themes{margin-top:14px;grid-template-columns:repeat(7,minmax(0,44px));justify-content:center;gap:0}
+[data-deco=themes] #themes button{width:100%;min-height:0;height:auto;aspect-ratio:1;padding:4px;border-radius:50%;background:none;border:3px solid transparent}[data-deco=themes] #themes button.on{border-color:var(--acc);background:none}
+[data-deco=themes] #themes i{display:grid;place-items:center;width:100%;height:100%;margin:0;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35);font:16px Jua,sans-serif}[data-deco=themes] #themes i.q{background:var(--holeC);color:var(--soft)}
+/* 선반: a rack of shelves, one under another */
+[data-deco=shelves] #shelves{grid-template-columns:minmax(0,1fr);gap:10px}
+[data-deco=shelves] #shelves button{display:block;min-height:0;padding:0 0 6px;overflow:hidden;font-size:16px}[data-deco=shelves] #shelves .mvTh{border-radius:0;margin-bottom:6px}
+[data-deco=shelves] #shelves .lk{padding:0}[data-deco=shelves] #shelves .lk .mvTh{aspect-ratio:auto;height:40px;margin:0}[data-deco=shelves] #shelves .lk{font-size:0}
+/* 벽지: rooms side by side, swipe to look around */
+[data-deco=walls] #walls{position:relative;scroll-padding:0;display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -10px;padding:6px calc(50% - 115px) 8px;scrollbar-width:none;touch-action:pan-x pan-y}
+[data-deco=walls] #walls button{flex:none;width:230px;scroll-snap-align:center;display:flex;flex-direction:column;gap:8px;padding:8px 8px 12px;border-radius:22px;font-size:17px}[data-deco=walls] #walls .mvTh{border-radius:16px}[data-deco=walls] #walls .lk{font-size:0;padding-bottom:8px}[data-deco=walls] #walls .lk .mvTh{flex:1;aspect-ratio:auto}
+/* 제자리 비즈: three pictures to compare, one per line */
+[data-deco=placed] #placed{grid-template-columns:minmax(0,1fr);gap:10px}[data-deco=placed] #placed .plB{flex-direction:row;gap:14px;min-height:84px;padding:12px 14px!important;font-size:16px!important;background:var(--slot)!important;text-align:left}
+[data-deco=placed] #placed .plB.on{background:var(--acc)!important;color:var(--accInk)!important;font-weight:400}#menuOv [data-deco=placed] #placed .plB img{width:150px;margin:0;border:0;border-radius:12px;flex:none}
+/* 완성 이펙트: tap to play it */
+[data-deco=effects] #effects button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:116px}[data-deco=effects] #effects svg{width:64px;height:55px}[data-deco=effects] #effects .lk{font-size:0}[data-deco=effects] #effects q{quotes:none;font:28px Jua,sans-serif}
+/* small pictures of the real screen, used by 배경·선반·벽지 */
+.mvTh{position:relative;display:block;width:100%;overflow:hidden;border-radius:12px;pointer-events:none;container-type:inline-size;background:var(--bg)}
+.mvTh-themes{aspect-ratio:1/.95}.mvTh-shelves{aspect-ratio:3.6/1}.mvTh-walls{aspect-ratio:1/1.3}
+[data-deco] .lk .mvTh{background:var(--holeC)}.mvTh q{quotes:none;position:absolute;inset:0;display:grid;place-items:center;font-size:26px;color:var(--soft)}
+.mvSc{position:absolute;left:0;top:0;width:240px;height:228px;transform-origin:0 0;transform:scale(calc(100cqw / 240px));text-align:center;color:var(--ink)}
+.mvSc *{animation:none!important;transition:none!important}
+.mvTh-shelves .mvSc{width:360px;height:100px;transform:scale(calc(100cqw / 360px));display:grid;align-items:center;padding:0 12px}.mvTh-walls .mvSc{width:300px;height:390px;transform:scale(calc(100cqw / 300px))}
+.mvGame{height:100%;background:var(--bg);display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 12px}
+.mvTop{width:100%;display:flex;align-items:center;gap:8px;font:17px Jua,sans-serif}.mvTop u,.mvTop em{width:26px;height:26px;border-radius:9px;background:var(--panel);border:2px solid var(--line)}.mvTop em{margin-left:auto;width:44px;border-radius:99px}.mvTop b{font-weight:400;white-space:nowrap}
+#menuOv .mvGame>img{height:92px;width:auto;margin:0;border-radius:0;image-rendering:auto}.mvSc .x-traySec{width:100%;margin:0}
+.mvSc .x-start{position:absolute;inset:0;z-index:0;padding:44px 20px 0;justify-content:flex-start;gap:34px}
+.mvSc .x-sFrames{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;position:relative}.mvSc .sFr img{margin:0;border-radius:0}
+.mv #picker .pkVal,.mvBox .modeRow button,[data-deco=themes] #themes button{box-shadow:none!important} /* keyboard theme adds a key shadow to every button */
