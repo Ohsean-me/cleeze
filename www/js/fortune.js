@@ -149,7 +149,7 @@ function ftOpened(host,f,snd,onClose,anim){const d=new Date();
   const SS=FT_SHAPES[FT_SHAPE];const halves=[-1,1].map(s=>{const h=document.createElement('div');h.className='ftHalf';const id='h'+(++ftN);
     const inner=SS.left?ftLayers(s<0?SS.left:SS.right,FT_LK[FT_LOOK]):`<g clip-path="url(#${id})">${ftCookie(FT_LOOK)}</g>`;
     h.innerHTML=`<svg viewBox="0 -8 120 108"><defs><clipPath id="${id}"><path d="${s<0?'M0 0H60L'+FT_ZIG+' 60 90H0Z':'M120 0H60L'+FT_ZIG+' 60 90H120Z'}"/></clipPath></defs><g transform="translate(14 24) scale(.77)">${inner}</g></svg>`;host.append(h);return[h,s]});
-  const p=document.createElement('div');p.className='ftPaper';p.innerHTML=`<small>${d.getMonth()+1}월 ${d.getDate()}일 · 포춘쿠키</small><p>${FT_MSG[f.m]}</p>`;host.append(p);
+  const p=document.createElement('div');p.className='ftPaper';p.innerHTML=`<small>${d.getMonth()+1}월 ${d.getDate()}일</small><p>${FT_MSG[f.m]}</p>`;host.append(p);
   const inf=document.createElement('div');inf.className='ftInfo';inf.innerHTML=ftInfoHTML(f);host.append(inf);
   inf.querySelector('.ftOk').onclick=e=>{e.stopPropagation();snd.ui&&snd.ui();onClose&&onClose()};
   const end=s=>`translate(${s*124}px,-34px) rotate(${s*24}deg) scale(.62)`;
