@@ -1,0 +1,19 @@
+name: Smoke test
+# preview branches: open the game in Chrome and play a little, so a broken preview shows up before "빌드해".
+# (main runs the same test inside "Build APK".)
+on:
+  push:
+    branches-ignore: [main, gh-pages]
+    paths: ['www/**', 'tools/**', 'package*.json', '.github/workflows/smoke.yml']
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: node tools/build-patterns.mjs
+      - run: node tools/build-deals.mjs
+      - run: node tools/smoke-test.mjs

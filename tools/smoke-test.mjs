@@ -1,0 +1,62 @@
+// Quick check before every APK build (user 12-22): opens the game in a real browser and plays a little.
+// Fails (exit 1) on any script error, failed file load, or a step that doesn't work, so a broken build never ships.
+//   node tools/smoke-test.mjs            (uses Chrome; set CHROME_PATH to use another Chromium)
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright-core';
+
+const www = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'www');
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml' };
+const server = http.createServer((req, res) => {
+  const f = path.join(www, decodeURIComponent(new URL(req.url, 'http://x').pathname));
+  if (!f.startsWith(www) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
+  res.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' });
+  fs.createReadStream(f).pipe(res);
+});
+await new Promise(r => server.listen(0, '127.0.0.1', r));
+const base = `http://127.0.0.1:${server.address().port}/`;
+
+const problems = [];
+const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' });
+const page = await browser.newPage({ viewport: { width: 360, height: 740 } });
+page.on('pageerror', e => problems.push('script error: ' + e.message));
+page.on('console', m => { if (m.type() === 'error') problems.push('console error: ' + m.text()); });
+page.on('response', r => { if (r.url().startsWith(base) && r.status() >= 400) problems.push(`file not found (${r.status()}): ${r.url().slice(base.length)}`); });
+page.on('requestfailed', r => { if (r.url().startsWith(base)) problems.push('file failed to load: ' + r.url().slice(base.length)); });
+const step = async (name, fn) => { try { await fn(); } catch (e) { problems.push(`${name}: ${e.message.split('\n')[0]}`); } };
+const until = async (fn, ms = 8000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await page.evaluate(fn)) return; await page.waitForTimeout(100); } throw new Error('timed out'); };
+
+await step('open the game', async () => { await page.goto(base + 'index.html'); await page.waitForTimeout(1500); });
+await step('every picture has a checked start layout', async () => {
+  const miss = await page.evaluate(() => PICS.map((p, i) => dealOf(p()) ? 0 : i + 1).filter(Boolean));
+  if (miss.length) throw new Error(`classes without a pre-dealt layout: ${miss.slice(0, 20).join(', ')}${miss.length > 20 ? ' …' : ''}`);
+});
+await step('start class', async () => { await page.click('#sPlay'); await until(() => document.getElementById('startOv').hidden); });
+await step('tap beads and the shelf', async () => {
+  const b = await page.locator('#cv').boundingBox();
+  for (let k = 0; k < 24; k++) { await page.mouse.click(b.x + b.width * (.2 + .6 * Math.random()), b.y + b.height * (.2 + .6 * Math.random())); await page.waitForTimeout(60); if (k % 3 === 2) { await page.click('#tray', { position: { x: 150, y: 20 } }); await page.waitForTimeout(350); } }
+});
+await step('finish a class and go to the next', async () => {
+  const lv0 = await page.evaluate(() => lv);
+  await page.evaluate(() => { S.cur = S.tgt.slice(); win(); });
+  await until(() => S.finished && !document.getElementById('winPanel').hidden);
+  await page.click('#wNext'); await until(() => !dealing && !S.finished);
+  if (await page.evaluate(() => lv) !== lv0 + 1) throw new Error('did not move on to the next class');
+});
+await step('menu', async () => { await page.click('#bMenu'); await until(() => !document.getElementById('menuOv').hidden); await page.mouse.click(4, 4); await until(() => document.getElementById('menuOv').hidden); });
+await step('home', async () => { await page.click('#bHome'); await until(() => !document.getElementById('startOv').hidden); await page.waitForTimeout(500); });
+await step('capsule machine', async () => { await page.click('#sGacha'); await until(() => !document.getElementById('gaOv').hidden); await page.click('#gaClose'); await until(() => document.getElementById('gaOv').hidden); });
+await step('fortune cookie', async () => {
+  await page.evaluate(() => { gems = Math.max(gems, 50); localStorage.removeItem('cleeze.ft'); ftHome(); });
+  await page.click('#sFortune'); await until(() => !document.getElementById('ftOv').hidden);
+  for (let i = 0; i < 3; i++) { await page.click('.ftObj', { force: true }); await page.waitForTimeout(800); }
+  await until(() => !!document.querySelector('#ftHost .ftPaper'));
+  await page.waitForTimeout(500); await page.click('#ftClose'); await until(() => document.getElementById('ftOv').hidden);
+});
+await step('class collection', async () => { await page.click('#sCls'); await until(() => !document.getElementById('clsOv').hidden); await page.waitForTimeout(500); });
+
+await browser.close(); server.close();
+if (problems.length) { console.error('SMOKE TEST FAILED\n- ' + [...new Set(problems)].join('\n- ')); process.exit(1); }
+console.log('smoke test passed');
