@@ -47,6 +47,7 @@ await step('finish a class and go to the next', async () => {
 });
 await step('menu', async () => { await page.click('#bMenu'); await until(() => !document.getElementById('menuOv').hidden); await page.mouse.click(4, 4); await until(() => document.getElementById('menuOv').hidden); });
 await step('home', async () => { await page.click('#bHome'); await until(() => !document.getElementById('startOv').hidden); await page.waitForTimeout(500); });
+await step('settings from home', async () => { await page.click('#sSet'); await until(() => !document.getElementById('menuOv').hidden); await page.click('[data-tab=etc]'); await page.click('#bCode'); await until(() => !document.getElementById('codeOv').hidden); await page.mouse.click(4, 4); await until(() => document.getElementById('codeOv').hidden); if (await page.evaluate(() => document.getElementById('startOv').hidden)) throw new Error('left the home screen'); });
 await step('capsule machine', async () => { await page.click('#sGacha'); await until(() => !document.getElementById('gaOv').hidden); await page.click('#gaClose'); await until(() => document.getElementById('gaOv').hidden); });
 await step('fortune cookie', async () => {
   await page.evaluate(() => { gems = Math.max(gems, 50); localStorage.removeItem('cleeze.ft'); ftHome(); });

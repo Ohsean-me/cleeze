@@ -162,15 +162,17 @@ $('pkSeaOld').onchange=e=>{if(PK.style==='glass')glassOld=!e.target.checked;else
 $('pkPlay').onclick=()=>{ac();pkT0=performance.now();(SFX['l_'+PK.lift]||SFX.l_soft)(LCNT.has(PK.lift)?4:0);const kc=isKC(PK.style);for(let i=0;i<6;i++)(SFX['p_'+PK.put]||SFX.ppyok)(.25+i*.13+(kc?.06:.03),i%2);(SFX['d_'+PK.done]||SFX.d_chime)(.25+6*.13+.2);pkDraw()};
 $('pkOk').onclick=()=>{style=PK.style;sndPut=PK.put;sndDone=PK.done;if(!BUNDLE[famOf(style)].lift||DEV_UNLOCK)sndLift=PK.lift;sndMem[style]={put:PK.put,done:PK.done,lift:PK.lift};save();renderStyles();renderTray();drawBoard();SFX.ui();$('menuOv').hidden=true;toast(`${(STYLES.find(x=>x[0]===style)||[,''])[1]}(으)로 바꿨어!`)};
 $('bMenu').onclick=()=>{SFX.ui();renderStyles();pkInit();$('menuOv').hidden=false};
+$('sSet').onclick=()=>{ac();$('bMenu').onclick()}; /* same menu from the home screen (user 12-23) */
+const homeAgain=()=>{if(!$('startOv').hidden)showStart()}; /* menu changed something the home screen shows */
 $('menuClose').onclick=()=>{SFX.ui();$('menuOv').hidden=true};
 {let armed=0;
 $('bCode').onclick=()=>{SFX.ui();$('codeOut').value=makeCode();$('codeIn').value='';armed=0;$('codeLoad').textContent='불러오기';$('menuOv').hidden=true;$('codeOv').hidden=false};
 $('codeCopy').onclick=async()=>{SFX.ui();const t=$('codeOut');t.select();let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch(e){try{ok=document.execCommand('copy')}catch(e2){}}toast(ok?'복사했어! 메모장이나 카톡 나에게 보내기에 붙여 둬':'코드를 길게 눌러 직접 복사해줘')};
 $('codeLoad').onclick=()=>{const o=readCode($('codeIn').value);if(!o){SFX.ui();toast('코드가 이상해. 끝까지 다 붙여 넣었는지 봐줘');return}
   if(!armed){armed=1;SFX.ui();$('codeLoad').textContent=`클래스 ${o.lv} · 🍀${o.gems|0} 로 덮어쓸까? 한 번 더 눌러`;return}
-  applyCode(o);$('codeOv').hidden=true;SFX.magic();toast(`불러왔어! 클래스 ${lv}부터 이어서 하자`)};
+  applyCode(o);$('codeOv').hidden=true;homeAgain();SFX.magic();toast(`불러왔어! 클래스 ${lv}부터 이어서 하자`)};
 $('codeOv').addEventListener('click',e=>{if(e.target.id==='codeOv')$('codeOv').hidden=true})}
-{let n=0,t=0;document.querySelector('#menuOv h2').addEventListener('click',()=>{const now=Date.now();n=now-t<800?n+1:1;t=now;if(n<7)return;n=0;DEV_UNLOCK=!DEV_UNLOCK;try{localStorage.setItem('cleeze.dev',DEV_UNLOCK?'1':'0')}catch(e){}renderStyles();pkInit();toast(DEV_UNLOCK?'개발자 모드: 전부 열림':'개발자 모드 끔: 못 뽑은 건 ???')})}
+{let n=0,t=0;document.querySelector('#menuOv h2').addEventListener('click',()=>{const now=Date.now();n=now-t<800?n+1:1;t=now;if(n<7)return;n=0;DEV_UNLOCK=!DEV_UNLOCK;try{localStorage.setItem('cleeze.dev',DEV_UNLOCK?'1':'0')}catch(e){}renderStyles();pkInit();homeAgain();toast(DEV_UNLOCK?'개발자 모드: 전부 열림':'개발자 모드 끔: 못 뽑은 건 ???')})}
 document.querySelectorAll('.mtabs button').forEach(b=>b.onclick=()=>{SFX.ui();document.querySelectorAll('.mtabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==b.dataset.tab)});
 // one tap sets: keyboard ASMR (keycaps, switch sounds, keyboard theme) or back to the original beads. Each piece can still be changed on its own below.
 const setPack=(st,put,lift,dn,th,msg)=>{ac();style=st;sndPut=put;sndLift=lift;sndDone=dn;theme=th;applyTheme();save();renderStyles();renderTray();drawBoard();for(let i=0;i<3;i++)SFX.put(i*.13);toast(msg)};
