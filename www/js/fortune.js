@@ -178,7 +178,7 @@ function ftStage(host,snd,pay,onClose,cost){ftCss();host.innerHTML='';host.class
     busy=true;snd.smp(FT_S.split);o.remove();ftCrumbs(host,150,118,18,L.crumb);
     ftOpened(host,f,snd,onClose,true);setTimeout(()=>{snd.reveal&&snd.reveal();H('포춘쿠키 도착!',false)},620)}}
 /* today's fortune again: the opened cookie, no animation */
-function ftAgain(host,f,snd,onClose){ftCss();host.innerHTML='';host.classList.add('ftHost');ftOpened(host,f,snd,onClose,false);snd.hint&&snd.hint('오늘 운세는 이거야. 내일 또 만나!',false)}
+function ftAgain(host,f,snd,onClose){ftCss();host.innerHTML='';host.classList.add('ftHost');ftOpened(host,f,snd,onClose,false);snd.hint&&snd.hint('',false)}
 
 /* ---------- game hook-up ---------- */
 if(typeof GS!=='undefined'){ftCss();
