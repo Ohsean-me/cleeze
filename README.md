@@ -6,7 +6,7 @@
 - 게임 소스: `www/index.html`(화면 뼈대) + `www/css/game.css` + `www/js/*.js`. 빌드 과정 없이 그대로 실행됨.
   js 파일들은 index.html에 적힌 순서대로 실행되고 서로의 변수·함수를 그대로 씀(한 파일이던 걸 나눈 것):
   `data`(색·도안·사진 변환) → `level`(시작 배치 섞기) → `sound`(효과음) → `state`(저장·저장 코드) → `sound-special`(특수비즈 소리)
-  → `draw`(판·비즈 그리기) → `play`(선반·날아가기·누르기·완성) → `gacha`(클로버·뽑기) → `screens`(컬렉션·메뉴·비즈 고르기) → `extras`(애교 심사·앱 설치) → `boot`(시작 화면).
+  → `draw`(판·비즈 그리기) → `play`(선반·날아가기·누르기·완성) → `friends`(비즈 친구 그림) → `gacha`(클로버·뽑기) → `screens`(컬렉션·메뉴·비즈 고르기) → `extras`(애교 심사·앱 설치) → `boot`(시작 화면).
   새 전역 이름은 다른 파일과 겹치면 안 됨. 파일 로딩 중에 바로 실행되는 코드는 앞 파일에 있는 것만 부를 수 있음.
 - `main`에 push하면 GitHub Actions가 APK를 새로 빌드해서 Releases에 올림.
 

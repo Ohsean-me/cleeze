@@ -20,7 +20,7 @@
 <body>
 <div id="startOv" class="start">
   <div class="sFrames" id="sFrames"><button class="sFr pic" data-k=""></button><button class="sFr pic" data-k=""></button><button class="sFr pic" data-k=""></button><button id="sPhoto" class="sFr t">내 사진<br>도안 만들기</button><button id="sCls" class="sFr t">클래스<br>컬렉션</button><button id="sCol" class="sFr t">사진<br>컬렉션</button></div>
-  <div class="sWin" id="sWin"><div class="sky"><i class="sun"></i><i class="cl c1"></i><i class="cl c2"></i><i class="st"></i><i class="sn"></i></div><i class="mull"></i><i class="cur l"></i><i class="cur r"></i><div class="sFriends" id="sFriends"></div><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="skA1"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.8"/></filter><filter id="skA2"><feTurbulence type="fractalNoise" baseFrequency=".12" numOctaves="2" seed="9"/><feDisplacementMap in="SourceGraphic" scale="2.4"/></filter><filter id="skB"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1.25" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter><pattern id="hatch" width="2.2" height="2.2" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><path d="M0 0v2.2" stroke="#5a4650" stroke-width=".35" opacity=".5"/></pattern></defs></svg><div class="sLogo"><div class="beads" id="sBeads"></div><h1>Cleeze</h1></div></div>
+  <div class="sWinBox" id="sWinBox"><div class="sWin" id="sWin"><div class="sky"><i class="sun"></i><i class="cl c1"></i><i class="cl c2"></i><i class="st"></i><i class="sn"></i></div><i class="mull"></i><i class="cur l"></i><i class="cur r"></i><div class="sLogo"><div class="beads" id="sBeads"></div><h1>Cleeze</h1></div></div><i class="sSill"></i><div class="sFriends" id="sFriends"></div></div>
   <button id="sSet" class="gear" aria-label="설정"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
   <button id="sPlay" class="pri">시작하기</button>
   <button id="sLv" hidden style="display:none">클래스 고르기</button>
@@ -190,6 +190,7 @@
 <script src="js/sound-special.js"></script>
 <script src="js/draw.js"></script>
 <script src="js/play.js"></script>
+<script src="js/friends.js"></script>
 <script src="js/gacha.js"></script>
 <script src="js/fortune.js"></script>
 <script src="js/screens.js"></script>
