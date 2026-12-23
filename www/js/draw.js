@@ -271,7 +271,8 @@ const probe=document.createElement('i');probe.style.display='none';document.body
 function css(v){probe.style.color=`var(${v})`;return getComputedStyle(probe).color}
 // background picture: flat colour fields, same colours merge into one shape, no lines
 function lum(hex){const n=parseInt(hex.slice(1),16);return(.299*(n>>16)+.587*((n>>8)&255)+.114*(n&255))/255}
-const BGC=PAL.map(([,h])=>shade(h,lum(h)>.85?-.07:.2)),SOCK=PAL.map(([,h])=>shade(h,lum(h)>.85?-.2:-.22));
+/* board colour = the bead colour, only a little lighter: dark colours hardly change, or black's background looks like a dark grey bead (user 12-24) */
+const BGC=PAL.map(([,h])=>{const l=lum(h);return shade(h,l>.85?-.05:Math.min(.15,.05+l*.3))}),SOCK=PAL.map(([,h])=>shade(h,lum(h)>.85?-.2:-.22));
 let bgCache=null;
 function bgLayer(w,h,cells,c,dpr){const key=w+'x'+h+':'+c.toFixed(3)+':'+dpr+':'+cells.join('');if(bgCache&&bgCache.key===key)return bgCache.cv;
   const cv2=document.createElement('canvas');cv2.width=Math.round(w*c*dpr);cv2.height=Math.round(h*c*dpr);const g=cv2.getContext('2d');g.scale(dpr,dpr);
