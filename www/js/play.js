@@ -11,7 +11,7 @@ function renderTray(arrive){
   trayEl.dataset.st=style;trayEl.classList.add('hole');trayEl.style.setProperty('--hole',`url(${holeURL()})`);
   trayEl.innerHTML=S.tray.map((_,k)=>{const v=slotView(k);return`<div class="s${v.c>=0?' b':''}${arrive&&arrive.has(k)?' in':''}${v.up?' up':''}" data-k="${k}"${v.c>=0?` style="--img:url(${beadURL(v.c)})"`:''}></div>`}).join('')+'<div class="s x"></div>'.repeat(Math.max(0,MAX-S.tray.length));
   const used=S.tray.filter(c=>c>=0).length;$('trayInfo').textContent=`${used}/${S.tray.length}칸`;
-  $('bPlus').disabled=S.tray.length>=MAX;$('bPlus').textContent=S.tray.length>=MAX?'최대 6줄':'애교로 +칸';
+  $('bPlus').disabled=S.tray.length>=MAX;$('bPlus').textContent=S.tray.length>=MAX?'최대 6줄':adsOn()?'선반 늘리기':'애교로 +칸';
 }
 function bounce(el){if(!el)return;el.classList.remove('boing');void el.offsetWidth;el.classList.add('boing')}
 function renderStat(){let n=0,ok=0;for(let i=0;i<S.tgt.length;i++)if(S.tgt[i]>=0){n++;if(S.cur[i]===S.tgt[i])ok++}const t=`${ok}/${n}`,e=$('sLeft'); /* placed right / all beads (user 12-18) */$('sName').textContent=S.name;if(e.textContent!==t){e.textContent=t;bounce(e)}}
@@ -59,20 +59,20 @@ const stepMs=n=>Math.max(60,Math.min(90,1800/n)); // far enough apart that every
 function toTray(){
   if(!sel||sel.src!=='board')return;
   const free=[];S.tray.forEach((c,k)=>{if(c<0)free.push(k)});
-  if(!free.length){trayEl.classList.remove('shake');void trayEl.offsetWidth;trayEl.classList.add('shake');toast('선반이 꽉 찼어! 애교로 칸을 늘려봐');return}
+  if(!free.length){trayEl.classList.remove('shake');void trayEl.offsetWidth;trayEl.classList.add('shake');toast(`선반이 꽉 찼어! ${adsOn()?'애교나 광고':'애교'}로 칸을 늘려봐`);return}
   const n=Math.min(free.length,sel.idx.length),src=sel.idx.splice(0,n),arrive=new Set(),now=performance.now(),gap=stepMs(n);
   src.forEach((p,k)=>{const dl=k*gap;const fk=free[k];fly(sel.color,()=>cellRect(p),slotRect(fk),dl);S.tray[fk]=sel.color;S.cur[p]=-1;arrive.add(fk);if(dl>0)anims.set(p,{type:'ghost',c:sel.color,t0:now,d:dl});trayVis.set(fk,{kind:'pend',until:now+dl+320});setTimeout(()=>updSlot(fk,1),dl+320)});
   putDuck(n,gap);for(let k=0;k<n;k++)SFX.put((k*gap+320)/1000,1);PUTD=1;
   if(sel.idx.length)toast(`선반 자리가 모자라서 ${n}개만 올렸어`);else sel=null;
   busy=1;save();renderStat();kick();
-  setTimeout(()=>{busy=0;renderTray();kick();if(stuck())toast('막혔어! 애교로 선반을 늘려봐')},n*gap+360);
+  setTimeout(()=>{busy=0;renderTray();kick();if(stuck())toast(`막혔어! ${adsOn()?'애교나 광고':'애교'}로 선반을 늘려봐`)},n*gap+360);
 }
 // shelf beads always sit packed from the top-left, no gaps
 function compact(){trayVis.clear();const b=S.tray.filter(c=>c>=0);S.tray=S.tray.map((_,k)=>k<b.length?b[k]:-1);if(sel&&sel.src==='tray'){const n=sel.idx.length;sel.idx=S.tray.map((c,k)=>c===sel.color?k:-1).filter(k=>k>=0).slice(0,n);if(!sel.idx.length)sel=null}}
 function finish(ms){
   busy=1;save();renderStat();kick();
   // wait until every bead in flight has visibly landed before judging finished colours / the win
-  const settle=()=>{if(trayBusy()||boardBusy())return setTimeout(settle,80);busy=0;compact();save();const gained=checkColors();if(autoNext){autoNext=false;const c=S.tray.find(c=>c>=0);if(!sel&&c!=null&&leftCount()){sel={src:'tray',color:c,idx:S.tray.map((t,k)=>t===c?k:-1).filter(k=>k>=0)};SFX.lift(sel.idx.length)}}renderTray(gained);renderStat();kick();if(!leftCount())setTimeout(win,300);else if(stuck())toast('막혔어! 애교로 선반을 늘려봐')};setTimeout(settle,ms);
+  const settle=()=>{if(trayBusy()||boardBusy())return setTimeout(settle,80);busy=0;compact();save();const gained=checkColors();if(autoNext){autoNext=false;const c=S.tray.find(c=>c>=0);if(!sel&&c!=null&&leftCount()){sel={src:'tray',color:c,idx:S.tray.map((t,k)=>t===c?k:-1).filter(k=>k>=0)};SFX.lift(sel.idx.length)}}renderTray(gained);renderStat();kick();if(!leftCount())setTimeout(win,300);else if(stuck())toast(`막혔어! ${adsOn()?'애교나 광고':'애교'}로 선반을 늘려봐`)};setTimeout(settle,ms);
 }
 trayEl.addEventListener('click',e=>{
   if(!S||dealing)return;ac();
@@ -128,7 +128,7 @@ function zoomHome(ms=650){const z0=view.z,x0=view.x,y0=view.y;if(z0<=1.01)return
   const st=()=>{const t=Math.min(1,(performance.now()-t0)/ms),e=1-(1-t)**3;view.z=z0+(1-z0)*e;view.x=x0+(x1-x0)*e;view.y=y0+(y1-y0)*e;drawBoard();if(t<1)requestAnimationFrame(st);else{clampView();drawBoard();$('bZoom').textContent='확대'}};st()}
 function win(){
   if(S.finished)return;S.finished=true;zoomHome(); // the finished picture comes back to full size (user 12-15)
- confetti();done++;
+ confetti();done++;adCount();
   const first=S.back?!cleared.includes(S.back):S.photo||!cleared.includes(lv); /* clovers only for the first clear of a class (review 12-21: replaying a tiny class farmed clovers); my-photo boards always pay 10 (user 12-21) */
   if(S.photo&&!S.secret&&!S.back)addToCollection();
   if(S.back){if(!cleared.includes(S.back))cleared.push(S.back);clearedSt[S.back]=style} // every finished photo board is kept in the collection

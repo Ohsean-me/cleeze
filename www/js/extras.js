@@ -3,7 +3,7 @@
 let dict=null,samp=null,listening=false,heard='';
 (async()=>{try{if(window.claude&&claude.use){dict=await claude.use('dictation');samp=await claude.use('sample')}}catch(e){}})();
 const J=$('judge'),agMsg=$('agMsg'),agHeard=$('agHeard');
-function agOpen(){$('agOv').hidden=false;J.className='judge';agMsg.textContent='칸을 늘리고 싶으면 애교 한 번 부려봐! 귀여우면 통과야.';agHeard.textContent='';$('agIn').value='';$('agMic').disabled=false;$('agMic').textContent='마이크로 애교 부리기'}
+function agOpen(){$('agAdRow').hidden=!adsOn();$('agAd').textContent=`광고 보고 +${Math.min(AD_SLOTS,MAX-S.tray.length)}칸`;$('agOv').hidden=false;J.className='judge';agMsg.textContent='칸을 늘리고 싶으면 애교 한 번 부려봐! 귀여우면 통과야.';agHeard.textContent='';$('agIn').value='';$('agMic').disabled=false;$('agMic').textContent='마이크로 애교 부리기'}
 function agClose(){$('agOv').hidden=true;if(listening&&dict)dict.stop().catch(()=>{});listening=false}
 $('agClose').onclick=agClose;
 $('agMic').onclick=()=>{

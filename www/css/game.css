@@ -504,3 +504,10 @@ html.native .start{--gearTop:calc(max(env(safe-area-inset-top),28px) + 14px)}
 .mvSc .x-start{position:absolute;inset:0;z-index:0;padding:44px 20px 0;justify-content:flex-start;gap:34px}
 .mvSc .x-sFrames{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;position:relative}.mvSc .sFr img{margin:0;border-radius:0}
 .mv #picker .pkVal,.mvBox .modeRow button,[data-deco=themes] #themes button{box-shadow:none!important} /* keyboard theme adds a key shadow to every button */
+/* ads (user 12-23) */
+.agAdRow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;margin:14px 0 4px;padding-top:14px;border-top:2px solid var(--line)}.agAdRow[hidden]{display:none}.agAdRow span{color:var(--soft)}
+.adOv{position:fixed;inset:0;z-index:95;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;padding:16px;padding-top:max(16px,env(safe-area-inset-top))}.adOv[hidden]{display:none}
+.adTop{display:flex;align-items:center;gap:10px;min-height:48px;position:relative}.adTop small{border:2px solid var(--line);border-radius:8px;padding:2px 8px}.adTop b{font-family:Jua,sans-serif;font-weight:400;font-size:18px}
+.adBody{flex:1;display:grid;place-content:center;text-align:center;gap:8px;margin-top:12px;border:3px dashed var(--soft);border-radius:24px}.adBody strong{font-family:Jua,sans-serif;font-weight:400;font-size:28px}.adBody p{margin:0;color:var(--soft)}
+#adTest{width:100%;margin-top:10px}#adTest[hidden]{display:none}
+.adTop .xBtn{position:static;margin:0 0 0 auto}.adTop .xBtn[hidden]{display:none}
