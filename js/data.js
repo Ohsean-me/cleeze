@@ -1,7 +1,10 @@
 /* Cleeze game, part 1 of 11: js/data.js. All parts share one scope and run in order (see index.html). */
-const PAL=[['흰색','#fbfaf7'],['크림','#fff0c2'],['노랑','#ffd23f'],['주황','#ff9a3c'],['빨강','#ee4545'],['딸기우유','#ffa8c0'],['핑크','#ff5f9c'],['라벤더','#c8a8ff'],['보라','#8757d6'],['하늘','#8fd4ff'],['파랑','#3b7ddd'],['남색','#283a7a'],['민트','#8ce8c6'],['초록','#4bbd68'],['진초록','#2b7a4b'],['베이지','#e9c59c'],['갈색','#98613d'],['회색','#b6b6c0'],['진회색','#5d5f70'],['검정','#24242c'],['버건디','#a8283d']];
-// macaron pastel set (user 12-17): every colour mixed with 40% white, used only by pastel pictures (pa:1, colour index + 21)
-const BASE_N=PAL.length;PAL.push(...PAL.slice(0,BASE_N).map(([n,h])=>['파스텔 '+n,'#'+[1,3,5].map(i=>{const v=parseInt(h.substr(i,2),16);return Math.round(v+(255-v)*.4).toString(16).padStart(2,'0')}).join('')]));
+// bead colours, tuned so no two are easy to mix up on a board, bead or background (user 12-24). Order = colour number in pictures and saves:
+// never reorder. Picture files keep their own fixed colours in tools/palette.cjs, so changing a value here never changes a picture.
+const PAL=[['흰색','#fbfcfd'],['크림','#fff4b8'],['노랑','#ffc800'],['주황','#ff7f0a'],['빨강','#ea3a3c'],['딸기우유','#ffb6c8'],['핑크','#ff3f96'],['라벤더','#d3a8ff'],['보라','#7f48d8'],['하늘','#80d2ff'],['파랑','#1f78e6'],['남색','#17357a'],['민트','#8ff0d6'],['초록','#38bd50'],['진초록','#24774c'],['베이지','#d8b492'],['갈색','#8f5430'],['회색','#a0a2b2'],['진회색','#5a5a68'],['검정','#15151b'],['버건디','#a01838']];
+// macaron pastel set (user 12-17): softer versions of the same colours, used only by pastel pictures (pa:1, colour index + 21)
+const PASTEL=['#fbfcfd','#fcf8c8','#ffdf6c','#ffae62','#fa7c74','#ffd0d9','#ff8cbe','#e4ceff','#b084ee','#a6e2ff','#74a8fa','#747fb0','#aaf2e2','#86dc92','#74a688','#f0d6ba','#b28669','#c0c5d8','#8b8b95','#535158','#ae6a7e'];
+const BASE_N=PAL.length;PAL.push(...PASTEL.map((h,i)=>['파스텔 '+PAL[i][0],h]));
 const PVB=Math.max(0,...(window.CLEEZE_PATTERNS||[]).map(p=>p.pa?p.v|0:0)); // newest pastel batch in this build
 const PV=4,KEY='bizkongkong.v3',BASE=48,SPARE=0,MAX=72;
 const $=id=>document.getElementById(id);

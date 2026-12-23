@@ -90,6 +90,7 @@
         <button id="bFloat" class="muteBtn" aria-pressed="false"><span>집은 비즈 더 띄우기</span><i class="tgl"><b></b><em>OFF</em></i></button>
       </div>
       <div class="mvBox"><button id="bCode" class="mvRow"><span>저장 코드</span><small>다른 폰으로 옮기기</small><b>›</b></button></div>
+      <button id="adTest" hidden>5판마다 나올 광고 미리 보기</button>
     </div>
     <div class="mvFoot">
       <button id="bPhoto" class="pri" hidden style="display:none">사진으로 도안 만들기</button>
@@ -184,8 +185,13 @@
     <div class="row" style="justify-content:center"><button id="agMic" class="pri">마이크로 애교 부리기</button></div>
     <div class="agType"><input id="agIn" maxlength="60" placeholder="마이크가 안 되면 여기에 애교를 써줘" aria-label="애교 글로 쓰기"><button id="agSend">심사받기</button></div>
     <p class="note">목소리는 글자로만 바뀌어 심사에 쓰이고 저장되지 않아.</p>
+    <div id="agAdRow" class="agAdRow" hidden><span>애교가 부끄러우면</span><button id="agAd" class="mint"></button></div>
     <div class="row" style="justify-content:center"><button id="agClose">닫기</button></div>
   </div>
+</div>
+<div id="adOv" class="adOv" hidden role="dialog" aria-label="광고">
+  <div class="adTop"><small>광고</small><b id="adN"></b><button id="adX" class="xBtn" aria-label="광고 닫기">✕</button></div>
+  <div class="adBody"><strong>여기에 광고가 나와</strong><p id="adT"></p></div>
 </div>
 
 <script src="patterns.js"></script>
@@ -199,6 +205,7 @@
 <script src="js/state.js"></script>
 <script src="js/sound-special.js"></script>
 <script src="js/draw.js"></script>
+<script src="js/ads.js"></script>
 <script src="js/play.js"></script>
 <script src="js/friends.js"></script>
 <script src="js/gacha.js"></script>
