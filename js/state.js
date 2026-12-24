@@ -6,9 +6,9 @@ let stash=null; // the level-mode board kept aside while playing a photo board
 (()=>{try{if(localStorage.getItem('cleeze.wipe')!=='1'){Object.keys(localStorage).filter(k=>k.startsWith('cleeze')||k.startsWith('bizkongkong')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('cleeze.wipe','1')}}catch(e){}})(); // one-time full reset to a fresh install (user 12-15)
 /* the bear friend became a mouse (user 12-23): whoever drew the bear keeps a friend */
 const frSwap=a=>[...new Set(a.map(k=>k==='fr:bear'?'fr:mouse':k))];
-function save(){if(dealing)return;try{localStorage.setItem(KEY,JSON.stringify({pv:PV,S,lv,done,muted,style,stash,sndLift,sndPut,sndDone,gems,owned,theme,shelf,wall,effect,placedLook,hf:heldFloat,cleared,cst:clearedSt,vs:VS,vb:VB,vc:VC,seaNew:!seaOld,glassNew:!glassOld,sm:sndMem,pvb:PVB}))}catch(e){}}
-let savedPvb=PVB;
-function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o){savedPvb=o.pvb|0;if(o.vc&&typeof o.vc==='object')VC={...VC,...o.vc};seaOld=!o.seaNew;glassOld=!o.glassNew;heldFloat=!!o.hf;if(o.sm&&typeof o.sm==='object')sndMem=o.sm;if(typeof o.vs==='number')VS=Math.min(1,Math.max(0,o.vs));if(typeof o.vb==='number')VB=Math.min(1,Math.max(0,o.vb))}if(o&&o.S&&o.S.tgt&&o.pv!==PV){ // level list was rebuilt: start levels again from 1, keep gems, prizes and settings
+function save(){if(dealing)return;try{localStorage.setItem(KEY,JSON.stringify({pv:PV,S,lv,done,muted,style,stash,sndLift,sndPut,sndDone,gems,owned,theme,shelf,wall,effect,placedLook,hf:heldFloat,cleared,cst:clearedSt,vs:VS,vb:VB,vc:VC,seaNew:!seaOld,glassNew:!glassOld,sm:sndMem,pvb:PVB,np:PICS.length}))}catch(e){}}
+let savedPvb=PVB,savedNp=0;
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o){savedPvb=o.pvb|0;savedNp=o.np|0;if(o.vc&&typeof o.vc==='object')VC={...VC,...o.vc};seaOld=!o.seaNew;glassOld=!o.glassNew;heldFloat=!!o.hf;if(o.sm&&typeof o.sm==='object')sndMem=o.sm;if(typeof o.vs==='number')VS=Math.min(1,Math.max(0,o.vs));if(typeof o.vb==='number')VB=Math.min(1,Math.max(0,o.vb))}if(o&&o.S&&o.S.tgt&&o.pv!==PV){ // level list was rebuilt: start levels again from 1, keep gems, prizes and settings
     gems=o.gems|0;owned=Array.isArray(o.owned)?frSwap(o.owned):[];done=o.done||0;muted=!!o.muted;if(STYLES.some(x=>x[0]===o.style))style=o.style;if(typeof o.theme==='string')theme=o.theme;if(typeof o.shelf==='string')shelf=o.shelf;if(typeof o.wall==='string'&&WALLS.some(x=>x[0]===o.wall))wall=o.wall;if(PLACED.some(x=>x[0]===o.placedLook))placedLook=o.placedLook;if(typeof o.effect==='string')effect=o.effect;if(PUTS.some(x=>x[0]===o.sndPut))sndPut=o.sndPut;if(LIFTS.some(x=>x[0]===o.sndLift))sndLift=o.sndLift;if(DONES.some(x=>x[0]===o.sndDone))sndDone=o.sndDone;
     lv=1;cleared=[];clearedSt={};stash=null;S=null;return false}
   if(o&&o.S&&o.S.tgt){S=o.S;lv=o.lv||1;done=o.done||0;muted=!!o.muted;stash=o.stash&&o.stash.tgt?o.stash:null;if(STYLES.some(x=>x[0]===o.style))style=o.style;gems=o.gems|0;owned=Array.isArray(o.owned)?frSwap(o.owned):[];if(typeof o.theme==='string')theme=o.theme;if(typeof o.shelf==='string')shelf=o.shelf;if(typeof o.wall==='string'&&WALLS.some(x=>x[0]===o.wall))wall=o.wall;clearedSt=o.cst&&typeof o.cst==='object'?o.cst:{};cleared=Array.isArray(o.cleared)?o.cleared:Array.from({length:Math.max(0,(o.lv||1)-1)},(_,k)=>k+1);if(PLACED.some(x=>x[0]===o.placedLook))placedLook=o.placedLook;if(typeof o.effect==='string')effect=o.effect;if(PUTS.some(x=>x[0]===o.sndPut))sndPut=o.sndPut;if(LIFTS.some(x=>x[0]===o.sndLift))sndLift=o.sndLift;if(DONES.some(x=>x[0]===o.sndDone))sndDone=o.sndDone;return true}}catch(e){}return false}
@@ -18,13 +18,13 @@ const wrong=i=>S.cur[i]>=0&&S.cur[i]!==S.tgt[i];
 const ckSum=t=>{let h=7;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return h.toString(36).slice(-4).padStart(4,'0')};
 const ranges=a=>{const s=[...new Set(a)].sort((x,y)=>x-y),o=[];for(const n of s){const L=o[o.length-1];if(L&&L[1]===n-1)L[1]=n;else o.push([n,n])}return o.map(([a,b])=>a===b?a:a+'~'+b).join(',')};
 const unranges=t=>(t||'').split(',').filter(Boolean).flatMap(p=>{const[a,b]=p.split('~').map(Number);return b?Array.from({length:b-a+1},(_,k)=>a+k):[a]}).filter(n=>n>0);
-function makeCode(){const o={v:1,c:ranges(cleared),lv,done,gems,owned,style,sndLift,sndPut,sndDone,theme,shelf,wall,effect,placedLook,vs:VS,vb:VB,vc:VC,seaNew:!seaOld,glassNew:!glassOld,sm:sndMem,pvb:PVB};const b=btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o))));return'CLZ1-'+b+'-'+ckSum(b)}
+function makeCode(){const o={v:1,c:ranges(cleared),lv,done,gems,owned,style,sndLift,sndPut,sndDone,theme,shelf,wall,effect,placedLook,vs:VS,vb:VB,vc:VC,seaNew:!seaOld,glassNew:!glassOld,sm:sndMem,pvb:PVB,np:PICS.length};const b=btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o))));return'CLZ1-'+b+'-'+ckSum(b)}
 function readCode(t){const m=/CLZ1-([A-Za-z0-9+/=]+)-([0-9a-z]{4})/.exec((t||'').replace(/\s+/g,''));if(!m||ckSum(m[1])!==m[2])return null;
   try{const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1]),c=>c.charCodeAt(0))));return o&&o.v===1?o:null}catch(e){return null}}
 function applyCode(o){if(o.vc&&typeof o.vc==='object')VC={...VC,...o.vc};seaOld=!o.seaNew;glassOld=!o.glassNew;heldFloat=!!o.hf;if(o.sm&&typeof o.sm==='object')sndMem=o.sm;lv=Math.max(1,o.lv|0);done=o.done|0;gems=Math.max(0,o.gems|0);owned=Array.isArray(o.owned)?frSwap(o.owned.filter(k=>typeof k==='string')):[];cleared=unranges(o.c);
   if(STYLES.some(x=>x[0]===o.style))style=o.style;if(PUTS.some(x=>x[0]===o.sndPut))sndPut=o.sndPut;if(LIFTS.some(x=>x[0]===o.sndLift))sndLift=o.sndLift;if(DONES.some(x=>x[0]===o.sndDone))sndDone=o.sndDone;
   if(typeof o.theme==='string')theme=o.theme;if(typeof o.shelf==='string')shelf=o.shelf;if(typeof o.wall==='string'&&WALLS.some(x=>x[0]===o.wall))wall=o.wall;if(typeof o.effect==='string')effect=o.effect;if(PLACED.some(x=>x[0]===o.placedLook))placedLook=o.placedLook;if(typeof o.vs==='number')VS=Math.min(1,Math.max(0,o.vs));if(typeof o.vb==='number')VB=Math.min(1,Math.max(0,o.vb));
-  stash=null;S=null;migrateLv(o.pvb|0);applyTheme();startLevel(builtin(),fracFor(lv));renderGems();renderStyles()}
+  stash=null;S=null;migrateLv(o.pvb|0,o.np|0);applyTheme();startClass();renderGems();renderStyles()}
 const leftCount=()=>S.cur.reduce((a,c,i)=>a+(c!==S.tgt[i]),0);
 const colorDone=c=>S.tgt.every((t,i)=>t!==c||S.cur[i]===c);
 /* boards are dealt in a background worker so big boards no longer freeze the screen (review 12-21).
@@ -43,6 +43,12 @@ function startLevel(P,frac,extra,after){sel=null;autoNext=false;const id=++dealS
   const onMsg=e=>{if(e.data.id!==id)return;w.removeEventListener('message',onMsg);w.removeEventListener('error',onErr);go(e.data.L)};
   const onErr=()=>{w.removeEventListener('message',onMsg);w.removeEventListener('error',onErr);dealW=null;go(makeLevel(P,frac))}; /* worker broke: deal here instead */
   w.addEventListener('message',onMsg);w.addEventListener('error',onErr);w.postMessage({id,P:P2,f:frac})}
+// Starts the class at lv. After the last class the pictures no longer start over (user 12-24): the finished last board stays,
+// and when an update adds classes the player goes on at the first new one.
+const allDone=()=>lv>=PICS.length&&!!S&&!S.photo&&!!S.finished;
+function startClass(after){const N=PICS.length;while(lv<=N&&cleared.includes(lv))lv++;
+  if(lv<=N){startLevel(builtin(),fracFor(lv),null,after);return}
+  lv=N;const P=builtin();startLevel(P,5,{cur:P.cells.slice(),finished:true},()=>{S.total=P.cells.filter(c=>c>=0).length;save();renderAll();if(after)after()})}
 function builtin(){const P=PICS[(lv-1)%PICS.length]();P.name=`클래스 ${lv} · ${P.name}`;return P}
 // clump size jumps around level to level (1 = small fiddly clumps, 10 = big easy ones).
 // Hard pictures (outlined ones, marked hd in patterns/hard.txt) always get small clumps.
