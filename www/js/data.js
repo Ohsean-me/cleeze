@@ -77,12 +77,12 @@ const PICS=(window.CLEEZE_PATTERNS||[]).map(p=>()=>({w:p.w,h:p.h,name:p.n,cyc:p.
 const OLD_N=[308,358,658]; // class count per pastel batch, for saves from before the count was stored (np)
 function migrateLv(oldV,oldN){const P=window.CLEEZE_PATTERNS||[],N=oldN||OLD_N[oldV]||P.length;
   if(!oldN&&oldV===2)repairRepeats();
-  if(oldV>=PVB&&N>=P.length)return;
+  if(oldV>=PVB&&N>=P.length){cleared=cleared.filter(n=>n<=P.length);if(lv>P.length)dropBoard();return}
   const keep=[];P.forEach((p,i)=>{if(keep.length<N&&(!p.pa||(p.v|0)<=oldV))keep.push(i+1)});const last=keep[keep.length-1]||0;
   const ren=x=>{if(x&&!x.photo&&typeof x.name==='string')x.name=x.name.replace(/^클래스 \d+/,'클래스 '+lv)};
   cleared=cleared.filter(n=>n<=N).map(n=>keep[n-1]);
   const st={};for(const k in clearedSt){if(!/^\d+$/.test(k))st[k]=clearedSt[k];else if(+k<=N)st[keep[k-1]]=clearedSt[k]}clearedSt=st;
-  if(lv>N){lv=last+1;dropBoard()}else{lv=keep[lv-1];ren(S);ren(stash)}}
+  if(lv>N||(lv===N&&cleared.includes(last))){lv=last+1;dropBoard()}else{lv=keep[lv-1];ren(S);ren(stash)}}
 const dropBoard=()=>{stash=null;if(S&&!S.photo)S=null}; // the class board in play was a repeat; a photo or legendary board stays
 // v1.0.62-67 counted those repeats (classes 359+) as today's new classes. Take back only what is surely a repeat.
 function repairRepeats(){const P=window.CLEEZE_PATTERNS||[],from=358,b=S&&!S.photo?S:stash,same=(x,i)=>{const q=PICS[i]();return q.w===x.w&&q.h===x.h&&q.cells.every((c,k)=>c===x.tgt[k])};let to=0;

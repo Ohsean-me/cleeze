@@ -24,7 +24,7 @@ function readCode(t){const m=/CLZ1-([A-Za-z0-9+/=]+)-([0-9a-z]{4})/.exec((t||'')
 function applyCode(o){if(o.vc&&typeof o.vc==='object')VC={...VC,...o.vc};seaOld=!o.seaNew;glassOld=!o.glassNew;heldFloat=!!o.hf;if(o.sm&&typeof o.sm==='object')sndMem=o.sm;lv=Math.max(1,o.lv|0);done=o.done|0;gems=Math.max(0,o.gems|0);owned=Array.isArray(o.owned)?frSwap(o.owned.filter(k=>typeof k==='string')):[];cleared=unranges(o.c);
   if(STYLES.some(x=>x[0]===o.style))style=o.style;if(PUTS.some(x=>x[0]===o.sndPut))sndPut=o.sndPut;if(LIFTS.some(x=>x[0]===o.sndLift))sndLift=o.sndLift;if(DONES.some(x=>x[0]===o.sndDone))sndDone=o.sndDone;
   if(typeof o.theme==='string')theme=o.theme;if(typeof o.shelf==='string')shelf=o.shelf;if(typeof o.wall==='string'&&WALLS.some(x=>x[0]===o.wall))wall=o.wall;if(typeof o.effect==='string')effect=o.effect;if(PLACED.some(x=>x[0]===o.placedLook))placedLook=o.placedLook;if(typeof o.vs==='number')VS=Math.min(1,Math.max(0,o.vs));if(typeof o.vb==='number')VB=Math.min(1,Math.max(0,o.vb));
-  stash=null;S=null;migrateLv(o.pvb|0,o.np|0);applyTheme();startLevel(builtin(),fracFor(lv));renderGems();renderStyles()}
+  stash=null;S=null;migrateLv(o.pvb|0,o.np|0);applyTheme();startClass();renderGems();renderStyles()}
 const leftCount=()=>S.cur.reduce((a,c,i)=>a+(c!==S.tgt[i]),0);
 const colorDone=c=>S.tgt.every((t,i)=>t!==c||S.cur[i]===c);
 /* boards are dealt in a background worker so big boards no longer freeze the screen (review 12-21).
@@ -43,6 +43,12 @@ function startLevel(P,frac,extra,after){sel=null;autoNext=false;const id=++dealS
   const onMsg=e=>{if(e.data.id!==id)return;w.removeEventListener('message',onMsg);w.removeEventListener('error',onErr);go(e.data.L)};
   const onErr=()=>{w.removeEventListener('message',onMsg);w.removeEventListener('error',onErr);dealW=null;go(makeLevel(P,frac))}; /* worker broke: deal here instead */
   w.addEventListener('message',onMsg);w.addEventListener('error',onErr);w.postMessage({id,P:P2,f:frac})}
+// Starts the class at lv. After the last class the pictures no longer start over (user 12-24): the finished last board stays,
+// and when an update adds classes the player goes on at the first new one.
+const allDone=()=>lv>=PICS.length&&!!S&&!S.photo&&!!S.finished;
+function startClass(after){const N=PICS.length;while(lv<=N&&cleared.includes(lv))lv++;
+  if(lv<=N){startLevel(builtin(),fracFor(lv),null,after);return}
+  lv=N;const P=builtin();startLevel(P,5,{cur:P.cells.slice(),finished:true},()=>{S.total=P.cells.filter(c=>c>=0).length;save();renderAll();if(after)after()})}
 function builtin(){const P=PICS[(lv-1)%PICS.length]();P.name=`클래스 ${lv} · ${P.name}`;return P}
 // clump size jumps around level to level (1 = small fiddly clumps, 10 = big easy ones).
 // Hard pictures (outlined ones, marked hd in patterns/hard.txt) always get small clumps.

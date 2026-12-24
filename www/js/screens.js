@@ -86,7 +86,7 @@ const drop=$('drop');['dragenter','dragover'].forEach(t=>drop.addEventListener(t
 ['rN','rK'].forEach(id=>$(id).addEventListener('input',preview));$('rH').addEventListener('input',()=>$('vH').textContent=$('rH').value);
 $('mCancel').onclick=()=>{SFX.ui();closeModal()};
 $('mGo').onclick=()=>{if(!pPat)return;closeModal();$('doneOv').hidden=true;SFX.magic();leaveClass();startLevel(pPat,+$('rH').value,{photo:true})};
-function backToLevels(){sel=null;anims.clear();view.z=1;view.x=view.y=0;SFX.magic();const hi=()=>toast(`${S.name} 이어서 하자!`);if(stash){S=stash;stash=null;compact();save();renderAll();hi()}else startLevel(builtin(),fracFor(lv),null,hi)}
+function backToLevels(){sel=null;anims.clear();view.z=1;view.x=view.y=0;SFX.magic();const hi=()=>toast(`${S.name} 이어서 하자!`);if(stash){S=stash;stash=null;compact();save();renderAll();hi()}else startClass(()=>{if(!allDone())hi()})}
 $('bPhoto').onclick=()=>{$('menuOv').hidden=true;openModal()};
 // sound pickers: tapping one plays it (4 quick beads, or the finish sound) and keeps it
 function renderSnds(){if($('cur-styles'))setTimeout(renderMenuCur);
@@ -178,9 +178,9 @@ $('bKbd').onclick=()=>setPack('kc','k_cream','kpull','k_roll','keyboard','키보
 $('bOrig').onclick=()=>setPack('gloss','ppyok','soft','chime','base','기본 비즈로 돌아왔어');
 $('menuOv').addEventListener('click',e=>{if(e.target.id==='menuOv')$('menuOv').hidden=true});
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
-function renderWin(){const fin=!!(S&&S.finished);$('winPanel').hidden=!fin;document.querySelector('.traySec').hidden=fin;if(fin)bounce($('winPanel'))}
+function renderWin(){const fin=!!(S&&S.finished);$('winPanel').hidden=!fin;document.querySelector('.traySec').hidden=fin;if(fin&&allDone()){$('wTxt').textContent='모든 클래스 완료!';$('wMsg').textContent='끝까지 다 깼어, 진짜 대단해! 새 클래스가 나오면 여기서 이어서 할 수 있어';$('wNext').textContent='홈으로'}if(fin)bounce($('winPanel'))}
 $('wNext').onclick=()=>$('dNext').onclick();
-$('dNext').onclick=()=>adBreak(()=>{$('doneOv').hidden=true;if(S.photo){backToLevels();return}lv++;SFX.magic();startLevel(builtin(),fracFor(lv))});
+$('dNext').onclick=()=>adBreak(()=>{$('doneOv').hidden=true;if(S.photo){backToLevels();return}if(allDone()){SFX.magic();showStart();return}lv++;SFX.magic();startClass()});
 $('dPhoto').onclick=()=>{if(!photoOpen())return;$('doneOv').hidden=true;if(!S.photo){lv++;stash=null}save();openModal()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();agClose()}});
 /* back button (user 12-17: one press closed the whole app). A spare history entry catches the press:
