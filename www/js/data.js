@@ -70,11 +70,26 @@ const BR_SET=['꾸덕꾸덕 푸딩악어','딸깍딸깍 키캡오리','비즈비
 const GROUP_SEC=SECRETS.findIndex(P=>P.name==='브레인롯 단체사진');
 const brLevels=()=>(window.CLEEZE_PATTERNS||[]).map((p,i)=>BR_SET.includes(p.n)?i+1:0).filter(Boolean);
 const PICS=(window.CLEEZE_PATTERNS||[]).map(p=>()=>({w:p.w,h:p.h,name:p.n,cyc:p.cy,pa:p.pa,cells:[...p.d].map(ch=>ch==='.'?-1:ch.charCodeAt(0)-97+(p.pa?BASE_N:0))}));
-// pastel pictures slot in between the old classes. A save from before a batch keeps playing the same pictures:
-// its class numbers are moved to where those pictures are now (user 12-17)
-function lvMap(oldV){const P=window.CLEEZE_PATTERNS||[],keep=[];P.forEach((p,i)=>{if(!p.pa||(p.v|0)<=oldV)keep.push(i+1)});return n=>n>=1&&n<=keep.length?keep[n-1]:n+(P.length-keep.length)}
-function migrateLv(oldV){if(oldV>=PVB)return;const m=lvMap(oldV),ren=x=>{if(x&&!x.photo&&typeof x.name==='string')x.name=x.name.replace(/^클래스 \d+/,'클래스 '+lv)};
-  lv=m(lv);cleared=cleared.map(m);const st={};for(const k in clearedSt)st[/^\d+$/.test(k)?m(+k):k]=clearedSt[k];clearedSt=st;ren(S);ren(stash)}
+// Moves a save from an older version to today's class list (user 12-17, 12-24). oldV = newest pastel batch, oldN = number of classes it knew.
+// - pictures it knew keep their record: class numbers move to where those pictures are now (pastel ones slot in between, new ones go at the end)
+// - after its last class the old version started over with picture 1 as class oldN+1, oldN+2 ... Those repeats are not today's new classes,
+//   so they are dropped and the player goes on at the first new class
+const OLD_N=[308,358,658]; // class count per pastel batch, for saves from before the count was stored (np)
+function migrateLv(oldV,oldN){const P=window.CLEEZE_PATTERNS||[],N=oldN||OLD_N[oldV]||P.length;
+  if(!oldN&&oldV===2)repairRepeats();
+  if(oldV>=PVB&&N>=P.length)return;
+  const keep=[];P.forEach((p,i)=>{if(keep.length<N&&(!p.pa||(p.v|0)<=oldV))keep.push(i+1)});const last=keep[keep.length-1]||0;
+  const ren=x=>{if(x&&!x.photo&&typeof x.name==='string')x.name=x.name.replace(/^클래스 \d+/,'클래스 '+lv)};
+  cleared=cleared.filter(n=>n<=N).map(n=>keep[n-1]);
+  const st={};for(const k in clearedSt){if(!/^\d+$/.test(k))st[k]=clearedSt[k];else if(+k<=N)st[keep[k-1]]=clearedSt[k]}clearedSt=st;
+  if(lv>N){lv=last+1;dropBoard()}else{lv=keep[lv-1];ren(S);ren(stash)}}
+const dropBoard=()=>{stash=null;if(S&&!S.photo)S=null}; // the class board in play was a repeat; a photo or legendary board stays
+// v1.0.62-67 counted those repeats (classes 359+) as today's new classes. Take back only what is surely a repeat.
+function repairRepeats(){const P=window.CLEEZE_PATTERNS||[],from=358,b=S&&!S.photo?S:stash,same=(x,i)=>{const q=PICS[i]();return q.w===x.w&&q.h===x.h&&q.cells.every((c,k)=>c===x.tgt[k])};let to=0;
+  if(lv<=from)return;
+  if(b&&b.tgt&&lv<=P.length&&!same(b,lv-1)&&PICS.slice(0,from).some((_,i)=>same(b,i))){to=lv+1;lv=from+1;dropBoard()} // still on a repeated picture: no new class was finished yet
+  else for(let k=from+1;k<Math.min(lv,P.length+1);k++)if(P[k-1].pa&&!cleared.includes(k))to=k; // classes are played in order, so a skipped pastel one means everything before it was a repeat
+  cleared=cleared.filter(n=>n<=from||n>=to);for(const k in clearedSt)if(+k>from&&+k<to)delete clearedSt[k]}
 if(!PICS.length)PICS.push(
   ()=>{const c=[];STRAW.forEach((r,y)=>{for(let x=0;x<16;x++){let k=SMAP[r[x]||'.'];if(k===4&&x+y>=19)k=20;if(k===4&&(x-5)**2+(y-7)**2<5)k=5;c.push(k)}});return{w:16,h:16,cells:c,name:'딸기'}});
 
