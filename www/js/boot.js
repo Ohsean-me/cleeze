@@ -30,3 +30,4 @@ if(loaded&&S){compact();renderAll();if(!S.finished&&!leftCount())setTimeout(win,
 try{if(localStorage.getItem('cleeze.gift1')!=='1'){gems+=100;localStorage.setItem('cleeze.gift1','1');save();renderGems();setTimeout(()=>toast('🍀 클로버 100개 선물 도착!'),800)}}catch(e){}
 applyTheme();
 showStart();
+if(brPending())setTimeout(()=>{if(!$('startOv').hidden&&brPending())brShow()},900);

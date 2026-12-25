@@ -136,7 +136,7 @@ function win(){
   const legSec=S.secret?SECRETS.findIndex(P=>P.name===(S.name||'').split(' · ').pop()):-1,pay=S.secret?(legSec>=0&&!clearedSt['s'+legSec]?40:0):first?10:0;/* legendary first clear: 40 (user 12-18, was 100) */gems+=pay;
   if(!S.photo&&!cleared.includes(lv))cleared.push(lv);
   if(S.back)pushRecent({k:'lv',n:S.back});else if(S.secret){if(legSec>=0)pushRecent({k:'sec',i:legSec})}else if(!S.photo)pushRecent({k:'lv',n:lv}); // home frames (photo boards are added in addToCollection)
-  if(!S.photo&&GROUP_SEC>=0&&!owned.includes('sec:'+GROUP_SEC)){const L=brLevels();if(L.length===BR_SET.length&&L.every(n=>cleared.includes(n))){owned.push('sec:'+GROUP_SEC);setTimeout(()=>{SFX.magic();toast('🔮 브레인롯 여덟 친구 다 모았다! 전설 도안 「브레인롯 단체사진」이 열렸어. 클래스 컬렉션에서 해봐')},1600)}}
+  if(brUnlock())setTimeout(()=>brShow(true),1600); /* after the whole-picture glow */
   if(!S.photo)clearedSt[lv]=style;const secI=S.secret?SECRETS.findIndex(P=>P.name===(S.name||'').split(' · ').pop()):-1;if(secI>=0)clearedSt['s'+secI]=style;
   const c=document.createElement('canvas');c.style.cssText='width:320px;position:fixed;left:-9999px';document.body.appendChild(c);drawGrid(c,S.w,S.h,S.tgt,false);$('doneImg').src=c.toDataURL();c.remove();
   // the whole picture glows once, then stays on screen to admire; the shelf turns into the "next" panel
@@ -145,6 +145,17 @@ function win(){
   S.finished=true;save();renderWin();
   if(S.secret)legendWin((S.name||'').split(' · ').pop(),pay);
 }
+// all 8 brainrot classes cleared: the group photo opens, and a popup shows the friends with a button straight to it (user 12-25)
+function brUnlock(){if(GROUP_SEC<0||owned.includes('sec:'+GROUP_SEC))return false;const L=brLevels();if(L.length!==BR_SET.length||!L.every(n=>cleared.includes(n)))return false;owned.push('sec:'+GROUP_SEC);return true}
+const BRKEY='cleeze.brpop'; // shown once per install
+function brShow(snd){try{localStorage.setItem(BRKEY,'1')}catch(e){}
+  $('brGrid').innerHTML=brLevels().map((n,k)=>`<span style="--k:${k}"><img alt="" src="${thumbOf(n-1)}">${picName(n-1).split(' ').pop()}</span>`).join('');
+  $('brOv').hidden=false;if(snd)GS.reveal('leg');confetti()}
+// opened it before this popup existed, or closed the app before it came up: show it on the start screen, unless the photo is already finished or in play
+function brPending(){try{return GROUP_SEC>=0&&owned.includes('sec:'+GROUP_SEC)&&!clearedSt['s'+GROUP_SEC]&&!(S&&S.secret&&S.name.endsWith(SECRETS[GROUP_SEC].name))&&localStorage.getItem(BRKEY)!=='1'}catch(e){return false}}
+$('brGo').onclick=()=>{ac();$('brOv').hidden=true;playSecret(GROUP_SEC)};
+$('brTest').hidden=!window.CLEEZE_FAKE_ADS;$('brTest').onclick=()=>{ac();$('menuOv').hidden=true;brShow(true)}; // preview page only
+$('brLater').onclick=()=>{ac();SFX.ui();$('brOv').hidden=true};
 // legendary (secret) picture finished: a big rainbow moment, then the gems counting up (user 12-16)
 function legendWin(name,got){const o=$('legOv');$('legName').textContent=name;$('legGemN').textContent='+0';$('legTot').textContent='';o.hidden=false;
   setTimeout(()=>{GS.reveal('legwin');confetti();setTimeout(confetti,700)},250);

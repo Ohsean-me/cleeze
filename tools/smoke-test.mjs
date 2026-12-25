@@ -45,6 +45,16 @@ await step('finish a class and go to the next', async () => {
   await page.click('#wNext'); await until(() => !dealing && !S.finished);
   if (await page.evaluate(() => lv) !== lv0 + 1) throw new Error('did not move on to the next class');
 });
+await step('brainrot set popup leads to the legendary picture', async () => {
+  await page.evaluate(() => { const L = brLevels(); if (L.length !== 8) throw new Error('brainrot classes missing'); window._keep = lv; lv = L[7]; cleared.push(...L.slice(0, 7)); startLevel(builtin(), 5); });
+  await until(() => !dealing && S.name.includes(BR_SET[7]));
+  await page.evaluate(() => { S.cur = S.tgt.slice(); win(); });
+  await until(() => !document.getElementById('brOv').hidden);
+  const n = await page.evaluate(() => [...document.querySelectorAll('#brGrid img')].filter(i => i.src).length); if (n !== 8) throw new Error(`popup shows ${n} friends`);
+  await page.waitForTimeout(1200); await page.click('#brGo');
+  await until(() => !dealing && document.getElementById('brOv').hidden && S.secret && S.name.endsWith('브레인롯 단체사진') && !S.finished);
+  await page.evaluate(() => { cleared = cleared.filter(k => k < _keep); lv = _keep; S = null; startClass(); }); await until(() => !dealing && S && !S.photo);
+});
 await step('menu', async () => { await page.click('#bMenu'); await until(() => !document.getElementById('menuOv').hidden); await page.mouse.click(4, 4); await until(() => document.getElementById('menuOv').hidden); });
 await step('home', async () => { await page.click('#bHome'); await until(() => !document.getElementById('startOv').hidden); await page.waitForTimeout(500); });
 await step('settings from home', async () => { await page.click('#sSet'); await until(() => !document.getElementById('menuOv').hidden); await page.click('[data-tab=etc]'); await page.click('#bCode'); await until(() => !document.getElementById('codeOv').hidden); await page.mouse.click(4, 4); await until(() => document.getElementById('codeOv').hidden); if (await page.evaluate(() => document.getElementById('startOv').hidden)) throw new Error('left the home screen'); });
