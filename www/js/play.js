@@ -9,7 +9,12 @@ function trayBusy(){const now=performance.now();for(const v of trayVis.values())
 function renderTray(arrive){
   const tg=$('selTag');if(sel&&sel.idx.length){const txt=`${PAL[sel.color][0]} ${sel.idx.length}개`,chg=tg.hidden||tg.lastChild.textContent!==txt;tg.hidden=false;tg.firstChild.style.setProperty('--img',beadVar(sel.color));tg.lastChild.textContent=txt;if(chg)bounce(tg)}else tg.hidden=true;
   trayEl.dataset.st=style;trayEl.classList.add('hole');const hu=`url(${holeURL()})`;if(trayEl._hole!==hu){trayEl._hole=hu;trayEl.style.setProperty('--hole',hu)}
-  trayEl.innerHTML=S.tray.map((_,k)=>{const v=slotView(k);return`<div class="s${v.c>=0?' b':''}${arrive&&arrive.has(k)?' in':''}${v.up?' up':''}" data-k="${k}"${v.c>=0?` style="--img:${beadVar(v.c)}"`:''}></div>`}).join('')+'<div class="s x"></div>'.repeat(Math.max(0,MAX-S.tray.length));
+  // only the spots that changed are rebuilt; a lifted or arriving bead always gets a fresh element so its little jump starts over
+  const n=Math.max(MAX,S.tray.length);while(trayEl.children.length>n)trayEl.lastChild.remove();
+  for(let k=0;k<n;k++){let e=trayEl.children[k];const on=k<S.tray.length,v=on?slotView(k):{c:-1},cls=on?'s'+(v.c>=0?' b':'')+(arrive&&arrive.has(k)?' in':'')+(v.up?' up':''):'s x';
+    if(!e||/ (in|up)\b/.test(cls)||e.classList.contains('up')){const d=document.createElement('div');if(e)e.replaceWith(d);else trayEl.appendChild(d);e=d}
+    if(e.className!==cls)e.className=cls;if(on){if(e.dataset.k!==''+k)e.dataset.k=k}else if(e.dataset.k!=null)delete e.dataset.k;
+    const im=v.c>=0?beadVar(v.c):'';if(e.style.getPropertyValue('--img')!==im){if(im)e.style.setProperty('--img',im);else e.style.removeProperty('--img')}}
   const used=S.tray.filter(c=>c>=0).length;$('trayInfo').textContent=`${used}/${S.tray.length}칸`;
   $('bPlus').disabled=S.tray.length>=MAX;$('bPlus').textContent=S.tray.length>=MAX?'최대 6줄':adsOn()?'선반 늘리기':'애교로 +칸';
 }
