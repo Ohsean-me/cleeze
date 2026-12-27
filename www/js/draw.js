@@ -271,6 +271,9 @@ function sprite(ci,r,st=style){const k=st+ci+'_'+r;if(sprites.has(k))return spri
 const urls=new Map();
 function holeURL(){const k='hole:'+style;if(!urls.has(k)){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');shapePath(g,style,32,32,isKC(style)?27:29);g.fillStyle='#000';g.fill();urls.set(k,c.toDataURL())}return urls.get(k)}
 function beadURL(ci){const k=style+ci;if(!urls.has(k))urls.set(k,sprite(ci,26).toDataURL());return urls.get(k)}
+// the same picture as a short CSS name: the long image text is handed to the page once per colour instead of on every tap
+const beadVars=new Map();
+function beadVar(ci){const n='--bd-'+style+ci,u=beadURL(ci);if(beadVars.get(n)!==u){beadVars.set(n,u);document.documentElement.style.setProperty(n,`url(${u})`)}return`var(${n})`}
 const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
 function css(v){probe.style.color=`var(${v})`;return getComputedStyle(probe).color}
 // background picture: flat colour fields, same colours merge into one shape, no lines
@@ -282,18 +285,21 @@ function bgLayer(w,h,cells,c,dpr){const key=w+'x'+h+':'+c.toFixed(3)+':'+dpr+':'
   const cv2=document.createElement('canvas');cv2.width=Math.round(w*c*dpr);cv2.height=Math.round(h*c*dpr);const g=cv2.getContext('2d');g.scale(dpr,dpr);
   for(let i=0;i<cells.length;i++){const x=i%w,y=i/w|0;g.fillStyle=BGC[cells[i]];g.fillRect(Math.floor(x*c),Math.floor(y*c),Math.ceil(c)+1,Math.ceil(c)+1)}
   bgCache={key,cv:cv2};return cv2}
-function drawGrid(canvas,w,h,cells,live){
-  const g=canvas.getContext('2d'),dpr=Math.min(devicePixelRatio||1,2.5),main=canvas===cv,W=canvas.clientWidth||300,c0=main?baseC:W/w,H=main?(canvas.clientHeight||c0*h):c0*h;
+// boxes: only repaint these cell rectangles [x0,y0,x1,y1) of what is already on the canvas (moving beads); without it the whole picture is painted
+function drawGrid(canvas,w,h,cells,live,boxes){
+  const g=canvas.getContext('2d'),dpr=Math.min(devicePixelRatio||1,2.5),main=canvas===cv,W=main&&fitW?fitW:canvas.clientWidth||300,c0=main?baseC:W/w,H=main?(fitH||canvas.clientHeight||c0*h):c0*h;
   if(canvas.width!==Math.round(W*dpr)||canvas.height!==Math.round(H*dpr)){canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);if(!main)canvas.style.height=H+'px'}
-  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,canvas.width,canvas.height);const z=main?view.z:1,vx=main?view.x:0,vy=main?view.y:0,c=c0*z;{// background drawn in device pixels on the exact cell grid, so beads sit dead-centre in their squares at any zoom
-    const bg=live?S.tgt:cells,ex=k=>Math.round((vx+k*c)*dpr),ey=k=>Math.round((vy+k*c)*dpr);
-    for(let y=0;y<h;y++){const Y0=ey(y),Y1=ey(y+1);if(Y1<0||Y0>canvas.height)continue;let x=0;while(x<w){const k=bg[y*w+x];let e=x+1;while(e<w&&bg[y*w+e]===k)e++;if(k>=0){g.fillStyle=BGC[k];g.fillRect(ex(x),Y0,ex(e)-ex(x),Y1-Y0)}x=e}}}
+  const z=main?view.z:1,vx=main?view.x:0,vy=main?view.y:0,c=c0*z,ex=k=>Math.round((vx+k*c)*dpr),ey=k=>Math.round((vy+k*c)*dpr);
+  const selSet=live&&sel&&sel.src==='board'?new Set(sel.idx):null,r=c*.43,rs=Math.round(r*dpr),now=performance.now(),tw=live&&now<hintUntil,hm=selSet&&heldFloat?'float':'off';
+  for(const B of boxes||[null]){const bx0=B?B[0]:0,by0=B?B[1]:0,bx1=B?B[2]:w,by1=B?B[3]:h;
+  g.setTransform(1,0,0,1,0,0);if(B){const X=ex(bx0),Y=ey(by0),BW=ex(bx1)-X,BH=ey(by1)-Y;g.save();g.beginPath();g.rect(X,Y,BW,BH);g.clip();g.clearRect(X,Y,BW,BH)}else g.clearRect(0,0,canvas.width,canvas.height);
+  {// background drawn in device pixels on the exact cell grid, so beads sit dead-centre in their squares at any zoom
+    const bg=live?S.tgt:cells;
+    for(let y=Math.max(0,by0);y<Math.min(h,by1);y++){const Y0=ey(y),Y1=ey(y+1);if(Y1<0||Y0>canvas.height)continue;const xe=Math.min(w,bx1);let x=Math.max(0,bx0);while(x<xe){const k=bg[y*w+x];let e=x+1;while(e<xe&&bg[y*w+e]===k)e++;if(k>=0){g.fillStyle=BGC[k];g.fillRect(ex(x),Y0,ex(e)-ex(x),Y1-Y0)}x=e}}}
   g.setTransform(dpr,0,0,dpr,0,0);
-  const selSet=live&&sel&&sel.src==='board'?new Set(sel.idx):null,r=c*.43,rs=Math.round(r*dpr),now=performance.now(),peg=css('--peg'),tw=live&&now<hintUntil;
-  const hm=selSet&&heldFloat?'float':'off';
   for(const pass of selSet?[0,1]:[0]){
   if(pass===1)drawHeld(g,selSet,w,c,vx,vy,now,dpr,hm);else if(hm==='fade')g.globalAlpha=.45;
-  for(let i=0;i<cells.length;i++){
+  for(let yy=Math.max(0,by0-1);yy<Math.min(h,by1+1);yy++)for(let xx=Math.max(0,bx0-1);xx<Math.min(w,bx1+1);xx++){const i=yy*w+xx; /* a bead never reaches further than the next cell */
     if(selSet&&(pass===0)===selSet.has(i))continue;
     const x=i%w,y=i/w|0,cx=Math.round((vx+x*c+c/2)*dpr)/dpr,cy=Math.round((vy+y*c+c/2)*dpr)/dpr,ci=cells[i],an=live&&anims.get(i);
     if(cx<-c||cy<-c||cx>W+c||cy>H+c)continue;
@@ -312,13 +318,17 @@ function drawGrid(canvas,w,h,cells,live){
     let oy=0;if(live&&selSet&&selSet.has(i)){const p=Math.min(1,(now-(sel.t0||0))/380),b=1+2.7*(p-1)**3+1.7*(p-1)**2;const fl=hm==='float';sc*=1+(fl?.26:.16)*b;oy=-c*(fl?.28:.1)*b;if(!fl){g.fillStyle='rgba(60,20,45,.22)';g.beginPath();g.ellipse(cx,cy+c*.2,r*.8,r*.35,0,0,7);g.fill()}}
     const sp=live&&placedLook!=='off'&&ci===S.tgt[i]&&!(an&&an.type==='pop')?placedSprite(ci,rs):sprite(ci,rs),sz=sp.width/dpr*sc,dw=sz*kx,dh=sz*ky;if(pw){const n=8,sw=sp.width,shh=sp.height,y0=cy+sz/2-dh+oy+kd;for(let q=0;q<n;q++){const h=1-(q+.5)/n,dx=pw*c*Math.sin(pt-h*2.2)*h*1.6;g.drawImage(sp,0,shh*q/n,sw,shh/n,cx-dw/2+ox+dx,y0+dh*q/n,dw,dh/n+.6)}}else g.drawImage(sp,cx-dw/2+ox,cy+sz/2-dh+oy+kd,dw,dh);
     if(live&&shines.length)for(const sh of shines){if(S.tgt[i]!==sh.c)continue;const t=(now-sh.t0-(x+y)*22)/520;if(t<=0||t>=1)continue;const a=Math.sin(t*Math.PI);
-      const gr=g.createRadialGradient(cx,cy,0,cx,cy,c*.75);gr.addColorStop(0,`rgba(255,255,255,${.85*a})`);gr.addColorStop(.6,`rgba(255,250,220,${.35*a})`);gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(cx-c,cy-c,c*2,c*2);
+      g.globalAlpha=a;g.drawImage(shineSprite(c*dpr),cx-c,cy-c,c*2,c*2);g.globalAlpha=1;
       if((x*7+y*13)%5===0){const s2=c*.38*a;g.fillStyle=`rgba(255,255,255,${a})`;g.beginPath();g.moveTo(cx,cy-s2);g.lineTo(cx+s2*.22,cy-s2*.22);g.lineTo(cx+s2,cy);g.lineTo(cx+s2*.22,cy+s2*.22);g.lineTo(cx,cy+s2);g.lineTo(cx-s2*.22,cy+s2*.22);g.lineTo(cx-s2,cy);g.lineTo(cx-s2*.22,cy-s2*.22);g.fill()}}
     if(tw&&cells[i]!==S.tgt[i]){const a=.5+.5*Math.sin(now/120+i);g.fillStyle=`rgba(255,255,255,${.85*a})`;g.beginPath();const s=c*.32*a+1;g.moveTo(cx,cy-s);g.lineTo(cx+s*.25,cy-s*.25);g.lineTo(cx+s,cy);g.lineTo(cx+s*.25,cy+s*.25);g.lineTo(cx,cy+s);g.lineTo(cx-s*.25,cy+s*.25);g.lineTo(cx-s,cy);g.lineTo(cx-s*.25,cy-s*.25);g.fill()}
     if(an&&an.type==='pop'&&!isKC(style)){const t=(now-an.t0)/480;if(t>0&&t<1){g.fillStyle=PAL[ci][1];g.globalAlpha=1-t;for(let k=0;k<6;k++){const a=k/6*Math.PI*2+.3,d=c*(.5+t*.7);g.beginPath();g.arc(cx+Math.cos(a)*d,cy+Math.sin(a)*d,c*.08*(1-t)+.5,0,7);g.fill()}g.globalAlpha=1}}
   }
   g.globalAlpha=1}
+  if(B)g.restore()}
 }
+// the soft light of the finished-colour wave, painted once per size
+let shineCv=null;
+function shineSprite(R){R=Math.round(R);if(shineCv&&shineCv.R===R)return shineCv;const c=document.createElement('canvas');c.width=c.height=R*2;c.R=R;const g=c.getContext('2d'),gr=g.createRadialGradient(R,R,0,R,R,R*.75);gr.addColorStop(0,'rgba(255,255,255,.85)');gr.addColorStop(.6,'rgba(255,250,220,.35)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,R*2,R*2);return shineCv=c}
 let hgCv=null;
 function hgBlob(set,w,c,vx,vy,oy,R,col,W,H,dpr){if(!hgCv)hgCv=document.createElement('canvas');if(hgCv.width!==W||hgCv.height!==H){hgCv.width=W;hgCv.height=H}const q=hgCv.getContext('2d');q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,W,H);q.setTransform(dpr,0,0,dpr,0,0);q.fillStyle=col;for(const i of set){const x=i%w,y=i/w|0;q.beginPath();q.arc(vx+x*c+c/2,vy+y*c+c/2+oy,R,0,7);q.fill()}return hgCv}
 let hgCv2=null;
@@ -331,16 +341,43 @@ function drawHeld(g,set,w,c,vx,vy,now,dpr,hm){if(hm==='off'||hm==='fade')return;
   else if(hm==='cream'){g.globalAlpha=p;g.shadowColor='rgba(90,40,70,.28)';g.shadowBlur=10*u;g.shadowOffsetY=3*u;g.drawImage(B(-c*.1*p,c*.78,'#fff8ef'),0,0)}
   g.filter='none';g.restore()}
 // the board canvas fills the whole play area (top bar to shelf), so zooming in uses the full screen, not just the picture's box
-let baseC=10;
+let baseC=10,fitW=0,fitH=0;
 function drawSwitch(g,x,y,r,k,p=0){const a=r*.8,q=a*.22,dy=a*.14*p,sy=1-.1*p; // p: 0 = up, 1 = pushed down by a keycap
   // empty keycap spot (user 12-16 pick B): pale socket + a big stem in the exact answer colour, so white / gray / dark gray never blur together
   const h=PAL[k][1];g.save();g.translate(x,y+dy);g.scale(1,sy);
   g.beginPath();rrect(g,-a,-a,a*2,a*2,q);g.fillStyle='rgba(255,255,255,.55)';g.fill();g.strokeStyle='rgba(0,0,0,.18)';g.lineWidth=Math.max(1,r*.05);g.stroke();
   const L=a*1.15*(1-.2*p),T=a*.46;g.beginPath();g.rect(-T/2,-L/2,T,L);g.rect(-L/2,-T/2,L,T);g.strokeStyle=shade(h,-.5);g.lineWidth=Math.max(1.5,r*.11);g.stroke();g.fillStyle=h;g.fill();
   g.restore()}
-function fit(){const W=Math.floor(wrap.clientWidth),H=Math.floor(wrap.clientHeight);if(!W||!H)return;baseC=Math.min(W/S.w,H/S.h);if(cv.style.width!==W+'px'||cv.style.height!==H+'px'){cv.style.width=W+'px';cv.style.height=H+'px'} /* height too: the shelf growing to 6 rows shrinks the board area (bug 12-17: board covered the shelf) */clampView()}
-function drawBoard(){if(S)fit();if(S)drawGrid(cv,S.w,S.h,peek?S.tgt:S.cur,!peek)}
+function fit(){const W=Math.floor(wrap.clientWidth),H=Math.floor(wrap.clientHeight);if(!W||!H)return;fitW=W;fitH=H;baseC=Math.min(W/S.w,H/S.h);if(cv.style.width!==W+'px'||cv.style.height!==H+'px'){cv.style.width=W+'px';cv.style.height=H+'px'} /* height too: the shelf growing to 6 rows shrinks the board area (bug 12-17: board covered the shelf) */clampView()}
+function drawBoard(){if(!S)return;fit();drawGrid(cv,S.w,S.h,peek?S.tgt:S.cur,!peek);painted=null;if(!peek)boardSig();warmSprites()}
+/* ---------- repaint only what moves ---------- */
+// painted = what each cell looked like when it was last put on the canvas. -1 = it was moving, so it has to be painted again next time.
+let painted=null,paintKey='';
+function boardSig(){const now=performance.now(),n=S.cur.length,q=new Int32Array(n),onB=sel&&sel.src==='board',hold=onB?new Set(sel.idx):null,rise=onB&&now-(sel.t0||0)<380;
+  for(let i=0;i<n;i++){const t=S.tgt[i];if(t<0)continue;const c=S.cur[i],a=anims.get(i);let v=((c+1)*64+t+1)*8;
+    if(a){if(a.type==='pop'&&now<a.t0)v=((c+1)*64+t+1)*8+1; /* its bead is still on the way: an empty spot */
+      else if(a.type==='ghost')v=now<a.t0+a.d?((a.c+1)*64+t+1)*8+2:v;
+      else v=-1}
+    if(hold&&hold.has(i))v=rise?-1:v+3;
+    if(v!==-1)for(const sh of shines)if(sh.c===t){const e=now-sh.t0-(i%S.w+(i/S.w|0))*22;if(e>0&&e<520){v=-1;break}}
+    q[i]=v}
+  const old=painted;painted=q;paintKey=[S.w,S.h,baseC,view.z,view.x,view.y,style,placedLook,devicePixelRatio,cv.width,cv.height].join();return old}
+function drawMoving(){if(!S)return;const key=paintKey,old=painted,now=performance.now();
+  if(peek||!old||old.length!==S.cur.length||now<hintUntil||(heldFloat&&sel&&sel.src==='board')){drawBoard();return}
+  boardSig();if(paintKey!==key){drawBoard();return}
+  const w=S.w,h=S.h;let L=[];
+  for(let i=0;i<old.length;i++)if(painted[i]===-1||painted[i]!==old[i]){const x=i%w,y=i/w|0;L.push([x-1,y-1,x+2,y+2]) /* may stick out past the picture: edge beads do too */}
+  if(!L.length)return;
+  // join boxes that touch, so no spot is painted twice
+  for(let go=true;go;){go=false;const M=[];for(const b of L){const m=M.find(m=>b[0]<m[2]&&m[0]<b[2]&&b[1]<m[3]&&m[1]<b[3]);if(m){m[0]=Math.min(m[0],b[0]);m[1]=Math.min(m[1],b[1]);m[2]=Math.max(m[2],b[2]);m[3]=Math.max(m[3],b[3]);go=true}else M.push(b)}L=M}
+  drawGrid(cv,w,h,S.cur,true,L)}
+// a phone may drop the canvas while the app is in the background: paint everything again on return
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)drawBoard()});addEventListener('pageshow',e=>{if(e.persisted)drawBoard()});
+// get every bead picture of this board ready ahead of time, one colour at a time, so the first tap doesn't have to wait for it
+let warmKey='',warmT=0;
+function warmSprites(){if(peek||view.z>1.01||!fitW)return;const rs=Math.round(baseC*.43*Math.min(devicePixelRatio||1,2.5)),k=[style,placedLook,rs,S.name,seaOld,glassOld].join();if(k===warmKey)return;warmKey=k;clearTimeout(warmT);
+  const L=[...new Set(S.tgt)].filter(c=>c>=0);const one=()=>{if(warmKey!==k||!L.length)return;if(!anims.size){const c=L.pop();beadVar(c);sprite(c,rs);if(placedLook!=='off')placedSprite(c,rs)}warmT=setTimeout(one,30)};warmT=setTimeout(one,200)}
 let looping=false;
-function loop(){const now=performance.now();shines=shines.filter(sh=>now-sh.t0<(S?(S.w+S.h)*22:0)+600);for(const[k,a]of anims)if(now-a.t0>(a.d||300)+300)anims.delete(k);drawBoard();if(anims.size||shines.length||now<hintUntil||(sel&&now-(sel.t0||0)<420))requestAnimationFrame(loop);else looping=false}
+function loop(){const now=performance.now();shines=shines.filter(sh=>now-sh.t0<(S?(S.w+S.h)*22:0)+600);for(const[k,a]of anims)if(now-a.t0>(a.d||300)+300)anims.delete(k);drawMoving();if(anims.size||shines.length||now<hintUntil||(sel&&now-(sel.t0||0)<420))requestAnimationFrame(loop);else looping=false}
 function kick(){if(!looping){looping=true;requestAnimationFrame(loop)}}
 
