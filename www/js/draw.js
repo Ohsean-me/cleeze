@@ -224,7 +224,11 @@ function paintBead0(g,m,r,hex,st){r*=BSZ[st]||1;
     if(st==='flower'){g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.arc(m,m,r*.26,0,7);g.fill()}
     g.restore();return}
   const circ=(R,y=0)=>{g.beginPath();g.arc(m,m+y,R,0,7)};
-  if(st==='jelly'){
+  if(st==='jelly'&&hex===PAL[0][1]){ // white jelly (user 12-27, pick D): shaded body, bright inside at the bottom, so the white highlight shows
+    circ(r);g.fillStyle=NS?'#cfd8e6':'#aeb9cb';g.fill();circ(r*.92);g.fillStyle='#e2e8f1';g.fill();
+    g.save();circ(r*.92);g.clip();const t=g.createRadialGradient(m+r*.12,m+r*.5,0,m+r*.12,m+r*.5,r*.85);t.addColorStop(0,'#fff');t.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=t;g.fillRect(m-r,m-r,r*2,r*2);g.restore();
+    g.fillStyle='#fff';g.beginPath();g.ellipse(m-r*.28,m-r*.42,r*.38,r*.18,-.5,0,7);g.fill();g.beginPath();g.arc(m+r*.42,m+r*.38,r*.1,0,7);g.fill();
+  }else if(st==='jelly'){
     circ(r);g.fillStyle=NS?hex:shade(hex,-.18);g.fill();
     const gr=g.createRadialGradient(m,m+r*.15,r*.1,m,m,r*.95);gr.addColorStop(0,shade(hex,.35));gr.addColorStop(1,hex);circ(r*.9);g.fillStyle=gr;g.fill();
     g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.ellipse(m-r*.28,m-r*.42,r*.38,r*.18,-.5,0,7);g.fill();
