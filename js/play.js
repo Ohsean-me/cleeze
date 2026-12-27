@@ -3,13 +3,13 @@
 // trayVis: slots whose bead is still on its way. 'ghost' = bead hasn't left yet (still shown, lifted); 'pend' = bead hasn't arrived yet (slot still looks empty)
 const trayVis=new Map();
 function slotView(k){const c=S.tray[k],v=trayVis.get(k),now=performance.now();if(v&&now>=v.until){trayVis.delete(k)}else if(v){return v.kind==='ghost'?{c:v.c,up:1}:{c:-1}}return{c,up:c>=0&&sel&&sel.src==='tray'&&sel.idx.includes(k)}}
-function updSlot(k,arr){const e=trayEl.querySelector(`[data-k="${k}"]`);if(!e)return;const v=slotView(k);e.className='s'+(v.c>=0?' b':'')+(v.up?' up':'');if(v.c>=0)e.style.setProperty('--img',`url(${beadURL(v.c)})`);else e.style.removeProperty('--img');if(arr&&v.c>=0){void e.offsetWidth;e.classList.add('in')}}
+function updSlot(k,arr){const e=trayEl.querySelector(`[data-k="${k}"]`);if(!e)return;const v=slotView(k);const again=arr&&e.classList.contains('in');e.className='s'+(v.c>=0?' b':'')+(v.up?' up':'');if(v.c>=0)e.style.setProperty('--img',beadVar(v.c));else e.style.removeProperty('--img');if(arr&&v.c>=0){if(again)void e.offsetWidth;e.classList.add('in')}}
 function boardBusy(){const now=performance.now();for(const a of anims.values())if(a.type==='pop'&&now<a.t0+(isKC(style)?240:120))return true;return false}
 function trayBusy(){const now=performance.now();for(const v of trayVis.values())if(now<v.until)return true;return false}
 function renderTray(arrive){
-  const tg=$('selTag');if(sel&&sel.idx.length){const txt=`${PAL[sel.color][0]} ${sel.idx.length}개`,chg=tg.hidden||tg.lastChild.textContent!==txt;tg.hidden=false;tg.firstChild.style.setProperty('--img',`url(${beadURL(sel.color)})`);tg.lastChild.textContent=txt;if(chg)bounce(tg)}else tg.hidden=true;
-  trayEl.dataset.st=style;trayEl.classList.add('hole');trayEl.style.setProperty('--hole',`url(${holeURL()})`);
-  trayEl.innerHTML=S.tray.map((_,k)=>{const v=slotView(k);return`<div class="s${v.c>=0?' b':''}${arrive&&arrive.has(k)?' in':''}${v.up?' up':''}" data-k="${k}"${v.c>=0?` style="--img:url(${beadURL(v.c)})"`:''}></div>`}).join('')+'<div class="s x"></div>'.repeat(Math.max(0,MAX-S.tray.length));
+  const tg=$('selTag');if(sel&&sel.idx.length){const txt=`${PAL[sel.color][0]} ${sel.idx.length}개`,chg=tg.hidden||tg.lastChild.textContent!==txt;tg.hidden=false;tg.firstChild.style.setProperty('--img',beadVar(sel.color));tg.lastChild.textContent=txt;if(chg)bounce(tg)}else tg.hidden=true;
+  trayEl.dataset.st=style;trayEl.classList.add('hole');const hu=`url(${holeURL()})`;if(trayEl._hole!==hu){trayEl._hole=hu;trayEl.style.setProperty('--hole',hu)}
+  trayEl.innerHTML=S.tray.map((_,k)=>{const v=slotView(k);return`<div class="s${v.c>=0?' b':''}${arrive&&arrive.has(k)?' in':''}${v.up?' up':''}" data-k="${k}"${v.c>=0?` style="--img:${beadVar(v.c)}"`:''}></div>`}).join('')+'<div class="s x"></div>'.repeat(Math.max(0,MAX-S.tray.length));
   const used=S.tray.filter(c=>c>=0).length;$('trayInfo').textContent=`${used}/${S.tray.length}칸`;
   $('bPlus').disabled=S.tray.length>=MAX;$('bPlus').textContent=S.tray.length>=MAX?'최대 6줄':adsOn()?'선반 늘리기':'애교로 +칸';
 }
@@ -19,13 +19,20 @@ function renderAll(){renderVol();if($("winPanel"))renderWin();renderTray();rende
 let tT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),2200)}
 
 /* ---------- flying beads ---------- */
-function cellRect(i){const rc=cv.getBoundingClientRect(),c=baseC*view.z;return{x:rc.left+view.x+(i%S.w)*c+c*.05,y:rc.top+view.y+(i/S.w|0)*c+c*.05,s:c*.9}}
+function cellRect(i){const rc=flyRc||cv.getBoundingClientRect(),c=baseC*view.z;return{x:rc.left+view.x+(i%S.w)*c+c*.05,y:rc.top+view.y+(i/S.w|0)*c+c*.05,s:c*.9}}
 function slotRect(k){const e=trayEl.querySelector(`[data-k="${k}"]`);if(!e)return null;const r=e.getBoundingClientRect();return{x:r.left,y:r.top,s:r.width}}
-// flying bead: both ends are looked up every frame, so panning/zooming mid-flight keeps it heading to the right spot
+// flying bead: both ends are looked up every frame, so panning/zooming mid-flight keeps it heading to the right spot.
+// All beads in the air share one frame loop: first read every position, then move them all, so the page is measured only once per frame.
+const flying=new Set(),flyPool=[];let flyRc=null,flyOn=false;
+function flyStep(){flyRc=cv.getBoundingClientRect();const now=performance.now(),mv=[];
+  for(const f of flying){const t=Math.min(1,(now-f.t0)/320),e=t<.5?2*t*t:1-(-2*t+2)**2/2,a=f.get(f.A)||f.a0,b=f.get(f.B);mv.push([f,b&&t<1,b&&[a.x+(b.x-a.x)*e,a.y+(b.y-a.y)*e,a.s+(b.s-a.s)*e]])}
+  flyRc=null;
+  for(const[f,on,m]of mv){if(on){f.d.style.transform=`translate(${m[0]}px,${m[1]}px) scale(${m[2]/f.s})`;f.d.style.visibility=''}else{f.d.style.visibility='hidden';flying.delete(f);if(flyPool.length<40)flyPool.push(f.d);else f.d.remove()}}
+  if(flying.size)requestAnimationFrame(flyStep);else{flyOn=false;clearTimeout(flyStep.t);flyStep.t=setTimeout(()=>{if(!flying.size)flyPool.splice(0).forEach(d=>d.remove())},4000)}}
 function fly(color,A,B,delay){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const get=v=>typeof v==='function'?v():v;
-  setTimeout(()=>{const a0=get(A);if(!a0)return;const d=document.createElement('i');d.className='fly';d.style.setProperty('--img',`url(${beadURL(color)})`);d.style.width=d.style.height=a0.s+'px';d.style.transition='none';document.body.appendChild(d);
-    const t0=performance.now();(function step(){const t=Math.min(1,(performance.now()-t0)/320),e=t<.5?2*t*t:1-(-2*t+2)**2/2,a=get(A)||a0,b=get(B);if(!b){d.remove();return}
-      const x=a.x+(b.x-a.x)*e,y=a.y+(b.y-a.y)*e,sz=a.s+(b.s-a.s)*e;d.style.transform=`translate(${x}px,${y}px) scale(${sz/a0.s})`;d.style.transformOrigin='0 0';if(t<1)requestAnimationFrame(step);else d.remove()})()},delay)}
+  setTimeout(()=>{const a0=get(A);if(!a0)return;const b0=get(B);if(!b0)return;let d=flyPool.pop();if(!d){d=document.createElement('i');d.className='fly';document.body.appendChild(d)}
+    const s=Math.max(a0.s,b0.s);d.style.setProperty('--img',beadVar(color));d.style.width=d.style.height=s+'px';d.style.visibility='hidden';
+    flying.add({d,A,B,a0,s,get,t0:performance.now()});if(!flyOn){flyOn=true;flyStep()}},delay)}
 
 /* ---------- core loop ---------- */
 // 1) tap a bead on the board: it and every connected bead of the same colour (diagonals too) float up.
