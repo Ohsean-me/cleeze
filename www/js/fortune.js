@@ -148,7 +148,7 @@ function ftAgain(host,f,snd,onClose){host.innerHTML='';host.classList.add('ftHos
 if(typeof GS!=='undefined'){
   $('sGacha').insertAdjacentHTML('afterend',`<button id="sFortune" class="sFt" aria-label="포춘쿠키 (클로버 ${FT_COST}개)"><span class="sFtL">포춘쿠키 🍀${FT_COST}</span><span class="sFtM">${ftIcon()}</span></button>`);
   document.body.insertAdjacentHTML('beforeend',`<div id="ftOv" class="ov" hidden style="z-index:46"><div class="card" style="text-align:center"><h2>포춘쿠키</h2><p class="gaTop">🍀 <span class="gemN">${gems}</span> · 하루 한 번</p><div id="ftStage" class="ftStage"><div id="ftHost"></div></div><p id="ftHint" class="gaHint"></p><div class="row" style="justify-content:center;margin-top:12px"><button id="ftClose">닫기</button></div></div></div>`)}
-const ftSnd=()=>({smp:n=>{if(muted)return;const c=ac();ftSmp(c,master,n,VS)},reveal:()=>GS.reveal('ft'),ui:()=>SFX.ui(),hint:(t,p)=>{const h=$('ftHint');h.textContent=t;h.classList.toggle('pulse',!!p)}});
+const ftSnd=()=>({smp:n=>{if(muted)return;const c=ac();ftSmp(c,master,n,VS*(LOUD[n]||1))},reveal:()=>GS.reveal('ft'),ui:()=>SFX.ui(),hint:(t,p)=>{const h=$('ftHint');h.textContent=t;h.classList.toggle('pulse',!!p)}});
 /* grey once today's cookie is opened */
 function ftHome(){const b=$('sFortune');if(b)b.classList.toggle('used',!DEV_UNLOCK&&!!ftGet())} /* developer mode: no daily limit (user 12-22) */
 function ftClose(){$('ftOv').hidden=true;$('ftHost').innerHTML='';ftHome()}

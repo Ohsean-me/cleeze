@@ -20,7 +20,7 @@ function homeSky(){const t=skyNow();$('sWin').className='sWin '+t;$('sFriends').
 function showStart(){renderGems();lockPhoto();ftHome();homeFrames();homeSky();const st=$('startOv');st.hidden=false;st.classList.remove('out');
   $('sBeads').innerHTML=[6,2,12,9,7,5,3].map((c,k)=>`<i data-c="${c}" style="--img:url(${beadURL(c)});animation-delay:${k*.09}s"></i>`).join('');
   const started=S&&!S.photo&&leftCount()<S.total;$('sPlay').textContent=S&&S.photo?(S.back?'새 도안 이어하기':S.secret?'전설 도안 이어하기':'사진 도안 이어하기'):allDone()?'모든 클래스 완료!':started?`이어하기 · 클래스 ${lv}`:`클래스 ${lv} 시작`}
-function hideStart(){ac();SFX.magic();const st=$('startOv');st.classList.add('out');setTimeout(()=>{st.hidden=true;drawBoard()},450);if(firstTip){firstTip=0;setTimeout(()=>toast('비즈를 톡 집어서 선반이나 같은 배경색 빈자리에 놓아줘'),600)}}
+function hideStart(){ac();SFX.magic();const st=$('startOv');st.classList.add('out');setTimeout(()=>{if(st.classList.contains('out'))st.hidden=true;drawBoard()},450);if(firstTip){firstTip=0;setTimeout(()=>toast('비즈를 톡 집어서 선반이나 같은 배경색 빈자리에 놓아줘'),600)}}
 $('sPlay').onclick=()=>{ac();const b=$('sPlay');b.classList.remove('press');void b.offsetWidth;b.classList.add('press');setTimeout(hideStart,160)};document.querySelectorAll('#sFrames .sFr.pic').forEach(b=>b.onclick=()=>{SFX.ui();const e=b._e;if(!e)return toast('판을 완성하면 여기 걸려!');if(e.k==='lv')showClass('lv',e.n);else if(e.k==='sec')showClass('sec',e.i);else $('sCol').click()});$('sPhoto').onclick=()=>{if(!photoOpen()){SFX.ui();toast('Class 100을 깨면 열려!');return}hideStart();setTimeout(openModal,300)};
 // a finished board stays up (with its next-level panel) until the player moves on
 const loaded=load();if(loaded){migrateLv(savedPvb,savedNp);if(S)save()}
