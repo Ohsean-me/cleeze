@@ -5,6 +5,7 @@
 const K = require('./kit');
 const STAGES = [
   { files: [['o', './s1o1'], ['o', './s1o2'], ['o', './s1o3'], ['o', './s1o4'], ['d', './s1d'], ['c', './s1c']] },
+  { files: [['o', './s2o1'], ['o', './s2o2'], ['o', './s2o3'], ['o', './s2o4'], ['o', './s2o5'], ['d', './s2d'], ['c', './s2c']] },
 ];
 function load(stageNo) {
   const L = [];
