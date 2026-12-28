@@ -98,3 +98,4 @@ module.exports = d => {
   D('두루미 무용수', { fur: W, face: W, ear: 'none', outfit: W, beak: Y, blush: true, marks: g => g.circ(11, 4.6, 2, R), extra: g => { g.fill((x, y) => y > 14 && Math.abs(x - 11) < 2.4, BK, [W]); g.ell(3.4, 19, 2.6, 4, BK); g.ell(18.6, 19, 2.6, 4, BK); g.fill((x, y, i) => i % 2 === 0, W, [BK]); } });
   D('뱁새 우산', { fur: BE, face: CR, ear: 'none', outfit: BE, arm: BR, foot: BR, beak: BK, blush: true, extra: g => { g.rect(15.4, 2, 16.2, 19, BR); g.fill((x, y) => y < 5 && Math.hypot((x - 15.8) / 6, (y - 5) / 4) < 1, R); g.fill((x, y, i) => i % 4 < 2, W, [R]); g.path([[16, 19], [17, 20], [18, 19]], .6, BR); [[2, 5], [4, 9], [3, 14]].forEach(([x, y]) => g.ell(x, y, .5, .9, SK)); } });
 };
+module.exports.chibi = chibi;
