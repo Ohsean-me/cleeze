@@ -8,14 +8,17 @@ const fs = require('fs');
 const { PNG } = require('pngjs');
 const { C, PAL, G } = require('./paint');
 const { W, CR, Y, O, R, SP, PK, LV, PU, SK, BL, NV, MI, GR, DG, BE, BR, GY, DGY, BK, BU } = C;
-const BATCH = 2; // bump when a new set of pastel pictures is added (2 = 12-20 새 도안 300개 중 50개)
-const BASE_LEVELS = 558; // levels before any pastel picture (patterns.js + colour-cycle)
-const MIN_NEW = 359; // new slots go after every class that already existed (308 + 50 pastel), so nobody's progress moves
+const BATCH = 3; // bump when a new set of pastel pictures is added (2 = 12-20 새 도안 300개 중 50개, 3 = 12-28 도안 2000개 채우기)
+const BASE_LEVELS = 558 + require('./more').load().filter(p => !p.opt.pa).length; // regular levels (patterns.js); 12-28: + tools/more regular pictures
+const MIN_NEW = 659; // new slots go after every class that already existed (v1.0.70: 658 classes), so nobody's progress moves (batch 2 used 359)
 
 const L = []; require('./designs-pastel')((name, w, h, f) => L.push({ name, w, h, f }));
 // 12-20: 50 of the 300 new pictures are pastel (tools/designs-new300.js), with their own scale and bold background
 { const N = require('./designs-new300'); N.L.filter(p => N.PASTEL.has(p.name)).forEach(p => L.push({ ...p, s: N.SCALE[p.style] })); }
 const K = require('./new300-kit');
+// 12-28: pastel pictures of the 2000 fill (tools/more, opt.pa). Objects get a bold background about 4 in 10 times, like the regular ones.
+{ const BGS = ['stripe', 'hstripe', 'diag', 'check', 'wave', 'rays', 'rings', 'dots', 'split']; const hn = (n, k) => { let h = 7 + k; for (const ch of n) h = (h * 31 + ch.charCodeAt(0)) % 1000003; return h / 1000003; };
+  require('./more').load().filter(p => p.opt.pa).forEach(p => { const b = p.opt.bg || (p.kind === 'o' && !p.opt.A && hn(p.name, 0) < .42 ? BGS[Math.floor(hn(p.name, 1) * BGS.length)] : null); L.push({ name: p.name, w: p.w, h: p.h, f: p.f, s: p.opt.s ?? (p.kind === 'o' && !b ? 1.2 : 1), bg: b }); }); }
 
 // same clean-up as gen-more.js: no colour over 43%, no 1-2 cell bits
 const SHADE = { [R]: BU, [Y]: O, [W]: GY, [CR]: O, [PK]: SP, [SP]: PK, [SK]: BL, [BL]: NV, [GR]: DG, [DG]: GR, [O]: BR, [LV]: PU, [PU]: LV, [GY]: DGY, [DGY]: GY, [BR]: BU, [BE]: BR, [NV]: BL, [MI]: GR, [BU]: R, [BK]: DGY };
@@ -80,6 +83,7 @@ for (const p of L) {
   const w = x1 - x0 + 1, h = y1 - y0 + 1, a = []; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) a.push(g.a[y * g.w + x]);
   let T = { w, h, a }; if (p.s) { T = K.tall(T, p.name.length * 5 + 3, (x, y, used) => ![x, y].some(c => CLASH.some(([u, v]) => (u === c && used[v]) || (v === c && used[u])))); }
   const s = slots.get(p.name);
+  if (s.v >= 3) { balance(T, .44); } // 12-28: the padding rows can push one colour over 45% (that board could never be dealt)
   out.push({ n: p.name, w: T.w, h: T.h, a: T.a, at: s.at, v: s.v, t, colors: Object.keys(cnt).length });
 }
 out.sort((a, b) => a.at - b.at);

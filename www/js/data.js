@@ -74,7 +74,7 @@ const PICS=(window.CLEEZE_PATTERNS||[]).map(p=>()=>({w:p.w,h:p.h,name:p.n,cyc:p.
 // - pictures it knew keep their record: class numbers move to where those pictures are now (pastel ones slot in between, new ones go at the end)
 // - after its last class the old version started over with picture 1 as class oldN+1, oldN+2 ... Those repeats are not today's new classes,
 //   so they are dropped and the player goes on at the first new class
-const OLD_N=[308,358,658]; // class count per pastel batch, for saves from before the count was stored (np)
+const OLD_N=[308,358,658,2000]; // class count per pastel batch, for saves from before the count was stored (np)
 function migrateLv(oldV,oldN){const P=window.CLEEZE_PATTERNS||[],N=oldN||OLD_N[oldV]||P.length;
   if(!oldN&&oldV===2)repairRepeats();
   if(oldV>=PVB&&N>=P.length){cleared=cleared.filter(n=>n<=P.length);if(lv>P.length)dropBoard();return}
