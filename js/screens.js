@@ -41,7 +41,7 @@ function openClasses(){const L=[...cleared].sort((a,b)=>a-b);let h='';
   h+=L.length?L.map(k=>{const pi=(k-1)%PICS.length;return it('data-lv',k,pi,`클래스 ${k}<br><b class="clsTag">${picName(pi)}</b>`)}).join(''):'<p class="colEmpty">아직 깬 클래스가 없어!<br>판을 완성하면 여기 하나씩 모여 ✨</p>';
   // pictures added before where you are now (new pastel ones): play them from here, first clear pays 10 like any class (user 12-17)
   const miss=missList();
-  if(miss.length){h=`<p class="secH">안 깬 도안 🌸 ${miss.length}개<br><small>하나 고르면 쭉 이어서 깰 수 있어</small></p>`+miss.map(k=>it('data-new',k,k-1,`클래스 ${k}<br><b class="clsTag">${picName(k-1)}</b>`)).join('')+(L.length?`<p class="secH">깬 클래스</p>`:'')+h}
+  if(miss.length){h=`<p class="secH">놓친 도안 🌸 ${miss.length}개<br><small>하나 고르면 쭉 이어서 깰 수 있어</small></p>`+miss.map(k=>it('data-new',k,k-1,`클래스 ${k}<br><b class="clsTag">${picName(k-1)}</b>`)).join('')+(L.length?`<p class="secH">깬 클래스</p>`:'')+h}
   const own=SECRETS.map((P,i)=>[P,i]).filter(([,i])=>has('sec:'+i));
   if(own.length){h+=`<p class="secH">전설 도안 ✦</p>`;own.forEach(([P,i])=>{h+=it('data-sec',i,'s'+i,`${clearedSt['s'+i]?'✓ ':''}${P.name}`)})}
   $('clsGrid').innerHTML=wmBtn()+h;wmStrip();$('clsTitle').textContent=`클래스 컬렉션 ${L.length?L.length+'개':''}`;$('clsOv').hidden=false;lazyThumbs($('clsGrid'))}
@@ -54,14 +54,16 @@ function drawBeadPic(cv,P,st){const W=300,dpr=Math.min(2,window.devicePixelRatio
   const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);const r=c*.46*dpr;
   for(let i=0;i<P.cells.length;i++){const ci=P.cells[i];if(ci<0)continue;const sp=sprite(ci,r,st),sz=sp.width/dpr;g.drawImage(sp,(i%P.w)*c+c/2-sz/2,((i/P.w)|0)*c+c/2-sz/2,sz,sz)}}
 let clsPick=null;
-function showClass(kind,k){let P,no,st;if(kind==='new'){P=PICS[k-1]();no=`클래스 ${k} · 안 깬 도안`;st=style}else if(kind==='lv'){P=PICS[(k-1)%PICS.length]();no=`클래스 ${k}`;st=clearedSt[k]}else if(kind==='dl'){P=DAILY[k-1];no='일일도전 '+dlTxt(k);st=dlDone[k]}else{P=SECRETS[k];no='전설 도안';st=clearedSt['s'+k]}
+function showClass(kind,k){let P,no,st;if(kind==='new'){P=PICS[k-1]();no=`클래스 ${k} · 놓친 도안`;st=style}else if(kind==='lv'){P=PICS[(k-1)%PICS.length]();no=`클래스 ${k}`;st=clearedSt[k]}else{P=SECRETS[k];no='전설 도안';st=clearedSt['s'+k]}
   const use=st&&STYLES.some(x=>x[0]===st)?st:'gloss';clsPick={kind,k};
-  $('clsNo').textContent=no;$('clsName').textContent=P.name;drawBeadPic($('clsCv'),P,use);$('clsMsg').textContent=kind==='new'?'아직 안 깬 도안이야. 처음 깨면 🍀10!':kind==='sec'&&!st?'아직 안 깬 전설 도안이야. 도전해 봐!':(P.msg||WINMSG[P.name]||'한 알 한 알 다 채웠어!');
+  $('clsNo').textContent=no;$('clsName').textContent=P.name;drawBeadPic($('clsCv'),P,use);$('clsMsg').textContent=kind==='new'?'놓친 도안이야. 처음 깨면 🍀10!':kind==='sec'&&!st?'아직 안 깬 전설 도안이야. 도전해 봐!':(P.msg||WINMSG[P.name]||'한 알 한 알 다 채웠어!');
   $('clsSt').textContent='';$('clsPlay').hidden=kind!=='sec'&&kind!=='new';$('clsPop').hidden=false}
 $('clsGrid').addEventListener('click',e=>{if(e.target.closest('#wmOpen')){SFX.ui();openMap();return}const b=e.target.closest('.colIt');if(!b)return;SFX.ui();if(b.dataset.sec)showClass('sec',+b.dataset.sec);else if(b.dataset.new)showClass('new',+b.dataset.new);else showClass('lv',+b.dataset.lv)});
 $('clsPopClose').onclick=()=>{SFX.ui();$('clsPop').hidden=true};
 $('clsPlay').onclick=()=>{if(!clsPick||(clsPick.kind!=='sec'&&clsPick.kind!=='new'))return;$('clsPop').hidden=true;$('clsOv').hidden=true;if(clsPick.kind==='new')playBack(clsPick.k);else playSecret(clsPick.k)};
-function playBack(k){const P=PICS[k-1];if(!P)return;$('doneOv').hidden=true;SFX.magic();leaveClass();const Q=P();startLevel({...Q,name:`클래스 ${k} · ${Q.name}`},fracFor(k),{photo:true,back:k});if(!$('startOv').hidden)hideStart()}
+function playBack(k){const P=PICS[k-1];if(!P)return;$('doneOv').hidden=true;if(S&&S.back===k&&!S.finished){if(!$('startOv').hidden)hideStart();return} /* already on it */
+  SFX.magic();leaveClass();if(past&&past.back===k){sel=null;anims.clear();view.z=1;view.x=view.y=0;S=past;past=null;compact();save();renderAll();if(!$('startOv').hidden)hideStart();return} /* left halfway: go on where it stopped */
+  past=null;const Q=P();startLevel({...Q,name:`클래스 ${k} · ${Q.name}`},fracFor(k),{photo:true,back:k});if(!$('startOv').hidden)hideStart()}
 $('clsClose').onclick=()=>{$('clsOv').hidden=true};
 $('sCls').onclick=()=>{ac();SFX.ui();openClasses()};
 
@@ -89,7 +91,7 @@ const drop=$('drop');['dragenter','dragover'].forEach(t=>drop.addEventListener(t
 ['rN','rK'].forEach(id=>$(id).addEventListener('input',preview));$('rH').addEventListener('input',()=>$('vH').textContent=$('rH').value);
 $('mCancel').onclick=()=>{SFX.ui();closeModal()};
 $('mGo').onclick=()=>{if(!pPat)return;closeModal();$('doneOv').hidden=true;SFX.magic();leaveClass();startLevel(pPat,+$('rH').value,{photo:true})};
-function backToLevels(){sel=null;anims.clear();view.z=1;view.x=view.y=0;SFX.magic();const hi=()=>toast(`${S.name} 이어서 하자!`);if(stash){S=stash;stash=null;compact();save();renderAll();hi()}else startClass(()=>{if(!allDone())hi()})}
+function backToLevels(){keepPast();sel=null;anims.clear();view.z=1;view.x=view.y=0;SFX.magic();const hi=()=>toast(`${S.name} 이어서 하자!`);if(stash){S=stash;stash=null;compact();save();renderAll();hi()}else startClass(()=>{if(!allDone())hi()})}
 $('bPhoto').onclick=()=>{$('menuOv').hidden=true;openModal()};
 // sound pickers: tapping one plays it (4 quick beads, or the finish sound) and keeps it
 function renderSnds(){if($('cur-styles'))setTimeout(renderMenuCur);
@@ -184,8 +186,8 @@ $('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
 const WBACK=$('wBack').textContent;
 function renderWin(){const fin=!!(S&&S.finished);$('winPanel').hidden=!fin;document.querySelector('.traySec').hidden=fin;if(fin&&allDone()){$('wTxt').textContent='모든 클래스 완료!';$('wMsg').textContent='끝까지 다 깼어, 진짜 대단해! 새 클래스가 나오면 여기서 이어서 할 수 있어';$('wNext').textContent='홈으로'}
   // a finished "not yet" picture goes straight on to the next one (user 12-31); the other button leaves for the current class
-  const nx=fin&&S.back?nextMiss(S.back):0;$('wBack').hidden=!nx&&!(fin&&S.daily);$('wBack').textContent=S&&S.daily?'달력 보기':WBACK;if(fin&&!allDone())$('wNext').textContent=nx?`다음 안 깬 도안 (${missList().length}개 남음)`:S.photo?'클래스로 돌아가기':'다음 클래스';if(fin)bounce($('winPanel'))}
-$('wBack').onclick=()=>adBreak(()=>{const d=S.daily;if(S.photo)backToLevels();if(d){showStart();openDaily()}});
+  const nx=fin&&S.back?nextMiss(S.back):0;$('wBack').hidden=!nx;$('wBack').textContent=WBACK;if(fin&&!allDone())$('wNext').textContent=nx?`다음 놓친 도안 (${missList().length}개 남음)`:S.photo?'클래스로 돌아가기':'다음 클래스';if(fin)bounce($('winPanel'))}
+$('wBack').onclick=()=>adBreak(()=>{if(S.photo)backToLevels()});
 $('wNext').onclick=()=>$('dNext').onclick();
 $('dNext').onclick=()=>adBreak(()=>{$('doneOv').hidden=true;const nx=S.back?nextMiss(S.back):0;if(nx){playBack(nx);return}if(S.photo){backToLevels();return}if(allDone()){SFX.magic();showStart();return}lv++;SFX.magic();startClass()});
 $('dPhoto').onclick=()=>{if(!photoOpen())return;$('doneOv').hidden=true;if(!S.photo){lv++;stash=null}save();openModal()};
@@ -193,7 +195,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();agClos
 /* back button (user 12-17: one press closed the whole app). A spare history entry catches the press:
    top open window closes first, then the board goes back to the start screen, and on the start screen a second press within 2 s leaves */
 {const guard=()=>{try{history.pushState({cz:1},'')}catch(e){}};guard();let quitAt=0;
- const OVS=['adOv','brOv','legOv','clsPop','wmOv','clsOv','colOv','lvOv','codeOv','gaOv','ftOv','dlOv','agOv','modal','menuOv','doneOv'];
+ const OVS=['adOv','brOv','legOv','clsPop','wmOv','clsOv','colOv','lvOv','codeOv','gaOv','ftOv','agOv','modal','menuOv','doneOv'];
  addEventListener('popstate',()=>{const top=OVS.map(id=>document.getElementById(id)).find(o=>o&&!o.hidden);
   if(top){if(top.id==='adOv')$('adX').click();else if(top.id==='gaOv')$('gaClose').click();else if(top.id==='ftOv')$('ftClose').click();else if(top.id==='colOv'&&!$('colBig').hidden)$('colBack').click();else if(top.id==='modal')$('mCancel').click();else if(top.id==='legOv'){const b=top.querySelector('button');if(b)b.click();else top.hidden=true}else top.hidden=true;guard();return}
   if($('startOv').hidden){showStart();guard();return}

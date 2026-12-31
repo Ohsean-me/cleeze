@@ -142,10 +142,10 @@ function win(){
   if(S.finished)return;S.finished=true;zoomHome(); // the finished picture comes back to full size (user 12-15)
  confetti();done++;adCount();
   const first=S.back?!cleared.includes(S.back):S.photo||!cleared.includes(lv); /* clovers only for the first clear of a class (review 12-21: replaying a tiny class farmed clovers); my-photo boards always pay 10 (user 12-21) */
-  if(S.photo&&!S.secret&&!S.back&&!S.daily)addToCollection();
+  if(S.photo&&!S.secret&&!S.back)addToCollection();
   if(S.back){if(!cleared.includes(S.back))cleared.push(S.back);clearedSt[S.back]=style} // every finished photo board is kept in the collection
   // every finished board pays 10 gems; a legendary (secret) picture pays 100 only the first time, nothing when replayed from the collection (user 12-16)
-  const legSec=S.secret?SECRETS.findIndex(P=>P.name===(S.name||'').split(' · ').pop()):-1,pay=S.secret?(legSec>=0&&!clearedSt['s'+legSec]?40:0):S.daily?dlWin(S.daily):first?10:0;/* legendary first clear: 40 (user 12-18, was 100) */gems+=pay;
+  const legSec=S.secret?SECRETS.findIndex(P=>P.name===(S.name||'').split(' · ').pop()):-1,pay=S.secret?(legSec>=0&&!clearedSt['s'+legSec]?40:0):first?10:0;/* legendary first clear: 40 (user 12-18, was 100) */gems+=pay;
   if(!S.photo&&!cleared.includes(lv))cleared.push(lv);
   if(S.back)pushRecent({k:'lv',n:S.back});else if(S.secret){if(legSec>=0)pushRecent({k:'sec',i:legSec})}else if(!S.photo)pushRecent({k:'lv',n:lv}); // home frames (photo boards are added in addToCollection)
   if(brUnlock())setTimeout(()=>brShow(true),1600); /* after the whole-picture glow */
@@ -153,7 +153,7 @@ function win(){
   const c=document.createElement('canvas');c.style.cssText='width:320px;position:fixed;left:-9999px';document.body.appendChild(c);drawGrid(c,S.w,S.h,S.tgt,false);$('doneImg').src=c.toDataURL();c.remove();
   // the whole picture glows once, then stays on screen to admire; the shelf turns into the "next" panel
   const t0=performance.now();new Set(S.tgt).forEach(c=>{if(c>=0)shines.push({c,t0})});kick();
-  const pn=(S.name||'').split(' · ').pop();$('wTxt').textContent=`${pn} 완료!`;$('wMsg').textContent=S.daily?DAILY[S.daily-1].msg:S.photo&&!S.secret&&!S.back?'세상에 하나뿐인 내 사진 도안 완성! 진짜 작품이야':(WINMSG[pn]||'한 알 한 알 다 채웠어! 오늘도 멋지게 해냈어');$('wGem').textContent=pay?`🍀${gems} (+${pay})`:`🍀${gems}`;
+  const pn=(S.name||'').split(' · ').pop();$('wTxt').textContent=`${pn} 완료!`;$('wMsg').textContent=S.photo&&!S.secret&&!S.back?'세상에 하나뿐인 내 사진 도안 완성! 진짜 작품이야':(WINMSG[pn]||'한 알 한 알 다 채웠어! 오늘도 멋지게 해냈어');$('wGem').textContent=pay?`🍀${gems} (+${pay})`:`🍀${gems}`;
   S.finished=true;save();renderWin();
   if(S.secret)legendWin((S.name||'').split(' · ').pop(),pay);
 }
@@ -176,7 +176,7 @@ $('legOk').onclick=()=>{SFX.ui();$('legOv').hidden=true};
 // celebration effects (user 12-17 picked 구슬 A, 하트 A, 별똥별 C, 비눗방울 C, 꽃잎 B from the candidates page): one canvas over the whole screen,
 // drawn in a 300-wide coordinate space so it looks the same on every phone
 const FXK={base:'beadA',hearts:'heartA',stars:'starC',bubbles:'bubC',petals:'petalB'};
-function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;if(!EFFECTS.some(x=>x[0]===effect))effect='base';
+function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;if(!EFFECTS.some(x=>x[0]===effect))effect='base';if(FXM_LIST.some(x=>x[0]===effect)){fxMoreStart();return}
   const old=document.getElementById('fxCv');if(old)old.remove();const cv=document.createElement('canvas');cv.id='fxCv';cv.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:60';document.body.appendChild(cv);
   const W=300,H=Math.round(300*innerHeight/innerWidth),d=Math.min(2.5,devicePixelRatio||1)*innerWidth/300,g=cv.getContext('2d');cv.width=Math.round(W*d);cv.height=Math.round(H*d);g.setTransform(d,0,0,d,0,0);
   let parts=[],t0=performance.now(),last=t0,raf=0;
@@ -204,7 +204,7 @@ const FX={
  petalB:{n:'B 바람에 휘날리는 벚꽃',spawn(t){if(t<2.4)for(let i=0;i<2;i++)parts.push({k:'p',x:-15,y:R(-20,H*.8),vx:R(2.5,4.5),vy:R(-.4,.9),s:R(6,10),rot:R(0,7),vr:R(-.12,.12),ph:R(0,7),fs:R(.1,.2),c:pick(['#ff9cc4','#ffb3cf','#ffc8da']),life:3.6,gust:1})}},
 };
 const cur=FX[FXK[effect]||'beadA'],dark=cur.dark?1:0;if(cur.init)cur.init();
-function step(now){const SP=1.5,t=(now-t0)/1000*SP,dt=Math.min(2,(now-last)/16.67)*SP; /* user 12-17: whole effect plays 1.5x faster so it clears before the next board */last=now;g.clearRect(0,0,W,H);
+function step(now){if(!cv.isConnected)return;const SP=1.5,t=(now-t0)/1000*SP,dt=Math.min(2,(now-last)/16.67)*SP; /* user 12-17: whole effect plays 1.5x faster so it clears before the next board */last=now;g.clearRect(0,0,W,H);
   if(dark){const a=Math.min(1,t/.4)*Math.max(0,Math.min(1,(4.2-t)/.6))*.75;g.fillStyle=`rgba(20,18,50,${a})`;g.fillRect(0,0,W,H)}
   if(cur.spawn)cur.spawn(t);
   parts=parts.filter(p=>{p.age=(p.age||0)+dt/60;if(p.delay&&p.age<p.delay)return true;const a=p.age-(p.delay||0);if(a>p.life)return false;const fade=Math.min(1,(p.life-a)/.4);g.globalAlpha=fade;
