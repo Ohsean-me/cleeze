@@ -110,6 +110,7 @@ $('sBeads').onpointerdown=e=>{const b=e.target.closest('i');if(!b||b.classList.c
 
 /* leaving a class board for a photo/legend/replay board: an unfinished class is kept aside, a finished one moves on to the next class
    (bug 12-21: coming back replayed the class just cleared) */
-function leaveClass(){if(S&&!S.photo){if(S.finished){lv++;stash=null}else stash=S}}
+function leaveClass(){keepPast();if(S&&!S.photo){if(S.finished){lv++;stash=null}else stash=S}}
+function keepPast(){if(S&&S.back&&!S.finished)past=S}
 function playSecret(i){const P=SECRETS[i];if(!P)return;$('doneOv').hidden=true;SFX.magic();leaveClass();startLevel({...P,cells:P.cells.slice(),name:'비밀 · '+P.name},5,{photo:true,secret:true});hideStart()}
 

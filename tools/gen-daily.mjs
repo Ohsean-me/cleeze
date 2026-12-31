@@ -1,4 +1,4 @@
-// 일일도전 도안 만들기 (12-31): tools/daily/*.js 그림 365개 → www/daily.js (날짜순, 시작 배치까지 미리 섞어 둠)
+// 일일도전 도안 만들기 (12-31): tools/daily/*.js 그림 365개 → archive/daily/daily.js (날짜순, 시작 배치까지 미리 섞어 둠)
 //   node tools/gen-daily.mjs           그림·날짜·배치를 새로 만들고 규칙을 검사 (이미 있는 배치는 맞으면 그대로 둠)
 //   node tools/gen-daily.mjs --sheet a.png [from to]   만들지 않고 한눈에 보기 그림만
 // 규칙: 하루 하나, 이름·소재가 클래스 2000개와 안 겹침, 한줄 문구 필수, 가로로 긴 판 X, 한 색 절반 X, 70%는 사진 규칙 배치, 혼자 있는 비즈 X.
@@ -69,7 +69,7 @@ const pool = [...by.values()]; for (let i = pool.length - 1; i > 0; i--) { const
 for (let i = 0; i < DAYS; i++) { if (order[i]) continue; const left = {}; pool.forEach(p => (left[p.file] = (left[p.file] || 0) + 1)); const no = [order[i - 1]?.file, order[i + 1]?.file]; const big = Object.keys(left).filter(f => !no.includes(f)).sort((a, b) => left[b] - left[a])[0]; let k = pool.findIndex(p => !no.includes(p.file)); if (big && left[big] > (DAYS - i) * .4) k = pool.findIndex(p => p.file === big); order[i] = pool.splice(Math.max(0, k), 1)[0]; }
 
 // 시작 배치: 10일마다 7일은 사진 규칙, 나머지는 게임의 섞기
-const out = www('daily.js'); let prev = {}; if (fs.existsSync(out)) { const c = { window: {} }; vm.createContext(c); vm.runInContext(fs.readFileSync(out, 'utf8'), c); prev = c.window.CLEEZE_DAILY_DEALS || {}; }
+const out = path.join(root, 'archive/daily/daily.js'); let prev = {}; if (fs.existsSync(out)) { const c = { window: {} }; vm.createContext(c); vm.runInContext(fs.readFileSync(out, 'utf8'), c); prev = c.window.CLEEZE_DAILY_DEALS || {}; }
 const deals = {}, fail = []; let photo = 0;
 order.forEach((p, i) => {
   const t0 = Date.now(), key = patKey(p), code = cur => String.fromCharCode(...cur.map(c => c + 48)), keep = p.n < 150 ? .85 : .94; let cur = null; if (key in deals) throw new Error('같은 그림: ' + p.name);
