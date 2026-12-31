@@ -45,6 +45,14 @@ await step('finish a class and go to the next', async () => {
   await page.click('#wNext'); await until(() => !dealing && !S.finished);
   if (await page.evaluate(() => lv) !== lv0 + 1) throw new Error('did not move on to the next class');
 });
+await step('new celebration effects play and leave with the next board', async () => {
+  for (const k of await page.evaluate(() => FXM_LIST.map(x => x[0]))) {
+    await page.evaluate(k => { effect = k; S.cur = S.tgt.slice(); win(); }, k);
+    await until(() => !!document.querySelector('#fxCv.fxM')); await page.waitForTimeout(250);
+    await page.click('#wNext'); if (await page.evaluate(() => !!document.getElementById('fxCv'))) throw new Error(k + ' still playing on the next board'); await until(() => !dealing && !S.finished);
+  }
+  await page.evaluate(() => { effect = 'base'; });
+});
 await step('brainrot set popup leads to the legendary picture', async () => {
   await page.evaluate(() => { const L = brLevels(); if (L.length !== 8) throw new Error('brainrot classes missing'); window._keep = lv; lv = L[7]; cleared.push(...L.slice(0, 7)); startLevel(builtin(), 5); });
   await until(() => !dealing && S.name.includes(BR_SET[7]));

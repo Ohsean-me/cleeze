@@ -18,7 +18,7 @@ function homeFrames(){const R=getRecent().filter(e=>e&&e.k!=='dl'&&(e.k!=='lv'||
     b._e=it?e:null;b.classList.toggle('empty',!it);b.innerHTML=hangPic(it||thumb((lv-1+j)%PICS.length),!it);b.setAttribute('aria-label',it?lab:'빈 자리')})}
 function skyNow(){const d=new Date(),h=d.getHours(),m=d.getMonth(),win=m===11||m<=1,snow=win&&(d.getDate()*7+m)%3===0;return snow?'snow':h>=5&&h<9?'am':h>=9&&h<17?'day':h>=17&&h<19?'dusk':'night'}
 function homeSky(){const t=skyNow();$('sWin').className='sWin '+t;$('sFriends').innerHTML=FR_IDS.filter(jkHere) /* only friends you really drew, also in developer mode (user 12-18) */.map(id=>FR2.svg(id,t)).join('');$('sWinBox').classList.toggle('hasFr',!!$('sFriends').firstChild);jkHome()}
-function showStart(){renderGems();lockPhoto();ftHome();homeFrames();homeSky();const st=$('startOv');st.hidden=false;st.classList.remove('out');
+function showStart(){fxClear();renderGems();lockPhoto();ftHome();homeFrames();homeSky();const st=$('startOv');st.hidden=false;st.classList.remove('out');
   $('sBeads').innerHTML=[6,2,12,9,7,5,3].map((c,k)=>`<i data-c="${c}" style="--img:url(${beadURL(c)});animation-delay:${k*.09}s"></i>`).join('');
   const started=S&&!S.photo&&leftCount()<S.total,k=pastK(),inBack=S&&S.back,end=allDone()||inBack&&lv>=PICS.length&&cleared.includes(PICS.length);
   // a 놓친 도안 on the go: two buttons, the class on the left and that picture on the right (user 12-31)

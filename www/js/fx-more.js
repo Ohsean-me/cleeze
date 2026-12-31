@@ -1,8 +1,9 @@
-/* Cleeze game: js/fx-more.js. New celebration effects (user 12-31), candidates shown on the preview page.
+/* Cleeze game: js/fx-more.js. New celebration effects (user 12-31 picked these 7 of 8 and wanted them shorter).
    playFxMore(key, opt) draws one effect on a canvas over opt.box (default: the whole screen), in a 300-wide space like confetti().
    opt.pic = {x,y,c,w,h,tgt} : where the finished picture sits (css px inside the box), its cell size, and its cells (-1 = empty)
    opt.colors = bead colours (hex) by cell value. Every effect is a pure function of time, so a slow phone only skips frames. */
-const FXM_LIST=[['fire','팡팡 불꽃놀이'],['paper','종이 꽃가루'],['snow','소복소복 함박눈'],['rainbow','구름 무지개'],['swirl','비즈 소용돌이'],['fairy','요정 가루'],['candy','사탕 비'],['stamp','참 잘했어요 도장']];
+const FXM_LIST=[['fire','팡팡 불꽃놀이'],['paper','종이 꽃가루'],['snow','소복소복 함박눈'],['swirl','비즈 소용돌이'],['fairy','요정 가루'],['candy','사탕 비'],['stamp','참 잘했어요 도장']];
+const FXM_SP=1.65; /* all 7 play this much faster than written: about 2.1 to 2.4 s (user 12-31: they got in the way of the next board) */
 function playFxMore(key,opt={}){
   const box=opt.box||document.body,full=!opt.box,bw=full?innerWidth:box.clientWidth,bh=full?innerHeight:box.clientHeight;
   box.querySelectorAll(':scope>.fxM').forEach(e=>e.remove());const old=full&&document.getElementById('fxCv');if(old)old.remove();
@@ -53,13 +54,6 @@ function playFxMore(key,opt={}){
      return{dur:3.9,draw(t){const melt=cl((3.9-t)/.7);
        if(bank.length){g.globalAlpha=melt;for(const[c,o]of[['rgba(120,160,205,.55)',1.3],['#fff',0]]){g.fillStyle=c;g.beginPath();for(const b of bank){const r=b.r*back((t-b.t)/.55);if(t>b.t&&r>0){g.moveTo(b.x+r*1.25,b.y+o);g.ellipse(b.x,b.y+o,r*1.25,r,0,0,TAU)}}g.fill()}g.globalAlpha=1}
        for(const o of f){const b=t-o.t;if(b<0)continue;const y=-14+o.v*b;if(y>H+14)continue;const x=o.x+Math.sin(b*o.w+o.ph)*o.sw;if(o.k)put(cry[o.k-1],x,y,o.s*.85,b*o.r,melt);else put(puff,x,y,o.s,0,melt*.95)}}}},
-   /* two sleepy clouds pop up, a rainbow is drawn from one to the other */
-   rainbow(){const C=['#ff8fa8','#ffb877','#ffe37a','#9fe6a5','#8fd0ff','#c3a6ff'],r=118,by=Math.min(H*.56,cy+30),bx=150,wB=9;
-     const cloud=m=>spr(104,70,x=>{const sh=(o,c)=>{x.fillStyle=c;x.beginPath();for(const[a,b,k]of[[-26,8,15],[-9,-5,20],[14,-3,18],[29,9,13],[0,12,17]]){x.moveTo(a+k,b+o);x.arc(a,b+o,k,0,TAU)}x.fill()};sh(3,'#c5d9ee');sh(0,'#fff');x.strokeStyle='#6b7fa0';x.lineWidth=1.8;x.lineCap='round';for(const e of[-9,9]){x.beginPath();x.arc(e*m+2,3,3.2,.15*Math.PI,.85*Math.PI);x.stroke()}x.beginPath();x.arc(2,8,2.4,.1*Math.PI,.9*Math.PI);x.stroke();x.fillStyle='rgba(255,150,180,.6)';for(const e of[-16,16]){x.beginPath();x.ellipse(e+2,9.5,3.6,2.3,0,0,TAU);x.fill()}});
-     const A=cloud(1),B=cloud(-1),st=['#fff3a6','#ffffff','#ffd1e3'].map(c=>tw4(7,c)),s=[];for(let i=0;i<34;i++){const a=Math.PI*(1+i/33);s.push({a,x:bx+Math.cos(a)*(r+R(-6,46)),y:by+Math.sin(a)*(r+R(-6,46)),s:R(.5,1.25),i:i%3})}
-     return{dur:3.7,draw(t){const go=cl((t-.3)/.95),e=go<.5?2*go*go:1-(2-2*go)**2/2,fade=cl((3.7-t)/.5);g.lineCap='butt';for(let i=0;i<6;i++){g.globalAlpha=.93*fade;g.strokeStyle=C[i];g.lineWidth=wB+.6;g.beginPath();g.arc(bx,by,r-i*wB+20,Math.PI,Math.PI*(1+e));if(e>0)g.stroke()}
-       g.globalAlpha=1;const bob=Math.sin(t*3.2)*2.2,k=i=>back((t-i)/.45)*(t>3.3?mix(1,.0,out3((t-3.3)/.4)):1);put(A,34,by+6+bob,.98*k(0));put(B,266,by+6-bob,.98*k(.95));
-       for(const o of s){const b=t-(.3+.95*((o.a/Math.PI)-1))-.08;if(b<0||b>1.7)continue;put(st[o.i],o.x,o.y-b*7,o.s*Math.sin(cl(b/1.7)*Math.PI)*(.8+.35*Math.sin(b*9+o.a*5)),b*.6)}}}},
    /* beads in the picture's own colours fly in, circle it, and burst outwards */
    swirl(){const n=60,sp=L.map(c=>bead(7.6,c)),st=tw4(6,'#fff6c2'),rx=Math.min(138,Math.max(pw/2+13,96)),ry=Math.min(H*.36,Math.max(ph/2+13,96)),p=[],T=2.05;for(let i=0;i<n;i++){const l=i%3;p.push({a:((i/3|0)+l/3)/(n/3)*TAU,l,s:[1,.82,.66][l]*R(.9,1.08),k:i%sp.length,t:i*.009,b:R(.75,1.3),j:R(-.25,.25)})}
      const pos=(o,t)=>{const e=out3((t-o.t)/1.05),rr=mix(2.3,1-o.l*.12,e),a=o.a+t*2.5+(1-e)*-2.4;return[cx+Math.cos(a)*rx*rr,cy+Math.sin(a)*ry*rr,a]};
@@ -95,4 +89,12 @@ function playFxMore(key,opt={}){
   const fx=(F[key]||F.fire)();let t0=0;
   const frame=t=>{g.setTransform(d,0,0,d,0,0);g.globalAlpha=1;g.clearRect(0,0,W,H);fx.draw(t)};
   if(opt.at!=null){frame(opt.at);return cv} /* still frame, for checking */
-  const step=now=>{if(!cv.isConnected)return;if(!t0)t0=now;const t=(now-t0)/1000;if(t>=fx.dur){cv.remove();return}frame(t);requestAnimationFrame(step)};requestAnimationFrame(step);return cv}
+  const step=now=>{if(!cv.isConnected)return;if(!t0)t0=now;const t=(now-t0)/1000*FXM_SP;if(t>=fx.dur){cv.remove();return}frame(t);requestAnimationFrame(step)};requestAnimationFrame(step);return cv}
+/* started by confetti(). The picture's place is read two frames later, once the "완료" panel has replaced the shelf and the board has its final size */
+let fxmAt=0;
+function fxMoreStart(){const id=++fxmAt,old=$('fxCv');if(old){if(old.classList.contains('fxM')&&performance.now()-old._t<1200)return;old.remove()}
+  const s0=S;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(id!==fxmAt||S!==s0)return;const o={colors:PAL.map(c=>c[1])};
+    if(S&&S.finished&&['menuOv','startOv','gaOv','legOv','brOv'].every(k=>$(k).hidden)){const b=cv.getBoundingClientRect(),w=baseC*S.w,h=baseC*S.h;o.pic={x:b.left+(b.width-w)/2,y:b.top+(b.height-h)/2,c:baseC,w:S.w,h:S.h,tgt:S.tgt};o.floor=$('winPanel').getBoundingClientRect().top}
+    playFxMore(effect,o)._t=performance.now()}))}
+/* a new board or the home screen: whatever is still playing goes away at once */
+function fxClear(){fxmAt++;const e=$('fxCv');if(e)e.remove()}
