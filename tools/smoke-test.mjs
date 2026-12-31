@@ -92,6 +92,19 @@ await step('fortune cookie', async () => {
   await until(() => !!document.querySelector('#ftHost .ftPaper'));
   await page.waitForTimeout(500); await page.click('#ftClose'); await until(() => document.getElementById('ftOv').hidden);
 });
+await step('daily challenge: locked before the start, 20 clovers once, past days open, days to come locked', async () => {
+  const r = await page.evaluate(() => {
+    const bad = DAILY.filter(P => !dealOf(P) || !P.msg || WINMSG[P.name]).map(P => P.name); if (DAILY.length !== 365 || bad.length) return 'pictures: ' + DAILY.length + ' ' + bad.slice(0, 5);
+    window._d = { lv, cleared: cleared.slice(), S, stash, done: { ...dlDone }, gems }; dlDone = {}; dlShift = 5 - dlNow(); return dlOpen(5) && dlOpen(1) && !dlOpen(6) && !dlOpen(0) ? '' : 'wrong days open'; });
+  if (r) throw new Error(r);
+  await page.click('#sDaily'); await until(() => !document.getElementById('dlOv').hidden); await page.click('.dlD[data-k="6"]'); if (await page.evaluate(() => !!S.daily)) throw new Error('a day to come opened');
+  for (const [k, pay] of [[5, 20], [2, 20], [5, 0]]) {
+    const g0 = await page.evaluate(() => gems); await page.evaluate(k => { playDaily(k); }, k); await until(() => !dealing && S.daily && !S.finished);
+    await page.evaluate(() => { S.cur = S.tgt.slice(); win(); }); const g = await page.evaluate(() => gems) - g0; if (g !== pay) throw new Error(`day ${k} paid ${g}, expected ${pay}`);
+  }
+  await page.waitForTimeout(700); await page.click('#wBack'); await until(() => !document.getElementById('dlOv').hidden && !S.photo && document.querySelectorAll('.dlD.ok').length === 2);
+  await page.click('#dlClose'); await page.evaluate(() => { ({ lv, cleared, S, stash, gems, done: dlDone } = window._d); dlShift = 0; dlSave(); renderAll(); save(); showStart(); });
+});
 await step('landmarks are real classes', async () => { const m = await page.evaluate(() => (window.CLEEZE_LANDMARKS || []).filter(e => !LMS.some(L => L.n === e.n)).map(e => e.n)); if (m.length) throw new Error('no picture with this name: ' + m.join(', ')); });
 await step('unfinished classes play on one after another', async () => {
   await page.evaluate(() => { window._k = { lv, cleared: cleared.slice(), S, stash }; lv = 30; cleared = Array.from({ length: 29 }, (_, i) => i + 1).filter(k => ![5, 12, 20].includes(k)); startClass(); });
