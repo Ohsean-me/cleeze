@@ -83,6 +83,15 @@ function migrateLv(oldV,oldN){const P=window.CLEEZE_PATTERNS||[],N=oldN||OLD_N[o
   cleared=cleared.filter(n=>n<=N).map(n=>keep[n-1]);
   const st={};for(const k in clearedSt){if(!/^\d+$/.test(k))st[k]=clearedSt[k];else if(+k<=N)st[keep[k-1]]=clearedSt[k]}clearedSt=st;
   if(lv>N||(lv===N&&cleared.includes(last))){lv=last+1;dropBoard()}else{lv=keep[lv-1];ren(S);ren(stash)}}
+// landmark classes (www/landmarks.js) with their class number k, in class order
+const LMS=(window.CLEEZE_LANDMARKS||[]).map(e=>({...e,k:(window.CLEEZE_PATTERNS||[]).findIndex(p=>p.n===e.n)+1})).filter(e=>e.k).sort((a,b)=>a.k-b.k);
+const LMV=Math.max(0,...LMS.map(e=>e.v|0)); // newest landmark update in this build, stored in saves and codes (lmv)
+// landmarks that came after the save took over the number of an older picture (user 12-31): that class counts as not finished, everything else keeps its record.
+// A board of the old picture still in play is dropped, so it can't finish the landmark.
+function lmFix(from){const L=LMS.filter(e=>(e.v|0)>(from|0)).map(e=>e.k);if(!L.length)return;
+  cleared=cleared.filter(n=>!L.includes(n));for(const k of L)delete clearedSt[k];
+  if(L.includes(lv)){stash=null;if(S&&!S.photo)S=null}
+  if(S&&S.back&&L.includes(S.back)){S=stash;stash=null}}
 const dropBoard=()=>{stash=null;if(S&&!S.photo)S=null}; // the class board in play was a repeat; a photo or legendary board stays
 // v1.0.62-67 counted those repeats (classes 359+) as today's new classes. Take back only what is surely a repeat.
 function repairRepeats(){const P=window.CLEEZE_PATTERNS||[],from=358,b=S&&!S.photo?S:stash,same=(x,i)=>{const q=PICS[i]();return q.w===x.w&&q.h===x.h&&q.cells.every((c,k)=>c===x.tgt[k])};let to=0;
