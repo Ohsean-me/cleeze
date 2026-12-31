@@ -9,12 +9,29 @@ function menuRules(){const out=[];for(const sh of document.styleSheets){let R;tr
   if(rootVars)own.push('.mvSc[data-theme=base]');if(own.length)out.push(own.join(',')+'{'+r.style.cssText+'}')}}
  const st=document.createElement('style');st.textContent=out.join('\n');document.head.append(st)}
 menuRules();
-let menuPicL=null;const menuPics=()=>menuPicL||(menuPicL=[0,1,2].map(n=>{const P=PICS[n]();return picURL({w:P.w,h:P.h,c:P.cells},110)}));
+/* a finished picture hung on a nail by a string (user 12-31, instead of a frame). The string is tied to real beads near the top
+   of the shape, one on each side of its middle, so it also fits pictures that aren't square. Box = 100 x 132, see .sFr.pic */
+const HANG={H:132,nail:7,top:37,box:95};
+function hangBody(it){const{w,h,c}=it,seen=[];let best=[]; /* biggest connected part: never tie the string to a loose sparkle */
+ for(let i=0;i<w*h;i++)if(c[i]>=0&&!seen[i]){const q=[i];seen[i]=1;for(let a=0;a<q.length;a++){const x=q[a]%w,y=(q[a]-x)/w;for(let Y=Math.max(0,y-1);Y<=Math.min(h-1,y+1);Y++)for(let X=Math.max(0,x-1);X<=Math.min(w-1,x+1);X++){const j=Y*w+X;if(c[j]>=0&&!seen[j]){seen[j]=1;q.push(j)}}}if(q.length>best.length)best=q}
+ const m=Array(w*h).fill(-1);best.forEach(i=>m[i]=c[i]);return m}
+function hangEnds(it){const{w,h}=it,c=hangBody(it),top=[];let sum=0,n=0;for(let x=0;x<w;x++){top[x]=-1;for(let y=0;y<h;y++)if(c[y*w+x]>=0){if(top[x]<0)top[x]=y;sum+=x;n++}}
+ const k=HANG.box/Math.max(w,h),mid=Math.max(1,Math.min(w-2,n?sum/n:w/2)),ny=(HANG.nail-HANG.top)/k;let best=null;
+ const hid=(x,s)=>{let m=0;for(let i=x+s;s>0?i<mid:i>mid;i+=s)if(top[i]>=0&&ny+(top[x]+.5-ny)*(i-mid)/(x-mid)>top[i]+.5)m++;return m}; /* columns where the string would cross the picture */
+ const side=(from,to,s)=>{const L=[];for(let x=from;x<=to;x++)if(top[x]>=0&&Math.abs(x-mid)>=1)L.push([x,-2*top[x]-3*hid(x,s)]);return L};
+ const A=side(0,Math.floor(mid),1),B=side(Math.ceil(mid),w-1,-1);
+ for(const[l,a]of A)for(const[r,b]of B){const v=a+b+Math.min(r-l,w*.8)-.5*Math.abs(l+r-2*mid)-(r-l<w*.3?w:0);if(!best||v>best.v)best={v,l,r}}
+ return best?{mid,l:[best.l,top[best.l]],r:[best.r,top[best.r]]}:null}
+function hangPic(it,sil){const k=HANG.box/Math.max(it.w,it.h),x0=(100-it.w*k)/2,e=hangEnds(it),f=v=>+v.toFixed(2),pt=p=>`${f(x0+(p[0]+.5)*k)} ${f(HANG.top+(p[1]+.5)*k)}`;
+ const img=`<img${sil?' class="sil"':''} alt="" src="${it.url}" style="left:${f(x0)}%;top:${f(HANG.top/HANG.H*100)}%;width:${f(it.w*k)}%;height:${f(it.h*k/HANG.H*100)}%">`;if(!e)return img;
+ const nx=f(x0+(e.mid+.5)*k),d=`M${pt(e.l)}L${nx} ${HANG.nail}L${pt(e.r)}`,knot=p=>{const[x,y]=pt(p).split(' ');return`<circle class="kn" cx="${x}" cy="${y}" r="2.6"/>`};
+ return img+`<svg viewBox="0 0 100 ${HANG.H}" aria-hidden="true"><path class="s0" d="${d}"/><path class="s1" d="${d}"/><path class="s2" d="${d}"/>${knot(e.l)}${knot(e.r)}<circle class="n0" cx="${f(nx+1)}" cy="${HANG.nail+2}" r="4.4"/><circle class="n1" cx="${nx}" cy="${HANG.nail}" r="4.4"/><circle class="n2" cx="${f(nx-1.3)}" cy="${HANG.nail-1.4}" r="1.4"/></svg>`}
+let menuPicL=null;const menuPics=()=>menuPicL||(menuPicL=[0,1,2].map(n=>{const P=PICS[n]();const it={w:P.w,h:P.h,c:P.cells};it.url=picURL(it,110);return it}));
 const menuSlots=(n,on)=>`<div class="x-tray hole" data-st="${style}" style="--hole:url(${holeURL()});grid-template-columns:repeat(${n>12?12:6},minmax(0,1fr))">${Array.from({length:n},(_,i)=>on[i]===undefined?'<i class="s"></i>':`<i class="s b" style="--img:url(${beadURL(on[i])})"></i>`).join('')}</div>`;
 const MENU_SCENE={
- themes:k=>`<div class="mvSc" data-theme="${k}"><div class="mvGame"><div class="mvTop"><u></u><b>클래스 1</b><em></em></div><img alt="" src="${menuPics()[0]}"><div class="x-traySec">${menuSlots(12,[6,6,2,2,12])}</div></div></div>`,
+ themes:k=>`<div class="mvSc" data-theme="${k}"><div class="mvGame"><div class="mvTop"><u></u><b>클래스 1</b><em></em></div><img alt="" src="${menuPics()[0].url}"><div class="x-traySec">${menuSlots(12,[6,6,2,2,12])}</div></div></div>`,
  shelves:k=>`<div class="mvSc" data-shelf="${k}"><div class="x-traySec">${menuSlots(24,[6,6,6,2,2,12,12,12,9,9])}</div></div>`,
- walls:k=>`<div class="mvSc"${k==='base'?'':` data-wall="${k}"`}><div class="x-start"><div class="x-sFrames">${menuPics().map(p=>`<span class="sFr pic"><img alt="" src="${p}"></span>`).join('')}</div></div></div>`};
+ walls:k=>`<div class="mvSc"${k==='base'?'':` data-wall="${k}"`}><div class="x-start"><div class="x-sFrames">${menuPics().map(p=>`<span class="sFr pic">${hangPic(p)}</span>`).join('')}</div></div></div>`};
 const menuThumb=(id,k)=>`<span class="mvTh mvTh-${id}">${k?MENU_SCENE[id](k):'<q>?</q>'}</span>`;
 /* small drawing for each finish effect */
 const MENU_FX={base:'<circle cx="7" cy="8" r="4" fill="#ff9cc0"/><circle cx="19" cy="6" r="3" fill="#ffd84d"/><circle cx="29" cy="11" r="4.500" fill="#8fd8ff"/><circle cx="14" cy="18" r="4.500" fill="#d6ef84"/><circle cx="25" cy="22" r="3" fill="#c9a6ff"/>',
