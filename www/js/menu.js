@@ -29,7 +29,7 @@ function hangPic(it,sil){const k=HANG.box/Math.max(it.w,it.h),x0=(100-it.w*k)/2,
 let menuPicL=null;const menuPics=()=>menuPicL||(menuPicL=[0,1,2].map(n=>{const P=PICS[n]();const it={w:P.w,h:P.h,c:P.cells};it.url=picURL(it,110);return it}));
 const menuSlots=(n,on)=>`<div class="x-tray hole" data-st="${style}" style="--hole:url(${holeURL()});grid-template-columns:repeat(${n>12?12:6},minmax(0,1fr))">${Array.from({length:n},(_,i)=>on[i]===undefined?'<i class="s"></i>':`<i class="s b" style="--img:url(${beadURL(on[i])})"></i>`).join('')}</div>`;
 const MENU_SCENE={
- themes:k=>`<div class="mvSc" data-theme="${k}"><div class="mvGame"><div class="mvTop"><u></u><b>클래스 1</b><em></em></div><img alt="" src="${menuPics()[0].url}"><div class="x-traySec">${menuSlots(12,[6,6,2,2,12])}</div></div></div>`,
+ themes:k=>`<div class="mvSc" data-theme="${k}" data-shelf="${shelf}"><div class="mvGame"><div class="mvTop"><u></u><b>클래스 1</b><em></em></div><img alt="" src="${menuPics()[0].url}"><div class="x-traySec">${menuSlots(12,[6,6,2,2,12])}</div></div></div>`,
  shelves:k=>`<div class="mvSc" data-shelf="${k}"><div class="x-traySec">${menuSlots(24,[6,6,6,2,2,12,12,12,9,9])}</div></div>`,
  walls:k=>`<div class="mvSc"${k==='base'?'':` data-wall="${k}"`}><div class="x-start"><div class="x-sFrames">${menuPics().map(p=>`<span class="sFr pic">${hangPic(p)}</span>`).join('')}</div></div></div>`};
 const menuThumb=(id,k)=>`<span class="mvTh mvTh-${id}">${k?MENU_SCENE[id](k):'<q>?</q>'}</span>`;
@@ -46,7 +46,7 @@ function menuDress(){if($('menuOv').hidden)return; /* only needed while it's ope
  each('themes',(b,k)=>{b.setAttribute('aria-label',k?b.textContent:'아직 못 뽑은 배경');b.innerHTML=k?`<i style="background:${THEMES.find(x=>x[0]===k)[2]}"></i>`:'<i class="q">?</i>'});
  ['shelves','walls'].forEach(id=>each(id,(b,k,i)=>{if(i)i.remove();b.insertAdjacentHTML('afterbegin',menuThumb(id,k))}));
  each('effects',(b,k)=>b.insertAdjacentHTML('afterbegin',k?`<svg viewBox="0 0 35 30" aria-hidden="true">${MENU_FX[k]||''}</svg>`:'<q>?</q>'));
- const big=$('mvBig'),key=theme+'|'+style;if(big._k!==key){big._k=key;big.innerHTML=menuThumb('themes',theme)+`<b>${THEMES.find(x=>x[0]===theme)[1]}</b>`}
+ const big=$('mvBig'),key=theme+'|'+style+'|'+shelf;if(big._k!==key){big._k=key;big.innerHTML=menuThumb('themes',theme)+`<b>${THEMES.find(x=>x[0]===theme)[1]}</b>`}
  menuMid()}
 function menuMid(){const w=$('walls'),b=w.querySelector('.on');if(b&&b.offsetParent)w.scrollLeft=b.offsetLeft-(w.clientWidth-b.offsetWidth)/2}
 

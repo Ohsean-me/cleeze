@@ -92,19 +92,6 @@ await step('fortune cookie', async () => {
   await until(() => !!document.querySelector('#ftHost .ftPaper'));
   await page.waitForTimeout(500); await page.click('#ftClose'); await until(() => document.getElementById('ftOv').hidden);
 });
-await step('daily challenge: locked before the start, 20 clovers once, past days open, days to come locked', async () => {
-  const r = await page.evaluate(() => {
-    const bad = DAILY.filter(P => !dealOf(P) || !P.msg || WINMSG[P.name]).map(P => P.name); if (DAILY.length !== 365 || bad.length) return 'pictures: ' + DAILY.length + ' ' + bad.slice(0, 5);
-    window._d = { lv, cleared: cleared.slice(), S, stash, done: { ...dlDone }, gems }; dlDone = {}; dlShift = 5 - dlNow(); return dlOpen(5) && dlOpen(1) && !dlOpen(6) && !dlOpen(0) ? '' : 'wrong days open'; });
-  if (r) throw new Error(r);
-  await page.click('#sDaily'); await until(() => !document.getElementById('dlOv').hidden); await page.click('.dlD[data-k="6"]'); if (await page.evaluate(() => !!S.daily)) throw new Error('a day to come opened');
-  for (const [k, pay] of [[5, 20], [2, 20], [5, 0]]) {
-    const g0 = await page.evaluate(() => gems); await page.evaluate(k => { playDaily(k); }, k); await until(() => !dealing && S.daily && !S.finished);
-    await page.evaluate(() => { S.cur = S.tgt.slice(); win(); }); const g = await page.evaluate(() => gems) - g0; if (g !== pay) throw new Error(`day ${k} paid ${g}, expected ${pay}`);
-  }
-  await page.waitForTimeout(700); await page.click('#wBack'); await until(() => !document.getElementById('dlOv').hidden && !S.photo && document.querySelectorAll('.dlD.ok').length === 2);
-  await page.click('#dlClose'); await page.evaluate(() => { ({ lv, cleared, S, stash, gems, done: dlDone } = window._d); dlShift = 0; dlSave(); renderAll(); save(); showStart(); });
-});
 await step('landmarks are real classes', async () => { const m = await page.evaluate(() => (window.CLEEZE_LANDMARKS || []).filter(e => !LMS.some(L => L.n === e.n)).map(e => e.n)); if (m.length) throw new Error('no picture with this name: ' + m.join(', ')); });
 await step('unfinished classes play on one after another', async () => {
   await page.evaluate(() => { window._k = { lv, cleared: cleared.slice(), S, stash }; lv = 30; cleared = Array.from({ length: 29 }, (_, i) => i + 1).filter(k => ![5, 12, 20].includes(k)); startClass(); });
@@ -115,6 +102,18 @@ await step('unfinished classes play on one after another', async () => {
     await page.evaluate(() => { document.getElementById('startOv').hidden = true; S.cur = S.tgt.slice(); win(); }); await page.waitForTimeout(200); await page.click('#wNext');
   }
   await until(() => !dealing && !S.photo && lv === 30 && !S.finished);
+});
+await step('a missed class on the go: two home buttons, both boards keep their beads', async () => {
+  const mark = () => page.evaluate(() => { const i = S.cur.findIndex((c, i) => c >= 0 && c !== S.tgt[i]); S.tray[0] = S.cur[i]; S.cur[i] = -1; save(); return JSON.stringify([S.cur, S.tray]); });
+  const now = () => page.evaluate(() => JSON.stringify([S.cur, S.tray])), home = () => page.evaluate(() => showStart());
+  const closed = () => until(() => !dealing && document.getElementById('startOv').hidden);
+  await home(); if (await page.isVisible('#sPast')) throw new Error('second button without a missed class on the go');
+  await page.evaluate(() => { cleared = cleared.filter(k => k !== 12 && k !== 20); hideStart(); }); await closed(); const a = await mark();
+  await page.evaluate(() => playBack(12)); const b = await mark(); await home();
+  if (await page.textContent('#sPast') !== '놓친 도안 12' || await page.textContent('#sPlay') !== '클래스 30') throw new Error('wrong button names');
+  await page.click('#sPlay'); await closed(); if (await page.evaluate(() => !!S.photo) || await now() !== a) throw new Error('class board lost');
+  const k = await page.evaluate(() => _k); await page.reload(); await page.waitForTimeout(1500); await page.evaluate(k => { window._k = k; }, k); await page.click('#sPast'); await closed(); if (await page.evaluate(() => S.back) !== 12 || await now() !== b) throw new Error('missed board lost');
+  await home(); await page.click('#sPlay'); await closed(); if (await now() !== a) throw new Error('class board lost the second time');
 });
 await step('new landmarks come back as unfinished in an old save', async () => {
   const r = await page.evaluate(() => { const keep = LMS.map(L => L.v), a = LMS[0], b = LMS[1]; lv = b.k + 5; cleared = [a.k, b.k, 3]; LMS.forEach(L => { L.v = 0; }); a.v = 9; lmFix(8); const out = [cleared.includes(a.k), cleared.includes(b.k), cleared.includes(3), missList().includes(a.k)].join(); LMS.forEach((L, i) => { L.v = keep[i]; }); return out; });

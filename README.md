@@ -26,9 +26,8 @@
 - `patterns/secret/` 폴더의 그림은 레벨이 아니라 뽑기에서 나오는 비밀 도안이 됨.
 - GitHub에서 파일을 올리면(Add file → Upload files) 자동으로 새 APK가 빌드됨.
 
-## 일일도전 (12-31)
+## 일일도전 (12-31 게임에서 뺌)
 
-- 2027-01-01부터 하루 하나, 365일. 홈 뽑기 왼쪽 달력. 처음 깨면 클로버 20, 지난 날짜도 가능(`DL_PAST`), 앞날은 잠김.
-- 그림 `tools/daily/*.js` → `node tools/gen-daily.mjs` → `www/daily.js` (날짜, 문구, 시작 배치). 날짜를 정해 둔 도안은 `PIN`.
-- 클래스 도안을 새로 넣거나 바꾸면 `gen-daily.mjs`도 돌려 볼 것: 이름·그림이 일일도전과 겹치면 실패함. 출시한 뒤에는 순서가 바뀌면 깬 날짜와 그림이 어긋나니 도안 추가·삭제 대신 같은 자리에서 고칠 것.
-- 화면 `www/js/daily.js`. 깬 날은 `cleeze.daily`에 저장, 저장 코드에도 들어감.
+- v1.0.74에만 들어갔다가 빠짐. 그려 둔 365개와 화면 코드는 `archive/daily/`에 있음: `daily.js`(그림·날짜·문구·시작 배치), `screen.js`, `screen.css`. 그림 원본은 `tools/daily/*.js`, 다시 만들기는 `node tools/gen-daily.mjs`.
+- 다시 넣으려면 커밋 `af65807`에서 게임과 이어진 부분(index.html, boot·play·screens·state.js, smoke-test)을 볼 것. 폰에 남은 깬 날짜(`cleeze.daily`)는 지우지 않음.
+

@@ -142,10 +142,10 @@ function win(){
   if(S.finished)return;S.finished=true;zoomHome(); // the finished picture comes back to full size (user 12-15)
  confetti();done++;adCount();
   const first=S.back?!cleared.includes(S.back):S.photo||!cleared.includes(lv); /* clovers only for the first clear of a class (review 12-21: replaying a tiny class farmed clovers); my-photo boards always pay 10 (user 12-21) */
-  if(S.photo&&!S.secret&&!S.back&&!S.daily)addToCollection();
+  if(S.photo&&!S.secret&&!S.back)addToCollection();
   if(S.back){if(!cleared.includes(S.back))cleared.push(S.back);clearedSt[S.back]=style} // every finished photo board is kept in the collection
   // every finished board pays 10 gems; a legendary (secret) picture pays 100 only the first time, nothing when replayed from the collection (user 12-16)
-  const legSec=S.secret?SECRETS.findIndex(P=>P.name===(S.name||'').split(' · ').pop()):-1,pay=S.secret?(legSec>=0&&!clearedSt['s'+legSec]?40:0):S.daily?dlWin(S.daily):first?10:0;/* legendary first clear: 40 (user 12-18, was 100) */gems+=pay;
+  const legSec=S.secret?SECRETS.findIndex(P=>P.name===(S.name||'').split(' · ').pop()):-1,pay=S.secret?(legSec>=0&&!clearedSt['s'+legSec]?40:0):first?10:0;/* legendary first clear: 40 (user 12-18, was 100) */gems+=pay;
   if(!S.photo&&!cleared.includes(lv))cleared.push(lv);
   if(S.back)pushRecent({k:'lv',n:S.back});else if(S.secret){if(legSec>=0)pushRecent({k:'sec',i:legSec})}else if(!S.photo)pushRecent({k:'lv',n:lv}); // home frames (photo boards are added in addToCollection)
   if(brUnlock())setTimeout(()=>brShow(true),1600); /* after the whole-picture glow */
@@ -153,7 +153,7 @@ function win(){
   const c=document.createElement('canvas');c.style.cssText='width:320px;position:fixed;left:-9999px';document.body.appendChild(c);drawGrid(c,S.w,S.h,S.tgt,false);$('doneImg').src=c.toDataURL();c.remove();
   // the whole picture glows once, then stays on screen to admire; the shelf turns into the "next" panel
   const t0=performance.now();new Set(S.tgt).forEach(c=>{if(c>=0)shines.push({c,t0})});kick();
-  const pn=(S.name||'').split(' · ').pop();$('wTxt').textContent=`${pn} 완료!`;$('wMsg').textContent=S.daily?DAILY[S.daily-1].msg:S.photo&&!S.secret&&!S.back?'세상에 하나뿐인 내 사진 도안 완성! 진짜 작품이야':(WINMSG[pn]||'한 알 한 알 다 채웠어! 오늘도 멋지게 해냈어');$('wGem').textContent=pay?`🍀${gems} (+${pay})`:`🍀${gems}`;
+  const pn=(S.name||'').split(' · ').pop();$('wTxt').textContent=`${pn} 완료!`;$('wMsg').textContent=S.photo&&!S.secret&&!S.back?'세상에 하나뿐인 내 사진 도안 완성! 진짜 작품이야':(WINMSG[pn]||'한 알 한 알 다 채웠어! 오늘도 멋지게 해냈어');$('wGem').textContent=pay?`🍀${gems} (+${pay})`:`🍀${gems}`;
   S.finished=true;save();renderWin();
   if(S.secret)legendWin((S.name||'').split(' · ').pop(),pay);
 }
