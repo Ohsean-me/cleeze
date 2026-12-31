@@ -418,6 +418,30 @@ html[data-wall=tile] #sPlay{background:#34506a;color:#d6ef84;border-color:#34506
 #ftHost{position:absolute;inset:0}
 #ftOv .card{width:min(560px,100%)}
 
+/* 하찮은 뽑기 + feeding the bead friends (js/junk.js) */
+.jkArt .ic{width:96px;height:96px;vertical-align:top}.jkArt{display:block;height:92px}
+.jkMsg{font-family:"IBM Plex Sans KR","Gowun Dodum",sans-serif;font-weight:500;font-size:15px;line-height:1.35;color:var(--ink);max-width:230px;word-break:keep-all;margin:2px 0 4px}
+.start #jkBtn{position:absolute;right:-8px;top:-16px;z-index:4;min-width:0;min-height:0;width:52px;height:52px;padding:0;border-radius:50%;background:#fff;border:3px solid var(--acc);box-shadow:0 3px 0 rgba(0,0,0,.2);animation:gaFloat 2.4s ease-in-out infinite}
+.start #jkBtn[hidden],#jkBar[hidden]{display:none}
+#jkBtn .ic{width:42px;height:42px;vertical-align:top;margin:2px 0 0}#jkBtn b{position:absolute;right:-6px;top:-6px;min-width:20px;height:20px;border-radius:10px;background:var(--jkN,#ff6b81);color:#fff;font:14px/20px Jua,sans-serif}
+.start.jkOn #sPlay{display:none}
+#jkBar{display:flex;align-items:center;gap:10px;min-height:60px;box-sizing:border-box;padding:3px 12px 3px 8px;border-radius:22px;background:var(--panel);box-shadow:0 5px 0 var(--line);text-align:left;width:min(340px,90vw);animation:popIn .4s both}
+#jkBar .jkS{flex:none;width:54px;height:54px}#jkBar .jkS .ic{width:54px;height:54px;display:block}
+#jkBar .jkT{flex:1;min-width:0;line-height:1.3}#jkBar .jkT b{display:block;font:18px Jua,sans-serif}#jkBar .jkT small{font-size:13px;color:var(--soft);word-break:keep-all}
+.start #jkBar button{min-width:0;min-height:40px;padding:0 12px;font-size:15px}
+.start.jkOn .f2{cursor:pointer;filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 6px #ffe27a)}
+.jkFly{position:absolute;z-index:5;pointer-events:none}.jkFly .ic{width:100%;height:100%;display:block}
+.jkFly[data-b="1"]{-webkit-mask:radial-gradient(circle at 80% 26%,transparent 24%,#000 25%);mask:radial-gradient(circle at 80% 26%,transparent 24%,#000 25%)}
+.jkFly[data-b="2"]{-webkit-mask:radial-gradient(circle at 74% 30%,transparent 44%,#000 45%);mask:radial-gradient(circle at 74% 30%,transparent 44%,#000 45%)}
+.jkFly[data-b="3"]{-webkit-mask:radial-gradient(circle at 70% 34%,transparent 62%,#000 63%);mask:radial-gradient(circle at 70% 34%,transparent 62%,#000 63%)}
+.jkCr{position:absolute;z-index:5;width:5px;height:4px;border-radius:50%;background:#e8c79a;pointer-events:none}
+.jkHt{position:absolute;z-index:6;width:18px;height:18px;pointer-events:none}.jkHt svg{display:block}
+.jkSay{position:absolute;z-index:7;white-space:nowrap;font:15px Jua,sans-serif;color:#4b2a3b;background:#fff;border-radius:14px;padding:5px 11px;box-shadow:0 2px 6px rgba(0,0,0,.2);pointer-events:none;animation:popIn .35s both}
+.f2.munch .f2b{animation:jkMunch .2s ease-in-out infinite}
+@keyframes jkMunch{0%,100%{transform:scale(1)}50%{transform:scale(1.05,.94)}}
+/* grey machine while it only gives junk (user 12-31); its movements stay the same */
+html[data-junk] .gaMachine,html[data-junk] .sGaM{--acc:#aeb5bf;--accSh:#7f8793}
+html[data-junk] #gaBalls i,html[data-junk] .sGaM .d i{filter:grayscale(1)}
 /* fortune cookie (js/fortune.js) */
 .ftHost{position:absolute;inset:0}
 .ftObj{position:absolute;left:150px;top:140px;width:190px;margin:-85px 0 0 -95px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -514,27 +538,3 @@ html.native .start{--gearTop:calc(max(env(safe-area-inset-top),28px) + 14px)}
 .adBody{flex:1;display:grid;place-content:center;text-align:center;gap:8px;margin-top:12px;border:3px dashed var(--soft);border-radius:24px}.adBody strong{font-family:Jua,sans-serif;font-weight:400;font-size:28px}.adBody p{margin:0;color:var(--soft)}
 #adTest{width:100%;margin-top:10px}#adTest[hidden]{display:none}
 .adTop .xBtn{position:static;margin:0 0 0 auto}.adTop .xBtn[hidden]{display:none}
-/* 하찮은 뽑기 + feeding the bead friends (js/junk.js) */
-.jkArt .ic{width:96px;height:96px;vertical-align:top}.jkArt{display:block;height:92px}
-.jkMsg{font-family:"IBM Plex Sans KR","Gowun Dodum",sans-serif;font-weight:500;font-size:15px;line-height:1.35;color:var(--ink);max-width:230px;word-break:keep-all;margin:2px 0 4px}
-.start #jkBtn{position:absolute;right:-8px;top:-16px;z-index:4;min-width:0;min-height:0;width:52px;height:52px;padding:0;border-radius:50%;background:#fff;border:3px solid var(--acc);box-shadow:0 3px 0 rgba(0,0,0,.2);animation:gaFloat 2.4s ease-in-out infinite}
-.start #jkBtn[hidden],#jkBar[hidden]{display:none}
-#jkBtn .ic{width:42px;height:42px;vertical-align:top;margin:2px 0 0}#jkBtn b{position:absolute;right:-6px;top:-6px;min-width:20px;height:20px;border-radius:10px;background:var(--jkN,#ff6b81);color:#fff;font:14px/20px Jua,sans-serif}
-.start.jkOn #sPlay{display:none}
-#jkBar{display:flex;align-items:center;gap:10px;min-height:60px;box-sizing:border-box;padding:3px 12px 3px 8px;border-radius:22px;background:var(--panel);box-shadow:0 5px 0 var(--line);text-align:left;width:min(340px,90vw);animation:popIn .4s both}
-#jkBar .jkS{flex:none;width:54px;height:54px}#jkBar .jkS .ic{width:54px;height:54px;display:block}
-#jkBar .jkT{flex:1;min-width:0;line-height:1.3}#jkBar .jkT b{display:block;font:18px Jua,sans-serif}#jkBar .jkT small{font-size:13px;color:var(--soft);word-break:keep-all}
-.start #jkBar button{min-width:0;min-height:40px;padding:0 12px;font-size:15px}
-.start.jkOn .f2{cursor:pointer;filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 6px #ffe27a)}
-.jkFly{position:absolute;z-index:5;pointer-events:none}.jkFly .ic{width:100%;height:100%;display:block}
-.jkFly[data-b="1"]{-webkit-mask:radial-gradient(circle at 80% 26%,transparent 24%,#000 25%);mask:radial-gradient(circle at 80% 26%,transparent 24%,#000 25%)}
-.jkFly[data-b="2"]{-webkit-mask:radial-gradient(circle at 74% 30%,transparent 44%,#000 45%);mask:radial-gradient(circle at 74% 30%,transparent 44%,#000 45%)}
-.jkFly[data-b="3"]{-webkit-mask:radial-gradient(circle at 70% 34%,transparent 62%,#000 63%);mask:radial-gradient(circle at 70% 34%,transparent 62%,#000 63%)}
-.jkCr{position:absolute;z-index:5;width:5px;height:4px;border-radius:50%;background:#e8c79a;pointer-events:none}
-.jkHt{position:absolute;z-index:6;width:18px;height:18px;pointer-events:none}.jkHt svg{display:block}
-.jkSay{position:absolute;z-index:7;white-space:nowrap;font:15px Jua,sans-serif;color:#4b2a3b;background:#fff;border-radius:14px;padding:5px 11px;box-shadow:0 2px 6px rgba(0,0,0,.2);pointer-events:none;animation:popIn .35s both}
-.f2.munch .f2b{animation:jkMunch .2s ease-in-out infinite}
-@keyframes jkMunch{0%,100%{transform:scale(1)}50%{transform:scale(1.05,.94)}}
-/* grey machine while it only gives junk (user 12-31); its movements stay the same */
-html[data-junk] .gaMachine,html[data-junk] .sGaM{--acc:#aeb5bf;--accSh:#7f8793}
-html[data-junk] #gaBalls,html[data-junk] .sGaM .d i{filter:grayscale(1)}
