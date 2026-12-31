@@ -18,7 +18,7 @@ const PRIZES=[...STYLES.filter(([k])=>!FREE.has(k)).map(([k,n])=>({k,n,t:'style'
   ...SECRETS.map((P,i)=>({k:'sec:'+i,n:P.name,t:'secret',w:1,i,label:'비밀 도안'})).filter(q=>q.i!==GROUP_SEC),
   ...[['chick','삐약'],['bunny','솜토'],['mouse','찍콩']].map(([id,n])=>({k:'fr:'+id,n,id,t:'friend',w:1,label:'비즈 친구'}))]; /* animal friends sit on the home window sill (user 12-18) */ // the group photo is never in the capsule: it opens by clearing the whole brainrot set
 const FR_IDS=FR2.ids; /* drawn in friends.js */
-const COST=40,REFUND=10;
+const COST=50/* user 12-31, was 40 */,REFUND=10;
 const left_=()=>PRIZES.filter(q=>!owned.includes(q.k)&&(!q.fam||STYLES.some(([k,,f])=>f===q.fam&&has(k)))); // a special bead's extra sounds only come out once you own that bead (user 12-18) // prizes not collected yet: the capsule only ever gives these
 // developer switch: tap the menu title "Cleeze" 7 times to open (or close) everything. Players see items they haven't won as ???.
 let DEV_UNLOCK=(()=>{try{return localStorage.getItem('cleeze.dev')==='1'}catch(e){return false}})();

@@ -538,3 +538,18 @@ html.native .start{--gearTop:calc(max(env(safe-area-inset-top),28px) + 14px)}
 .adBody{flex:1;display:grid;place-content:center;text-align:center;gap:8px;margin-top:12px;border:3px dashed var(--soft);border-radius:24px}.adBody strong{font-family:Jua,sans-serif;font-weight:400;font-size:28px}.adBody p{margin:0;color:var(--soft)}
 #adTest{width:100%;margin-top:10px}#adTest[hidden]{display:none}
 .adTop .xBtn{position:static;margin:0 0 0 auto}.adTop .xBtn[hidden]{display:none}
+/* landmark world map (user 12-31) */
+.winPanel .row{flex-wrap:wrap}
+.secH small{font-family:"Gowun Dodum",sans-serif;font-size:13px;color:var(--soft)}
+.wmOpen{grid-column:1/-1;position:relative;overflow:hidden;height:84px;border-radius:18px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:20px;background:#4f9cc4;border-color:#3f86ab;color:#fff}
+.wmOpen canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}.wmOpen span,.wmOpen b{position:relative;text-shadow:0 1px 3px rgba(20,50,75,.85),0 0 8px rgba(20,50,75,.6)}.wmOpen b{font-weight:400}
+.wmCard{display:flex;flex-direction:column;overflow:hidden;padding:16px}.wmCard .xBtn{position:absolute;right:14px;top:14px;margin:0}.wmCard{position:relative}.wmCard h2{font-size:23px;margin:4px 44px 12px 0}
+.wmView{flex:0 1 auto;min-height:0;overflow:auto;border-radius:18px;background:#5fb0d6;touch-action:pan-x pan-y;overscroll-behavior:contain;scrollbar-width:none;cursor:grab}.wmView::-webkit-scrollbar{display:none}
+.wmIn{position:relative}.wmIn canvas,.wmIn svg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.wmIn line{stroke:#24384a;stroke-width:2;opacity:.6}.wmIn circle{fill:#ff6b81;stroke:#fff;stroke-width:2}
+.wmPin{position:absolute;width:66px;height:66px;margin:-33px 0 0 -33px;min-height:0;padding:0;border:0;border-radius:12px;background:none;box-shadow:none!important}
+.wmPin img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;display:block;pointer-events:none;opacity:.72}.wmPin.ok img{opacity:1;filter:drop-shadow(0 2px 2px rgba(20,45,65,.45))}
+.wmPin span{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:1px;padding:1px 7px;border-radius:99px;background:rgba(36,56,74,.8);color:#fff;font-size:11px;line-height:1.4;white-space:nowrap}.wmPin.ok span{background:#fff;color:#2b4458}
+.wmPin.on{z-index:2}.wmPin.on span{background:#d6ef84;color:#2b4458}.wmPin.nx img{animation:wmHop 1.8s infinite ease-in-out}@keyframes wmHop{50%{transform:translateY(-5px)}}
+.wmInfo{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:62px;padding-top:12px}.wmInfo b{font-family:Jua,sans-serif;font-weight:400;font-size:18px}.wmInfo p{margin:0;font-size:14px;color:var(--soft)}.wmInfo button{flex:none}
+@media(prefers-reduced-motion:reduce){.wmPin.nx img{animation:none}}
