@@ -81,7 +81,25 @@ await step('fortune cookie', async () => {
   await until(() => !!document.querySelector('#ftHost .ftPaper'));
   await page.waitForTimeout(500); await page.click('#ftClose'); await until(() => document.getElementById('ftOv').hidden);
 });
+await step('landmarks are real classes', async () => { const m = await page.evaluate(() => (window.CLEEZE_LANDMARKS || []).filter(e => !LMS.some(L => L.n === e.n)).map(e => e.n)); if (m.length) throw new Error('no picture with this name: ' + m.join(', ')); });
+await step('unfinished classes play on one after another', async () => {
+  await page.evaluate(() => { window._k = { lv, cleared: cleared.slice(), S, stash }; lv = 30; cleared = Array.from({ length: 29 }, (_, i) => i + 1).filter(k => ![5, 12, 20].includes(k)); startClass(); });
+  await until(() => !dealing && !S.photo);
+  await page.evaluate(() => playBack(12));
+  for (const want of [12, 20, 5]) {
+    await until(() => !dealing && S.back && !S.finished); if (await page.evaluate(() => S.back) !== want) throw new Error('wrong order, expected class ' + want);
+    await page.evaluate(() => { document.getElementById('startOv').hidden = true; S.cur = S.tgt.slice(); win(); }); await page.waitForTimeout(200); await page.click('#wNext');
+  }
+  await until(() => !dealing && !S.photo && lv === 30 && !S.finished);
+});
+await step('new landmarks come back as unfinished in an old save', async () => {
+  const r = await page.evaluate(() => { const keep = LMS.map(L => L.v), a = LMS[0], b = LMS[1]; lv = b.k + 5; cleared = [a.k, b.k, 3]; LMS.forEach(L => { L.v = 0; }); a.v = 9; lmFix(8); const out = [cleared.includes(a.k), cleared.includes(b.k), cleared.includes(3), missList().includes(a.k)].join(); LMS.forEach((L, i) => { L.v = keep[i]; }); return out; });
+  if (r !== 'false,true,true,true') throw new Error(r);
+  await page.evaluate(() => { ({ lv, cleared, S, stash } = window._k); renderAll(); showStart(); });
+});
 await step('class collection', async () => { await page.click('#sCls'); await until(() => !document.getElementById('clsOv').hidden); await page.waitForTimeout(500); });
+
+await step('world map', async () => { await page.click('#wmOpen'); await until(() => !document.getElementById('wmOv').hidden && document.querySelectorAll('.wmPin').length === LMS.length); await page.click('#wmClose'); await until(() => document.getElementById('wmOv').hidden); });
 
 await browser.close(); server.close();
 if (problems.length) { console.error('SMOKE TEST FAILED\n- ' + [...new Set(problems)].join('\n- ')); process.exit(1); }

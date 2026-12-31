@@ -33,7 +33,7 @@
     <span id="sName">클래스 1</span><div id="selTag" class="selTag" role="status" hidden><i></i><span></span></div><span id="sLeft"></span><button id="bZoom" class="zbtn">확대</button>
   </div>
   <div id="wrap" class="wrap"><canvas id="cv" aria-label="비즈판"></canvas></div>
-  <div id="dealTag" class="dealTag" hidden>도안 섞는 중…</div><div id="winPanel" class="winPanel" hidden><b id="wTxt"></b><p id="wMsg" class="wMsg"></p><small id="wGem" class="wGem"></small><div class="row" style="justify-content:center"><button id="wNext" class="pri">다음 클래스</button></div></div>
+  <div id="dealTag" class="dealTag" hidden>도안 섞는 중…</div><div id="winPanel" class="winPanel" hidden><b id="wTxt"></b><p id="wMsg" class="wMsg"></p><small id="wGem" class="wGem"></small><div class="row" style="justify-content:center"><button id="wBack" hidden>클래스로 돌아가기</button><button id="wNext" class="pri">다음 클래스</button></div></div>
   <div class="traySec">
     <div id="tray" class="tray"></div>
     <div class="trayFoot"><span id="trayInfo"></span><button id="bPlus" class="mint">애교로 +칸</button></div>
@@ -132,7 +132,7 @@
     <p class="gaTop">🍀 <span class="gemN">0</span> · <span id="gaGot"></span></p>
     <p class="gaOdds"><i class="grd no">일반 60%</i><i class="grd ra">레어 29%</i><i class="grd sp">특수 10%</i><i class="grd lg">전설 1%</i></p>
     <div id="gaStage" class="gaStage">
-      <div id="gaMachine" class="gaMachine"><div class="gaDome"><div id="gaBalls"></div><i class="gaShine"></i></div><div class="gaBody"><span id="gaCost" class="gaCost">🍀40</span><button id="gaKnob" class="gaKnob hl" aria-label="손잡이 돌리기 (클로버 40개)"><i></i></button><span class="gaChute"></span></div></div>
+      <div id="gaMachine" class="gaMachine"><div class="gaDome"><div id="gaBalls"></div><i class="gaShine"></i></div><div class="gaBody"><span id="gaCost" class="gaCost">🍀50</span><button id="gaKnob" class="gaKnob hl" aria-label="손잡이 돌리기 (클로버 50개)"><i></i></button><span class="gaChute"></span></div></div>
       <div id="gaCap" class="gaCap" hidden><div class="capIn"><span class="capT"></span><span class="capB"></span><span class="capGl"></span></div><div class="capTw"><i style="left:-2px;top:10px;font-size:16px">✦</i><i style="right:0;top:-2px;font-size:12px;--dl:.4s">✦</i><i style="right:-4px;bottom:16px;font-size:18px;--dl:.8s">✦</i><i style="left:12px;bottom:-4px;font-size:11px;--dl:.6s">✦</i></div></div>
       <div id="gaFx" class="gaFx"></div>
       <div id="gaRes" class="gaRes" hidden><i class="gaRays"></i><div class="gaResIn"><span id="gaTier" class="gaTier"></span><div id="gaArt"></div><small id="gaKind"></small><b id="gaName"></b><span id="gaNew"></span><div class="gaResBtns"><button id="gaUse" class="mint">바로 적용</button><button id="gaResClose">닫기</button></div><i class="shm"></i><i class="tw" style="left:-10px;top:-10px">✦</i><i class="tw" style="right:-8px;top:24px;--dl:.3s;font-size:14px">✦</i><i class="tw" style="right:-12px;bottom:-8px;--dl:.7s;font-size:22px">✦</i><i class="tw" style="left:-6px;bottom:30px;--dl:.5s;font-size:13px">✦</i><i class="tw" style="left:46%;top:-14px;--dl:.9s;font-size:15px">✦</i></div></div>
@@ -153,6 +153,13 @@
     <button id="clsClose" class="xBtn" aria-label="닫기">✕</button><h2 id="clsTitle">클래스 컬렉션</h2>
     <div id="clsGrid" class="colGrid"></div>
       </div>
+</div>
+<div id="wmOv" class="ov" hidden style="z-index:45">
+  <div class="card wmCard">
+    <button id="wmClose" class="xBtn" aria-label="닫기">✕</button><h2 id="wmTitle">랜드마크 세계지도</h2>
+    <div id="wmView" class="wmView"><div id="wmIn" class="wmIn"></div></div>
+    <div class="wmInfo"><div><b id="wmAt"></b><p id="wmTxt"></p></div><button id="wmGo" class="pri"></button></div>
+  </div>
 </div>
 <div id="clsPop" class="ov" hidden style="z-index:46">
   <div class="card clsPopC"><small id="clsNo" class="clsNo"></small><h2 id="clsName"></h2><canvas id="clsCv"></canvas><p id="clsMsg" class="wMsg"></p><small id="clsSt" class="wGem"></small>
@@ -198,6 +205,7 @@
 <script src="patterns-cycle.js"></script>
 <script src="patterns-pastel.js"></script>
 <script src="deals.js"></script>
+<script src="landmarks.js"></script>
 <script>if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())document.documentElement.classList.add('native')</script>
 <script src="js/data.js"></script>
 <script src="js/level.js"></script>
@@ -212,6 +220,7 @@
 <script src="js/fortune.js"></script>
 <script src="js/menu.js"></script>
 <script src="js/screens.js"></script>
+<script src="js/worldmap.js"></script>
 <script src="js/extras.js"></script>
 <script src="js/boot.js"></script>
 </body>
