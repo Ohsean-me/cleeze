@@ -4,18 +4,19 @@
 let firstTip=0;
 const PHOTO_LV=100,photoOpen=()=>DEV_UNLOCK||cleared.includes(PHOTO_LV);
 function lockPhoto(){const b=$('sPhoto'),o=photoOpen();b.classList.toggle('lockB',!o);b.innerHTML=o?'<span>내 사진<br>도안 만들기</span>':'<span>🔒 내 사진<br>도안<small>Class 100</small></span>';$('dPhoto').hidden=!o}
-// home frames: the three classes finished most recently; window outside follows the phone clock (snow some winter days)
+// home wall: the three pictures finished most recently, hung on nails (user 12-31), and three framed buttons; window outside follows the phone clock (snow some winter days)
 // recently finished boards of every kind (class, legendary, photo), newest first (user 12-18)
 const RECKEY='cleeze.recent';function getRecent(){try{return JSON.parse(localStorage.getItem(RECKEY))||[]}catch(e){return[]}}
 function pushRecent(e){const same=x=>x.k===e.k&&(x.n??x.i??x.t)===(e.n??e.i??e.t);const L=[e,...getRecent().filter(x=>!same(x))].slice(0,6);try{localStorage.setItem(RECKEY,JSON.stringify(L))}catch(_){}}
 function homeFrames(){const R=getRecent().filter(e=>e&&(e.k!=='lv'||cleared.includes(e.n))),col=getCol();
   for(const k of cleared.filter(k=>typeof k==='number').slice().reverse()){if(R.length>=3)break;if(!R.some(x=>x.k==='lv'&&x.n===k))R.push({k:'lv',n:k})} // older saves: fill from cleared classes
-  document.querySelectorAll('#sFrames .sFr.pic').forEach((b,j)=>{const e=R[j];let url=null,lab='';
-    if(e&&e.k==='lv'){const pi=(e.n-1)%PICS.length;if(!picThumb[pi]){const P=PICS[pi]();picThumb[pi]=picURL({w:P.w,h:P.h,c:P.cells},110)}url=picThumb[pi];lab=`클래스 ${e.n} ${PICS[pi]().name}`}
-    else if(e&&e.k==='sec'&&SECRETS[e.i]){const P=SECRETS[e.i];url=picURL({w:P.w,h:P.h,c:P.cells},110);lab='전설 도안 '+P.name}
-    else if(e&&e.k==='dl'&&DAILY[e.n-1]){url=dlThumb(e.n);lab=`일일도전 ${dlTxt(e.n)} ${DAILY[e.n-1].name}`}
-    else if(e&&e.k==='ph'){const it=col.find(x=>x.t===e.t);if(it){url=picURL(it,110);lab='사진 도안'}}
-    b._e=url?e:null;b.classList.toggle('empty',!url);let sil='';if(!url){const pi=(lv-1+j)%PICS.length;if(!picThumb[pi]){const P=PICS[pi]();picThumb[pi]=picURL({w:P.w,h:P.h,c:P.cells},110)}sil=`<img class="sil" alt="" src="${picThumb[pi]}">`}b.innerHTML=url?`<img alt="" src="${url}">`:sil;b.setAttribute('aria-label',url?lab:'빈 액자')})}
+  const thumb=pi=>{const P=PICS[pi]();return{w:P.w,h:P.h,c:P.cells,url:picThumb[pi]||(picThumb[pi]=picURL({w:P.w,h:P.h,c:P.cells},110))}};
+  document.querySelectorAll('#sFrames .sFr.pic').forEach((b,j)=>{const e=R[j];let it=null,lab='';
+    if(e&&e.k==='lv'){const pi=(e.n-1)%PICS.length;it=thumb(pi);lab=`클래스 ${e.n} ${PICS[pi]().name}`}
+    else if(e&&e.k==='sec'&&SECRETS[e.i]){const P=SECRETS[e.i];it={w:P.w,h:P.h,c:P.cells};it.url=picURL(it,110);lab='전설 도안 '+P.name}
+    else if(e&&e.k==='dl'&&DAILY[e.n-1]){const P=DAILY[e.n-1];it={w:P.w,h:P.h,c:P.cells,url:dlThumb(e.n)};lab=`일일도전 ${dlTxt(e.n)} ${P.name}`}
+    else if(e&&e.k==='ph'){const o=col.find(x=>x.t===e.t);if(o){it={w:o.w,h:o.h,c:o.c,url:picURL(o,110)};lab='사진 도안'}}
+    b._e=it?e:null;b.classList.toggle('empty',!it);b.innerHTML=hangPic(it||thumb((lv-1+j)%PICS.length),!it);b.setAttribute('aria-label',it?lab:'빈 자리')})}
 function skyNow(){const d=new Date(),h=d.getHours(),m=d.getMonth(),win=m===11||m<=1,snow=win&&(d.getDate()*7+m)%3===0;return snow?'snow':h>=5&&h<9?'am':h>=9&&h<17?'day':h>=17&&h<19?'dusk':'night'}
 function homeSky(){const t=skyNow();$('sWin').className='sWin '+t;$('sFriends').innerHTML=FR_IDS.filter(jkHere) /* only friends you really drew, also in developer mode (user 12-18) */.map(id=>FR2.svg(id,t)).join('');$('sWinBox').classList.toggle('hasFr',!!$('sFriends').firstChild);jkHome()}
 function showStart(){renderGems();lockPhoto();ftHome();dlHome();homeFrames();homeSky();const st=$('startOv');st.hidden=false;st.classList.remove('out');
