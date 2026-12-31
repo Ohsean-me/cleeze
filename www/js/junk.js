@@ -68,7 +68,8 @@ function jkRoll(){let r=Math.random()*100,kind='junk';for(const[k,w]of JK_ODDS){
   return{k:'jk:'+x[0],n:x[1],msg:x[2],jk:kind,art:x[0],t:'junk',tier:kind==='junk'?'nor':kind==='snack'?'rare':'leg',tn:kind==='junk'?'하찮음':kind==='snack'?'간식':0,label:kind==='snack'?'비즈 친구 간식':'하찮은 물건'}}
 /* the machine's title, odds and price for the mode it is in */
 const JK_CARD={h:document.querySelector('#gaOv h2'),o:document.querySelector('#gaOv .gaOdds')};JK_CARD.t0=JK_CARD.h.textContent;JK_CARD.o0=JK_CARD.o.innerHTML;let jkWas=null;
-function jkDress(){const on=jkOn();$('gaCost').textContent='🍀'+gaPrice();$('gaKnob').setAttribute('aria-label',`손잡이 돌리기 (클로버 ${gaPrice()}개)`);
+const jkGrey=()=>document.documentElement.toggleAttribute('data-junk',jkOn()); /* grey machine, here and on the home screen (user 12-31) */
+function jkDress(){const on=jkOn();jkGrey();$('gaCost').textContent='🍀'+gaPrice();$('gaKnob').setAttribute('aria-label',`손잡이 돌리기 (클로버 ${gaPrice()}개)`);
   if(on!==jkWas){jkWas=on;JK_CARD.h.textContent=on?'하찮은 뽑기':JK_CARD.t0;JK_CARD.o.innerHTML=on?JK_ODDS.map(([k,w])=>`<i class="grd ${{junk:'no',snack:'ra',fake:'lg'}[k]}">${{junk:'하찮은 것',snack:'간식',fake:'전설…?'}[k]} ${w}%</i>`).join(''):JK_CARD.o0}
   if(on&&!ga)gaHint('다 모았으니까 이제 하찮은 것만 나와!',true)}
 /* the result card's button and hint */
@@ -79,7 +80,7 @@ const jkHere=id=>jkTry||owned.includes('fr:'+id);
 const jkBtn=document.createElement('button'),jkBar=document.createElement('div');let jkOnFeed=false,jkBusy=false;
 jkBtn.id='jkBtn';jkBtn.hidden=true;jkBar.id='jkBar';jkBar.hidden=true;$('sWinBox').append(jkBtn);$('sPlay').after(jkBar);
 jkBtn.onclick=()=>{ac();SFX.ui();jkFeed(true)};
-function jkHome(){jkOnFeed=false;jkBusy=false;jkShow()}
+function jkHome(){jkGrey();jkOnFeed=false;jkBusy=false;jkShow()}
 function jkShow(){const n=jkSt.sn.length,fr=!!$('sFriends').firstChild,on=jkOnFeed&&n>0&&fr;$('startOv').classList.toggle('jkOn',on);jkBtn.hidden=on||!n||!fr;jkBar.hidden=!on;
   if(!jkBtn.hidden){jkBtn.innerHTML=jkArt(jkSt.sn[0])+(n>1?`<b>${n}</b>`:'');jkBtn.setAttribute('aria-label',`간식 주기 (${n}개)`)}
   if(on){const s=JK_SNACK.find(x=>x[0]===jkSt.sn[0]);jkBar.innerHTML=`<span class="jkS">${jkArt(s[0])}</span><span class="jkT"><b>${s[1]}</b><small>줄 친구를 눌러봐</small></span><button>나중에</button>`;jkBar.lastChild.onclick=()=>{SFX.ui();jkFeed(false)}}}
