@@ -1,12 +1,13 @@
 /* Cleeze game, part 8 of 11: js/gacha.js. All parts share one scope and run in order (see index.html). */
 /* ---------- gems & gacha ---------- */
 // The first items of each list are free; the rest come out of the capsule machine (30 gems a pull).
-const SHELVES=[['base','기본 선반','#f6e6d6'],['wood','원목 선반','#c98f5e'],['candy','캔디 줄무늬','#ffc4da'],['starry','별밤 선반','#2b2a5c'],['cloud','구름 선반','#dff1ff'],['gingham','체크무늬','#ffd9d9']];
+// 배경 and 선반 come in pairs (user 12-31): same position in SHELVES and THEMES = one pair. A new one on either side needs its partner.
+const SHELVES=[['base','기본 선반','#f6e6d6'],['mint','민트 초코 선반','#a8e3cf'],['lav','라벤더 꽃 선반','#cbb6f2'],['cloud','구름 선반','#dff1ff'],['lemon','레몬 소다 선반','#ffe05e'],['keyboard','키보드 선반','#c3bacf'],['starry','별밤 선반','#2b2a5c'],['wood','원목 선반','#c98f5e'],['candy','캔디 줄무늬','#ffc4da'],['gingham','체크무늬','#ffd9d9']];
 const WALLS=[['base','기본 벽','#557997'],['stripe','줄무늬 벽지','repeating-linear-gradient(90deg,#557997 0 9px,#5d82a0 9px 11px,#557997 11px 18px,#d6ef84 18px 19px)'],['dot','라임 꽃점 벽지','radial-gradient(circle,#d6ef84 0 2px,transparent 2.6px) 0 0/12px 12px,#557997'],['check','체크 벽지','linear-gradient(90deg,rgba(214,239,132,.3) 50%,transparent 50%) 0 0/14px 14px,linear-gradient(rgba(214,239,132,.3) 50%,transparent 50%) 0 0/14px 14px,#557997'],['tile','페인트 벽 + 타일','linear-gradient(#557997 0 55%,#f4f8fb 55% 60%,#e7f3bf 60%)']]; /* home wallpapers (gacha, user 12-21) */ const EFFECTS=[['base','알록달록 구슬 폭죽'],['hearts','둥실 하트 풍선'],['stars','별똥별'],['bubbles','보글보글 거품'],['petals','벚꽃 바람']];
 // free from the start (user 12-15): 동글 광택 bead, 톡 살짝 pick-up, 뾱 put, 반짝 종소리 done, the base theme. Everything else comes from the capsule.
 // a special bead's own sounds come with the bead (see pkHas / effPut). 'off' (no pick-up sound) is a setting, not a prize.
 const FREE=new Set(['gloss','soft','ppyok','chime','base','off','kpull']);
-const THEMES=[['base','블루 라임','#557997'],['mint','민트 초코','#d6f5ea'],['lav','라벤더','#ebe0ff'],['sky','하늘 구름','#dcefff'],['lemon','레몬 소다','#fff6c9'],['keyboard','키보드','#e4e0ea'],['night','밤하늘','#1d1838']];
+const THEMES=[['base','블루 라임','#557997'],['mint','민트 초코','#d6f5ea'],['lav','라벤더','#ebe0ff'],['sky','하늘 구름','#dcefff'],['lemon','레몬 소다','#fff6c9'],['keyboard','키보드','#e4e0ea'],['night','밤하늘','#1d1838'],['cabin','원목 오두막','#ecd8bb'],['candyshop','캔디 가게','#ffdce8'],['picnic','피크닉 잔디밭','#cfe6a6']];
 const PRIZES=[...STYLES.filter(([k])=>!FREE.has(k)).map(([k,n])=>({k,n,t:'style',w:2,label:'비즈 디자인'})),
   ...PUTS.filter(([k])=>BUNDLE.n.puts.includes(k)&&!FREE.has(k)).map(([k,n])=>({k,n,t:'put',w:3,label:'비즈 넣는 소리'})),
   ...DONES.filter(([k])=>BUNDLE.n.done.includes(k)&&!FREE.has(k)).map(([k,n])=>({k,n,t:'done',w:3,label:'색 완성 소리'})),
