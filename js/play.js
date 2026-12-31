@@ -153,7 +153,7 @@ function win(){
   const c=document.createElement('canvas');c.style.cssText='width:320px;position:fixed;left:-9999px';document.body.appendChild(c);drawGrid(c,S.w,S.h,S.tgt,false);$('doneImg').src=c.toDataURL();c.remove();
   // the whole picture glows once, then stays on screen to admire; the shelf turns into the "next" panel
   const t0=performance.now();new Set(S.tgt).forEach(c=>{if(c>=0)shines.push({c,t0})});kick();
-  const pn=(S.name||'').split(' · ').pop();$('wTxt').textContent=`${pn} 완료!`;$('wMsg').textContent=S.photo&&!S.secret&&!S.back?'세상에 하나뿐인 내 사진 도안 완성! 진짜 작품이야':(WINMSG[pn]||'한 알 한 알 다 채웠어! 오늘도 멋지게 해냈어');$('wGem').textContent=pay?`🍀${gems} (+${pay})`:`🍀${gems}`;$('wNext').textContent=S.photo?'클래스로 돌아가기':'다음 클래스';
+  const pn=(S.name||'').split(' · ').pop();$('wTxt').textContent=`${pn} 완료!`;$('wMsg').textContent=S.photo&&!S.secret&&!S.back?'세상에 하나뿐인 내 사진 도안 완성! 진짜 작품이야':(WINMSG[pn]||'한 알 한 알 다 채웠어! 오늘도 멋지게 해냈어');$('wGem').textContent=pay?`🍀${gems} (+${pay})`:`🍀${gems}`;
   S.finished=true;save();renderWin();
   if(S.secret)legendWin((S.name||'').split(' · ').pop(),pay);
 }

@@ -18,14 +18,14 @@ const PRIZES=[...STYLES.filter(([k])=>!FREE.has(k)).map(([k,n])=>({k,n,t:'style'
   ...SECRETS.map((P,i)=>({k:'sec:'+i,n:P.name,t:'secret',w:1,i,label:'비밀 도안'})).filter(q=>q.i!==GROUP_SEC),
   ...[['chick','삐약'],['bunny','솜토'],['mouse','찍콩']].map(([id,n])=>({k:'fr:'+id,n,id,t:'friend',w:1,label:'비즈 친구'}))]; /* animal friends sit on the home window sill (user 12-18) */ // the group photo is never in the capsule: it opens by clearing the whole brainrot set
 const FR_IDS=FR2.ids; /* drawn in friends.js */
-const COST=40,REFUND=10;
+const COST=50/* user 12-31, was 40 */,REFUND=10;
 const left_=()=>PRIZES.filter(q=>!owned.includes(q.k)&&(!q.fam||STYLES.some(([k,,f])=>f===q.fam&&has(k)))); // a special bead's extra sounds only come out once you own that bead (user 12-18) // prizes not collected yet: the capsule only ever gives these
 // developer switch: tap the menu title "Cleeze" 7 times to open (or close) everything. Players see items they haven't won as ???.
 let DEV_UNLOCK=(()=>{try{return localStorage.getItem('cleeze.dev')==='1'}catch(e){return false}})();
 const has=k=>DEV_UNLOCK||FREE.has(k)||owned.includes(k);
 function applyTheme(){const d=document.documentElement.dataset;if(theme==='base')delete d.theme;else d.theme=theme;if(shelf==='base')delete d.shelf;else d.shelf=shelf;if(wall==='base')delete d.wall;else d.wall=wall}
-function renderGems(){document.querySelectorAll('.gemN').forEach(e=>e.textContent=gems);$('gaCost').classList.toggle('no',gems<COST||!left_().length);$('gaGot').textContent=`모은 것 ${PRIZES.filter(p=>owned.includes(p.k)).length} / ${PRIZES.length}`}
-function prizeArt(p){if(p.t==='style'){const c=document.createElement('canvas');c.width=150;c.height=52;const g=c.getContext('2d');[6,12,2].forEach((ci,j)=>g.drawImage(sprite(ci,20,p.k),j*50+1,1));return`<img alt="" src="${c.toDataURL()}" style="width:150px">`}
+function renderGems(){document.querySelectorAll('.gemN').forEach(e=>e.textContent=gems);$('gaCost').classList.toggle('no',gems<gaPrice());$('gaGot').textContent=`모은 것 ${PRIZES.filter(p=>owned.includes(p.k)).length} / ${PRIZES.length}`}
+function prizeArt(p){if(p.t==='junk')return`<span class="jkArt">${jkArt(p.art)}</span>`;if(p.t==='style'){const c=document.createElement('canvas');c.width=150;c.height=52;const g=c.getContext('2d');[6,12,2].forEach((ci,j)=>g.drawImage(sprite(ci,20,p.k),j*50+1,1));return`<img alt="" src="${c.toDataURL()}" style="width:150px">`}
   if(p.t==='theme'||p.t==='shelf'||p.t==='wall')return`<i class="gaSw" style="background:${p.c}"></i>`;if(p.t==='secret'){const P=SECRETS[p.i];return`<img alt="" src="${picURL({w:P.w,h:P.h,c:P.cells},140)}" style="width:140px">`}if(p.t==='friend')return`<div class="gaFr">${FR2.svg(p.id,skyNow(),true)}</div>`;if(p.t==='effect')return'<b class="gaNote">✨</b>';return'<b class="gaNote">♪</b>'}
 // Capsule machine: crank the knob -> a capsule (colour = rarity) pops out -> tap it 3 times -> it bursts open.
 const TIER={nor:['일반','#ffc4da'],rare:['레어 ✦','#ffcd3c'],sp:['특수 ✦✦','#a77bf0'],leg:['전설 ✦✦✦','#ff7ab6']};
@@ -52,7 +52,7 @@ for(const k of Object.keys(GS)){const f=GS[k];GS[k]=function(...a){const key=k==
 function gaHint(t,pulse){const h=$('gaHint');h.textContent=t;h.classList.toggle('pulse',!!pulse)}
 function gaBalls(scatter){$('gaBalls').querySelectorAll('i').forEach(b=>{b.style.transform=scatter?`translate(${(Math.random()*40-20)|0}px,${(Math.random()*-46)|0}px) rotate(${(Math.random()*360)|0}deg)`:`rotate(${b.dataset.r}deg)`})}
 function gaReset(){gaT.forEach(clearTimeout);gaT=[];ga=null;$('gaRes').hidden=true;$('gaCap').hidden=true;$('gaCap').getAnimations().forEach(a=>a.cancel());$('gaFx').innerHTML='';
-  $('gaMachine').className='gaMachine idle';$('gaKnob').classList.add('hl');$('gaStage').classList.remove('quake','quake2');$('gaKnob').style.transform='';$('gaKnob').disabled=false;gaBalls(false);gaHint('손잡이를 눌러봐!',true);renderGems()}
+  $('gaMachine').className='gaMachine idle';$('gaKnob').classList.add('hl');$('gaStage').classList.remove('quake','quake2');$('gaKnob').style.transform='';$('gaKnob').disabled=false;gaBalls(false);gaHint('손잡이를 눌러봐!',true);jkDress();renderGems()}
 function openGacha(){$('gaBalls').innerHTML=CAPC.concat(CAPC).slice(0,11).map((c,k)=>{const r=(k*67)%360;return`<i data-r="${r}" style="--c:${c};left:${6+(k%5)*18+(k>4&&k<10?8:0)}%;top:${k<5?62:k<10?40:20}%;--dl:${-(k*.37).toFixed(2)}s;--sp:${(2.2+(k%4)*.35).toFixed(2)}s"></i>`}).join('');gaReset();$('gaOv').hidden=false}
 function gaBurst(tier,n){const fx=$('gaFx'),cols=tier==='leg'?['#ff7ab6','#ffd23f','#7be3a6','#7ad7ff','#b48cff']:tier==='sp'?['#a77bf0','#d6c2ff','#fff','#7d55d9']:tier==='rare'?['#ffcd3c','#ffe680','#fff','#ffb21f']:['#ff9cc4','#8fe3c7','#9fd4ff','#ffe27a','#fff'];
   const beads=[6,2,12,9,7,5,3,13];let h='';
@@ -65,12 +65,14 @@ function gaBurst(tier,n){const fx=$('gaFx'),cols=tier==='leg'?['#ff7ab6','#ffd23
 function gaPrizeSnd(p){if(p.t==='put')return d=>{for(let i=0;i<4;i++)(SFX['p_'+p.k]||SFX.put)(d+i*.09)};if(p.t==='done')return d=>(SFX['d_'+p.k]||SFX.done)(d);if(p.t==='lift')return d=>setTimeout(()=>(SFX['l_'+p.k]||SFX.l_soft)(LCNT.has(p.k)?3:0),d*1000);return null}
 function gaQuake(k){const st=$('gaStage');st.classList.remove('quake','quake2');void st.offsetWidth;st.classList.add(k)}
 function gaShowPrize(){const{p,isNew,tier}=ga;const R=$('gaRes');R.className='gaRes '+tier;
-  $('gaTier').textContent=TIER[tier][0];$('gaArt').innerHTML=prizeArt(p);$('gaKind').textContent=p.label;$('gaName').textContent=p.n;
+  $('gaTier').textContent=p.tn||TIER[tier][0];$('gaArt').innerHTML=prizeArt(p);$('gaKind').textContent=p.label;$('gaName').textContent=p.n;
   $('gaNew').textContent=isNew?'':`이미 있어서 🍀${REFUND} 돌려받았어`;$('gaNew').hidden=isNew;$('gaNew').className=isNew?'gaNew':'gaDup';
   $('gaUse').hidden=!isNew||p.t==='friend';$('gaUse').textContent=p.t==='secret'?'바로 해보기':'바로 적용';$('gaUse').onclick=()=>{if(p.t==='style'){style=p.k;renderTray();drawBoard()}else if(p.t==='put'){sndPut=p.k;for(let i=0;i<4;i++)(SFX['p_'+p.k]||SFX.put)(i*.09)}else if(p.t==='done'){sndDone=p.k;(SFX['d_'+p.k]||SFX.done)()}else if(p.t==='lift'){sndLift=p.k;(SFX['l_'+p.k]||SFX.l_soft)(3)}else if(p.t==='shelf'){shelf=p.k.slice(3);applyTheme()}else if(p.t==='wall'){wall=p.k.slice(3);applyTheme()}else if(p.t==='effect'){effect=p.k.slice(3);confetti()}else if(p.t==='secret'){$('gaOv').hidden=true;gaReset();playSecret(p.i);return}else{theme=p.k;applyTheme()}save();$('gaUse').hidden=true;toast(`${p.n} 장착!`)};
+  if(p.t==='junk'){$('gaNew').textContent=p.msg;$('gaNew').hidden=false;$('gaNew').className='jkMsg'}
   const snd=gaPrizeSnd(p);$('gaRes').querySelector('.gaResIn').onclick=e=>{if(e.target.closest('button')||!snd)return;ac();snd(0)};
   R.hidden=false;if(isNew)GS.reveal(tier);else SFX.drop();if(snd)snd(p.t==='lift'?.9:p.t==='done'?1:.9);
   gaHint(isNew?(tier==='leg'?'우와아 전설이야!!':tier==='sp'?'특수 등급이다!':tier==='rare'?'반짝반짝 레어!':'짜잔!'):'아깝다! 다음엔 새 거 나올 거야',false);
+  if(p.t==='junk')jkCard(p); /* everything collected: junk.js */
   renderGems();$('gaKnob').disabled=false;$('gaKnob').classList.add('hl');ga.stage='done'}
 function gaTap(){if(!ga||ga.stage!=='tap')return;ac();const cap=$('gaCap'),inn=cap.querySelector('.capIn');ga.taps++;
   if(ga.taps<3){GS.tap(ga.taps-1);gaQuake('quake');inn.classList.remove('w1','w2');void inn.offsetWidth;inn.classList.add(ga.taps===1?'w1':'w2');gaBurst(ga.tier,4+ga.taps*3);gaHint('톡! '.repeat(ga.taps)+'●'.repeat(ga.taps)+'○'.repeat(3-ga.taps),false);return}
@@ -80,11 +82,11 @@ function gaTap(){if(!ga||ga.stage!=='tap')return;ac();const cap=$('gaCap'),inn=c
   const fl=document.createElement('i');fl.className='gaFlash';if(ga.tier!=='nor')fl.style.background=ga.tier==='sp'?'radial-gradient(#fff,#c9b0ff)':ga.tier==='leg'?'radial-gradient(#fff,#ffd23f,#ff7ab6)':'radial-gradient(#fff,#ffe680)';$('gaStage').appendChild(fl);gaLater(()=>fl.remove(),600);
   gaBurst(ga.tier,ga.tier==='leg'?64:ga.tier!=='nor'?46:30);gaLater(()=>gaBurst(ga.tier,ga.tier==='nor'?10:22),280);gaLater(()=>{$('gaCap').hidden=true;gaShowPrize()},260)}
 function pull(){if(ga&&ga.stage!=='done')return;
-  if(!left_().length){SFX.wrong();toast('뽑기 상품을 전부 모았어! 🎉');return}
-  if(gems<COST){SFX.wrong();toast(`클로버가 ${COST}개 필요해! 판을 깨면 10개씩 받아`);return}
-  gaReset();gems-=COST;const p=rollPrize();
-  const isNew=!owned.includes(p.k);if(isNew)owned.push(p.k);else gems+=REFUND;save();renderGems();
-  const tier=tierOf(p);ga={p,isNew,tier,taps:0,stage:'crank'};
+  const J=jkOn(),cost=gaPrice(); /* everything collected -> 하찮은 뽑기 (junk.js) */
+  if(gems<cost){SFX.wrong();toast(`클로버가 ${cost}개 필요해! 판을 깨면 10개씩 받아`);return}
+  gaReset();gems-=cost;const p=J?jkRoll():rollPrize();
+  const isNew=J||!owned.includes(p.k);if(J);else if(isNew)owned.push(p.k);else gems+=REFUND;save();renderGems();
+  const tier=J?p.tier:tierOf(p);ga={p,isNew,tier,taps:0,stage:'crank'};
   $('gaKnob').disabled=true;$('gaKnob').classList.remove('hl');gaHint('드르륵…',false);
   const m=$('gaMachine'),knob=$('gaKnob');m.classList.remove('idle');void knob.offsetWidth;knob.style.transform='rotate(360deg)';GS.tick();GS.rattle(.03);gaBalls(true);m.classList.add('shake');gaLater(()=>gaBalls(true),150);
   if(tier==='leg'){m.classList.add('tease');GS.tease();gaHint('어?! 뭔가 반짝반짝…!',false)}
