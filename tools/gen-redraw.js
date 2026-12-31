@@ -58,7 +58,7 @@ if (process.argv[2] === '--draw') {
 const mix = (h, t) => [1, 3, 5].map(i => { const v = parseInt(h.substr(i, 2), 16); return Math.round(v + (255 - v) * t); });
 const png = (t, tint) => { const g = new PNG({ width: t.w, height: t.h }); t.a.forEach((c, k) => { if (c >= 0) g.data.set([...mix(PAL[c], tint), 255], k * 4); }); return PNG.sync.write(g); };
 const put = (dir, no, name, buf) => { const pre = String(no).padStart(3, '0') + '-'; fs.readdirSync(at(dir)).filter(f => f.startsWith(pre)).forEach(f => fs.unlinkSync(path.join(at(dir), f))); fs.writeFileSync(path.join(at(dir), pre + name + '.png'), buf); };
-const patch = f => { const s = fs.readFileSync(at('www/' + f), 'utf8'), i = s.indexOf('=[{"n"') + 1, j = s.indexOf('}];', i) + 2; return { L: JSON.parse(s.slice(i, j)), save(A) { fs.writeFileSync(at('www/' + f), s.slice(0, i) + JSON.stringify(A) + s.slice(j)); } }; };
+const patch = f => { const s = fs.readFileSync(at('www/' + f), 'utf8'), i = s.indexOf('[{"n"'), j = s.indexOf('}]', i) + 2; return { L: JSON.parse(s.slice(i, j)), save(A) { fs.writeFileSync(at('www/' + f), s.slice(0, i) + JSON.stringify(A) + s.slice(j)); } }; };
 const pas = patch('patterns-pastel.js'), cyc = patch('patterns-cycle.js');
 for (const o of out) {
   const v = { n: o.name, w: o.t.w, h: o.t.h, d: str(o.t.a) };

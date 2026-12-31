@@ -20,5 +20,8 @@
 - 한 색이 전체의 절반을 넘으면 "시작할 때 모든 비즈가 제자리 아님"이 불가능하니, 한 색은 45% 아래로.
 - 레벨 96~125는 `www/patterns-cycle.js`의 색 순환 도안(2~3색이 서로 자리를 돌려 뭉쳐 시작). `node tools/gen-cycle.js www/patterns-cycle.js`로 다시 만듦. 새 PNG 도안은 이 앞(레벨 95 뒤)에 끼어듦.
 - 랜드마크 도안은 `www/landmarks.js`에 이름·나라·경도/위도를 적으면 세계지도에 뜸. 이미 있던 번호에 새로 넣거나 다시 그린 랜드마크는 `v`를 지금 제일 큰 값보다 1 크게(옛 저장에서 그 번호가 안 깬 도안으로 돌아감).
+- 새 도안을 넣거나 바꾼 뒤 `node tools/check-subjects.mjs`로 소재가 겹치지 않는지 확인(띄어쓰기·표기만 다른 이름, 뜻이 같은 이름, 거의 같은 그림까지 찾음, 빌드 때도 돌아감). 진짜 다른 소재면 `patterns/subjects-ok.txt`에 "이름|이름"으로 적기.
+- 클래스 번호로 다시 그린 도안은 `tools/redraw/*.js`에 있음(랜드마크는 a-landmarks.js). `node tools/gen-redraw.js` → build-patterns → check-subjects → build-deals 순서. gen-2000·gen-pastel·gen-cycle을 다시 돌리면 이것도 꼭 다시 돌릴 것.
+- 랜드마크·문화재는 100~150판마다 하나, 40칸 가까이 크게.
 - `patterns/secret/` 폴더의 그림은 레벨이 아니라 뽑기에서 나오는 비밀 도안이 됨.
 - GitHub에서 파일을 올리면(Add file → Upload files) 자동으로 새 APK가 빌드됨.
