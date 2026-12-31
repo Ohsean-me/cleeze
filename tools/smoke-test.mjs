@@ -74,6 +74,17 @@ await step('settings reopen where they were closed', async () => {
   await page.click('[data-tab=bead]'); await page.mouse.click(4, 4); await page.evaluate(() => { DEV_UNLOCK = false; localStorage.removeItem('cleeze.dev'); });
 });
 await step('capsule machine', async () => { await page.click('#sGacha'); await until(() => !document.getElementById('gaOv').hidden); await page.click('#gaClose'); await until(() => document.getElementById('gaOv').hidden); });
+await step('everything collected: the machine gives junk for 20, and a snack is fed to a friend', async () => {
+  await page.evaluate(() => { window._own = owned.slice(); window._gems = gems; owned = PRIZES.map(p => p.k); gems = 100; window._rnd = Math.random; Math.random = () => .8; });
+  await page.click('#sGacha'); await page.click('#gaKnob'); await until(() => ga && ga.stage === 'tap');
+  await page.waitForTimeout(700); for (let i = 0; i < 3; i++) await page.click('#gaCap', { force: true });
+  await until(() => !document.getElementById('gaRes').hidden);
+  if (await page.evaluate(() => gems !== 80 || ga.p.jk !== 'snack')) throw new Error('did not cost 20 or give a snack');
+  await page.evaluate(() => { Math.random = window._rnd; homeSky(); }); await page.click('#gaUse');
+  await until(() => !document.getElementById('jkBar').hidden); await page.click('#sFriends .f2-bunny', { force: true });
+  await until(() => !jkSt.sn.length && document.getElementById('jkBar').hidden && !document.querySelector('.jkFly'));
+  await page.evaluate(() => { owned = window._own; gems = window._gems; save(); homeSky(); });
+});
 await step('fortune cookie', async () => {
   await page.evaluate(() => { gems = Math.max(gems, 50); localStorage.removeItem('cleeze.ft'); ftHome(); });
   await page.click('#sFortune'); await until(() => !document.getElementById('ftOv').hidden);
