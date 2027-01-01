@@ -178,7 +178,7 @@ kcm:(g,x,y,r,c)=>{const a=r*.95;rr2(g,x-a,y-a+a*.16,a*2,a*1.84,a*.7);g.fillStyle
 
 function rrect(g,x,y,w,h,q){g.moveTo(x+q,y);g.arcTo(x+w,y,x+w,y+h,q);g.arcTo(x+w,y+h,x,y+h,q);g.arcTo(x,y+h,x,y,q);g.arcTo(x,y,x+w,y,q);g.closePath()}
 let style='gloss';
-let SEA_MILK={mix:.08,fl:.05,top:.2,rim:0}; /* 젖빛 바다유리: white mixed into the body, frost flecks, milk from the top, milky rim */
+let SEA_MILK={mix:.18,fl:.09,top:.25,rim:.14}; /* 젖빛 바다유리: white mixed into the body, frost flecks, milk from the top, milky rim */
 function shade(hex,a){const n=parseInt(hex.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;const t=a<0?0:255,p=Math.abs(a);r=Math.round(r+(t-r)*p);g=Math.round(g+(t-g)*p);b=Math.round(b+(t-b)*p);return`rgb(${r},${g},${b})`}
 // empty-spot outline: octagon for the cut-gem style, round for every other style
 function flan(g,x,y,a,topW,botW,h,q){const t=y-h/2,b=y+h/2;g.beginPath();g.moveTo(x-topW+q,t);g.lineTo(x+topW-q,t);g.quadraticCurveTo(x+topW,t,x+topW+q*.15,t+q);g.lineTo(x+botW,b-q);g.quadraticCurveTo(x+botW,b,x+botW-q,b);g.lineTo(x-botW+q,b);g.quadraticCurveTo(x-botW,b,x-botW,b-q);g.lineTo(x-topW-q*.15,t+q);g.quadraticCurveTo(x-topW,t,x-topW+q,t);g.closePath()}
