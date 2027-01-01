@@ -62,7 +62,7 @@ $('clsGrid').addEventListener('click',e=>{if(e.target.closest('#wmOpen')){SFX.ui
 $('clsPopClose').onclick=()=>{SFX.ui();$('clsPop').hidden=true};
 $('clsPlay').onclick=()=>{if(!clsPick||(clsPick.kind!=='sec'&&clsPick.kind!=='new'))return;$('clsPop').hidden=true;$('clsOv').hidden=true;if(clsPick.kind==='new')playBack(clsPick.k);else playSecret(clsPick.k)};
 function playBack(k){const P=PICS[k-1];if(!P)return;$('doneOv').hidden=true;if(S&&S.back===k&&!S.finished){if(!$('startOv').hidden)hideStart();return} /* already on it */
-  SFX.magic();leaveClass();if(past&&past.back===k){sel=null;anims.clear();view.z=1;view.x=view.y=0;S=past;past=null;compact();save();renderAll();if(!$('startOv').hidden)hideStart();return} /* left halfway: go on where it stopped */
+  SFX.magic();leaveClass();if(past&&past.back===k){sel=null;anims.clear();view.z=1;view.x=view.y=0;S=past;past=null;resumeBoard();if(!$('startOv').hidden)hideStart();return} /* left halfway: go on where it stopped */
   past=null;const Q=P();startLevel({...Q,name:`클래스 ${k} · ${Q.name}`},fracFor(k),{photo:true,back:k});if(!$('startOv').hidden)hideStart()}
 $('clsClose').onclick=()=>{$('clsOv').hidden=true};
 $('sCls').onclick=()=>{ac();SFX.ui();openClasses()};
@@ -90,8 +90,8 @@ $('file').onchange=e=>loadFile(e.target.files[0]);
 const drop=$('drop');['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));drop.addEventListener('drop',e=>loadFile(e.dataTransfer.files[0]));
 ['rN','rK'].forEach(id=>$(id).addEventListener('input',preview));$('rH').addEventListener('input',()=>$('vH').textContent=$('rH').value);
 $('mCancel').onclick=()=>{SFX.ui();closeModal()};
-$('mGo').onclick=()=>{if(!pPat)return;closeModal();$('doneOv').hidden=true;SFX.magic();leaveClass();startLevel(pPat,+$('rH').value,{photo:true})};
-function backToLevels(){keepPast();sel=null;anims.clear();view.z=1;view.x=view.y=0;SFX.magic();const hi=()=>toast(`${S.name} 이어서 하자!`);if(stash){S=stash;stash=null;compact();save();renderAll();hi()}else startClass(()=>{if(!allDone())hi()})}
+$('mGo').onclick=()=>{if(!pPat)return;if(new Set(pPat.cells).size<2){SFX.ui();toast('색이 하나뿐이라 도안이 안 돼. 다른 사진으로 해볼래?');return}closeModal();if(!$('startOv').hidden)hideStart();$('doneOv').hidden=true;SFX.magic();leaveClass();startLevel(pPat,+$('rH').value,{photo:true})};
+function backToLevels(){keepPast();sel=null;anims.clear();view.z=1;view.x=view.y=0;SFX.magic();const hi=()=>toast(`${S.name} 이어서 하자!`);if(stash){S=stash;stash=null;resumeBoard();hi()}else startClass(()=>{if(!allDone())hi()})}
 $('bPhoto').onclick=()=>{$('menuOv').hidden=true;openModal()};
 // sound pickers: tapping one plays it (4 quick beads, or the finish sound) and keeps it
 function renderSnds(){if($('cur-styles'))setTimeout(renderMenuCur);
@@ -164,13 +164,14 @@ document.querySelectorAll('#picker .pkA').forEach(b=>b.onclick=()=>{ac();const s
 $('pkLift').onclick=()=>{ac();if(!pkHas('lift'))return pkLockMsg();(SFX['l_'+PK.lift]||SFX.l_soft)(LCNT.has(PK.lift)?4:0)};$('pkPut').onclick=()=>{ac();if(!pkHas('put'))return pkLockMsg();for(let i=0;i<3;i++)(SFX['p_'+PK.put]||SFX.ppyok)(i*.12)};$('pkDone').onclick=()=>{ac();if(!pkHas('done'))return pkLockMsg();(SFX['d_'+PK.done]||SFX.d_chime)()};
 $('pkSeaOld').onchange=e=>{if(PK.style==='glass')glassOld=!e.target.checked;else seaOld=!e.target.checked;sprites.clear();urls.clear();save();SFX.ui();pkDraw();renderTray();drawBoard()};
 $('pkPlay').onclick=()=>{ac();pkT0=performance.now();(SFX['l_'+PK.lift]||SFX.l_soft)(LCNT.has(PK.lift)?4:0);const kc=isKC(PK.style);for(let i=0;i<6;i++)(SFX['p_'+PK.put]||SFX.ppyok)(.25+i*.13+(kc?.06:.03),i%2);(SFX['d_'+PK.done]||SFX.d_chime)(.25+6*.13+.2);pkDraw()};
-$('pkOk').onclick=()=>{style=PK.style;sndPut=PK.put;sndDone=PK.done;if(!BUNDLE[famOf(style)].lift||DEV_UNLOCK)sndLift=PK.lift;sndMem[style]={put:PK.put,done:PK.done,lift:PK.lift};save();renderStyles();renderTray();drawBoard();SFX.ui();$('menuOv').hidden=true;toast(`${(STYLES.find(x=>x[0]===style)||[,''])[1]}(으)로 바꿨어!`)};
+$('pkOk').onclick=()=>{style=PK.style;sndPut=PK.put;sndDone=PK.done;if(!BUNDLE[famOf(style)].lift||DEV_UNLOCK)sndLift=PK.lift;sndMem[style]={put:PK.put,done:PK.done,lift:PK.lift};save();renderStyles();renderTray();drawBoard();SFX.ui();$('menuOv').hidden=true;homeAgain();toast(`${(STYLES.find(x=>x[0]===style)||[,''])[1]}(으)로 바꿨어!`)};
 $('bMenu').onclick=()=>{SFX.ui();renderStyles();pkInit();$('menuOv').hidden=false;menuBack()}; /* back to where it was closed (menu.js) */
 $('sSet').onclick=()=>{ac();$('bMenu').onclick()}; /* same menu from the home screen (user 12-23) */
 const homeAgain=()=>{if(!$('startOv').hidden)showStart()}; /* menu changed something the home screen shows */
 $('menuClose').onclick=()=>{SFX.ui();$('menuOv').hidden=true};
 {let armed=0;
 $('bCode').onclick=()=>{SFX.ui();$('codeOut').value=makeCode();$('codeIn').value='';armed=0;$('codeLoad').textContent='불러오기';$('menuOv').hidden=true;$('codeOv').hidden=false};
+$('codeIn').oninput=()=>{armed=0;$('codeLoad').textContent='불러오기'}; /* another code: ask again */
 $('codeCopy').onclick=async()=>{SFX.ui();const t=$('codeOut');t.select();let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch(e){try{ok=document.execCommand('copy')}catch(e2){}}toast(ok?'복사했어! 메모장이나 카톡 나에게 보내기에 붙여 둬':'코드를 길게 눌러 직접 복사해줘')};
 $('codeLoad').onclick=()=>{const o=readCode($('codeIn').value);if(!o){SFX.ui();toast('코드가 이상해. 끝까지 다 붙여 넣었는지 봐줘');return}
   if(!armed){armed=1;SFX.ui();$('codeLoad').textContent=`클래스 ${o.lv} · 🍀${o.gems|0} 로 덮어쓸까? 한 번 더 눌러`;return}

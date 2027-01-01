@@ -29,7 +29,7 @@ const pastK=()=>S&&S.photo?(S.back?(S.finished?nextMiss(S.back):S.back):0):past?
 function hideStart(){ac();SFX.magic();const st=$('startOv');st.classList.add('out');setTimeout(()=>{if(st.classList.contains('out'))st.hidden=true;drawBoard()},450);if(firstTip){firstTip=0;setTimeout(()=>toast('비즈를 톡 집어서 선반이나 같은 배경색 빈자리에 놓아줘'),600)}}
 const sGoPress=(id,go)=>{$(id).onclick=()=>{ac();const b=$(id);b.classList.remove('press');void b.offsetWidth;b.classList.add('press');setTimeout(go,160)}};
 sGoPress('sPlay',()=>{if(S&&S.back)backToLevels();hideStart()});sGoPress('sPast',()=>{const k=pastK();if(k)playBack(k)});
-document.querySelectorAll('#sFrames .sFr.pic').forEach(b=>b.onclick=()=>{SFX.ui();const e=b._e;if(!e)return toast('판을 완성하면 여기 걸려!');if(e.k==='lv')showClass('lv',e.n);else if(e.k==='sec')showClass('sec',e.i);else $('sCol').click()});$('sPhoto').onclick=()=>{if(!photoOpen()){SFX.ui();toast('Class 100을 깨면 열려!');return}hideStart();setTimeout(openModal,300)};
+document.querySelectorAll('#sFrames .sFr.pic').forEach(b=>b.onclick=()=>{SFX.ui();const e=b._e;if(!e)return toast('판을 완성하면 여기 걸려!');if(e.k==='lv')showClass('lv',e.n);else if(e.k==='sec')showClass('sec',e.i);else $('sCol').click()});$('sPhoto').onclick=()=>{if(!photoOpen()){SFX.ui();toast('Class 100을 깨면 열려!');return}openModal()} /* over the home screen, so 닫기 comes back here */;
 // a finished board stays up (with its next-level panel) until the player moves on
 const loaded=load();if(loaded){migrateLv(savedPvb,savedNp);lmFix(savedLmv);if(S)save()}
 try{if(loaded&&!localStorage.getItem('cleeze.ynfix')){delete sndMem.yarn;if(style==='yarn'){sndPut='yn_felt';sndDone='yn_warm';sndLift='yn_felt'}if(S)save()}localStorage.setItem('cleeze.ynfix','1')}catch(e){} /* once (12-18): 털실 picked up the previous bead's sounds in developer mode */
@@ -38,4 +38,6 @@ if(loaded&&S){compact();renderAll();if(!S.finished&&!leftCount())setTimeout(win,
 try{if(localStorage.getItem('cleeze.gift1')!=='1'){gems+=100;localStorage.setItem('cleeze.gift1','1');save();renderGems();setTimeout(()=>toast('🍀 클로버 100개 선물 도착!'),800)}}catch(e){}
 applyTheme();
 showStart();
+// back from the background on the home screen: the sky and the fortune cookie follow the clock again
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('startOv').hidden&&!jkOnFeed&&!jkBusy&&$('sWin').className!=='sWin '+skyNow())homeSky();if(!document.hidden)ftHome()});
 if(brPending())setTimeout(()=>{if(!$('startOv').hidden&&brPending())brShow()},900);

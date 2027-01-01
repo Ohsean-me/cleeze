@@ -89,7 +89,7 @@ await step('everything collected: the machine gives junk for 20, and a snack is 
   await until(() => !document.getElementById('gaRes').hidden);
   if (await page.evaluate(() => gems !== 80 || ga.p.jk !== 'snack')) throw new Error('did not cost 20 or give a snack');
   await page.evaluate(() => { Math.random = window._rnd; homeSky(); }); await page.click('#gaUse');
-  await until(() => !document.getElementById('jkBar').hidden); await page.click('#sFriends .f2-bunny', { force: true });
+  await until(() => !document.getElementById('jkBar').hidden); if (!await page.isVisible('#jkBar')) throw new Error('the feeding bar is not on screen'); await page.click('#sFriends .f2-bunny', { force: true });
   await until(() => !jkSt.sn.length && document.getElementById('jkBar').hidden && !document.querySelector('.jkFly'));
   await page.evaluate(() => { owned = window._own; gems = window._gems; save(); homeSky(); });
 });
@@ -127,6 +127,18 @@ await step('new landmarks come back as unfinished in an old save', async () => {
   const r = await page.evaluate(() => { const keep = LMS.map(L => L.v), a = LMS[0], b = LMS[1]; lv = b.k + 5; cleared = [a.k, b.k, 3]; LMS.forEach(L => { L.v = 0; }); a.v = 9; lmFix(8); const out = [cleared.includes(a.k), cleared.includes(b.k), cleared.includes(3), missList().includes(a.k)].join(); LMS.forEach((L, i) => { L.v = keep[i]; }); return out; });
   if (r !== 'false,true,true,true') throw new Error(r);
   await page.evaluate(() => { ({ lv, cleared, S, stash } = window._k); renderAll(); showStart(); });
+});
+await step('a board left while its last beads fly still finishes', async () => {
+  await page.evaluate(() => { window._k = { lv, cleared: cleared.slice(), S, stash, past }; lv = 4; cleared = [1, 2]; past = null; startClass(); });
+  await until(() => !dealing && !S.photo);
+  await page.evaluate(() => { const c = S.tgt.find(t => t >= 0), i = S.tgt.indexOf(c); S.cur = S.tgt.slice(); S.cur[i] = -1; S.tray[0] = c; sel = { src: 'tray', color: c, idx: [0] }; tap(i); playBack(3); });
+  await page.waitForTimeout(900); if (await page.evaluate(() => S.back !== 3 || S.finished)) throw new Error('the other board was touched');
+  await page.evaluate(() => backToLevels()); await until(() => lv === 4 && S.finished);
+  await page.evaluate(() => { ({ lv, cleared, S, stash, past } = window._k); renderAll(); showStart(); });
+});
+await step('save code keeps finished legendaries and the float switch', async () => {
+  const o = await page.evaluate(() => { const k = [heldFloat, clearedSt]; heldFloat = true; clearedSt = { s0: 'gloss' }; const o = readCode(makeCode()); [heldFloat, clearedSt] = k; return o; });
+  if (!o.hf || o.sc.s0 !== 'gloss') throw new Error(JSON.stringify(o));
 });
 await step('class collection', async () => { await page.click('#sCls'); await until(() => !document.getElementById('clsOv').hidden); await page.waitForTimeout(500); });
 

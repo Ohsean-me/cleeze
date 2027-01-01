@@ -1,7 +1,7 @@
 /* Cleeze game, part 3 of 11: js/sound.js. All parts share one scope and run in order (see index.html). */
 /* ---------- sound: no BGM, only cute sfx ---------- */
 let AC,master,muted=false;
-function ac(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=1;const cp=AC.createDynamicsCompressor();cp.threshold.value=-10;cp.knee.value=6;cp.ratio.value=4;cp.attack.value=.003;cp.release.value=.12;master.connect(cp);cp.connect(AC.destination)}if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
+function ac(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=1;const cp=AC.createDynamicsCompressor();cp.threshold.value=-10;cp.knee.value=6;cp.ratio.value=4;cp.attack.value=.003;cp.release.value=.12;master.connect(cp);cp.connect(AC.destination)}if(AC.state!=='running')AC.resume() /* iPhone says 'interrupted' after a call */;return AC}catch(e){return null}}
 let combo2=0;
 let NZ=null;const KV=3.4; // keycap sounds sit at about the same loudness as the other bead sounds
 const jit=()=>1+(Math.random()-.5)*.16,vj=()=>.8+Math.random()*.35; // tiny pitch wobble so repeats don't sound copy-pasted

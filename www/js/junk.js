@@ -4,7 +4,7 @@
    gacha.js asks jkOn() / gaPrice() / jkRoll(); boot.js homeSky() asks jkHere() and calls jkHome(). New prizes added later turn the normal capsule back on by themselves.
    sounds/jk-eat.mp3 = a small animal nibbling (Freesound CC0 382007). */
 const JK_COST=20,JK_KEY='cleeze.jk',JK_ODDS=[['junk',72],['snack',20],['fake',8]];
-let jkTry=false; /* preview only: act as if everything were collected */
+let jkTry=false;try{jkTry=!!window.CLEEZE_FAKE_ADS&&localStorage.getItem('cleeze.jktry')==='1'}catch(e){} /* preview only: act as if everything were collected */
 const jkOn=()=>jkTry||!left_().length,gaPrice=()=>jkOn()?JK_COST:COST;
 Object.assign(ICC,{jw:'#fffaf2',jg:'#c9ced6',jd:'#8d95a3',jb:'#8fb8e8',jr:'#f0606c',jo:'#ff9d45',jy:'#ffe08a',jt:'#e8c79a',jn:'#9a6236',jv:'#6fbf73',jk:'#5a4650',jc:'#f7ecd6'});
 /* art in the icon sticker style (data.js ic()): f fill, s stroke, k dark, l thin line, q blush, h highlight */
@@ -78,7 +78,7 @@ function jkCard(p){const b=$('gaUse');b.hidden=false;b.textContent=p.jk==='snack
 /* ---------- home window: snacks waiting, and feeding ---------- */
 const jkHere=id=>jkTry||owned.includes('fr:'+id);
 const jkBtn=document.createElement('button'),jkBar=document.createElement('div');let jkOnFeed=false,jkBusy=false;
-jkBtn.id='jkBtn';jkBtn.hidden=true;jkBar.id='jkBar';jkBar.hidden=true;$('sWinBox').append(jkBtn);$('sPlay').after(jkBar);
+jkBtn.id='jkBtn';jkBtn.hidden=true;jkBar.id='jkBar';jkBar.hidden=true;$('sWinBox').append(jkBtn);$('sGo').after(jkBar); /* next to #sGo, never inside it: #sGo is hidden while feeding (bug 01-01: the bar vanished with it since v1.0.75) */
 jkBtn.onclick=()=>{ac();SFX.ui();jkFeed(true)};
 function jkHome(){jkGrey();jkOnFeed=false;jkBusy=false;jkShow()}
 function jkShow(){const n=jkSt.sn.length,fr=!!$('sFriends').firstChild,on=jkOnFeed&&n>0&&fr;$('startOv').classList.toggle('jkOn',on);jkBtn.hidden=on||!n||!fr;jkBar.hidden=!on;
@@ -104,4 +104,4 @@ function jkEat(f){ac();jkBusy=true;const k=jkSt.sn.shift(),s=JK_SNACK.find(x=>x[
 $('gaClose').addEventListener('click',()=>{if(!$('startOv').hidden)jkHome()});
 /* preview page only: try it without having collected everything */
 if(window.CLEEZE_FAKE_ADS){const b=document.createElement('button');b.id='jkTest';b.style.cssText='display:block;margin:10px auto 0;font-size:14px';const t=()=>b.textContent=jkTry?'미리보기: 원래 뽑기로':'미리보기: 다 모은 상태로 해보기';t();$('gaClose').parentNode.after(b);
-  b.onclick=()=>{SFX.ui();jkTry=!jkTry;t();if(jkTry&&gems<200){gems=200;save();toast('미리보기라 클로버 200개로 채웠어')}gaReset();homeSky()}}
+  b.onclick=()=>{SFX.ui();jkTry=!jkTry;try{localStorage.setItem('cleeze.jktry',jkTry?'1':'0')}catch(e){}t();if(jkTry&&gems<200){gems=200;save();toast('미리보기라 클로버 200개로 채웠어')}gaReset();homeSky()}}

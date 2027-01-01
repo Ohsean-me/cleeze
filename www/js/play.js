@@ -77,14 +77,14 @@ function toTray(){
   putDuck(n,gap);for(let k=0;k<n;k++)SFX.put((k*gap+320)/1000,1);PUTD=1;
   if(sel.idx.length)toast(`선반 자리가 모자라서 ${n}개만 올렸어`);else sel=null;
   busy=1;save();renderStat();kick();
-  setTimeout(()=>{busy=0;renderTray();kick();if(stuck())toast(`막혔어! ${adsOn()?'애교나 광고':'애교'}로 선반을 늘려봐`)},n*gap+360);
+  const B=S;setTimeout(()=>{if(S!==B)return;busy=0;renderTray();kick();if(stuck())toast(`막혔어! ${adsOn()?'애교나 광고':'애교'}로 선반을 늘려봐`)},n*gap+360);
 }
 // shelf beads always sit packed from the top-left, no gaps
 function compact(){trayVis.clear();const b=S.tray.filter(c=>c>=0);S.tray=S.tray.map((_,k)=>k<b.length?b[k]:-1);if(sel&&sel.src==='tray'){const n=sel.idx.length;sel.idx=S.tray.map((c,k)=>c===sel.color?k:-1).filter(k=>k>=0).slice(0,n);if(!sel.idx.length)sel=null}}
 function finish(ms){
   busy=1;save();renderStat();kick();
   // wait until every bead in flight has visibly landed before judging finished colours / the win
-  const settle=()=>{if(trayBusy()||boardBusy())return setTimeout(settle,80);busy=0;compact();save();const gained=checkColors();if(autoNext){autoNext=false;const c=S.tray.find(c=>c>=0);if(!sel&&c!=null&&leftCount()){sel={src:'tray',color:c,idx:S.tray.map((t,k)=>t===c?k:-1).filter(k=>k>=0)};SFX.lift(sel.idx.length)}}renderTray(gained);renderStat();kick();if(!leftCount())setTimeout(win,300);else if(stuck())toast(`막혔어! ${adsOn()?'애교나 광고':'애교'}로 선반을 늘려봐`)};setTimeout(settle,ms);
+  const B=S,settle=()=>{if(S!==B)return; /* left this board meanwhile: resumeBoard() settles it on return (01-01) */if(trayBusy()||boardBusy())return setTimeout(settle,80);busy=0;compact();save();const gained=checkColors();if(autoNext){autoNext=false;const c=S.tray.find(c=>c>=0);if(!sel&&c!=null&&leftCount()){sel={src:'tray',color:c,idx:S.tray.map((t,k)=>t===c?k:-1).filter(k=>k>=0)};SFX.lift(sel.idx.length)}}renderTray(gained);renderStat();kick();if(!leftCount())setTimeout(win,300);else if(stuck())toast(`막혔어! ${adsOn()?'애교나 광고':'애교'}로 선반을 늘려봐`)};setTimeout(settle,ms);
 }
 trayEl.addEventListener('click',e=>{
   if(!S||dealing)return;ac();
@@ -94,6 +94,8 @@ trayEl.addEventListener('click',e=>{
   if(sel&&sel.src==='tray'&&sel.color===c){deselect();return}
   sel={src:'tray',color:c,idx:S.tray.map((t,k)=>t===c?k:-1).filter(k=>k>=0)};SFX.lift(sel.idx.length);renderTray();kick();
 });
+/* a board kept aside comes back. It may have been left while its last beads were still flying, so judge finished colours / the win here too (bug 01-01: a full board never finished) */
+function resumeBoard(){busy=0;compact();const g=checkColors();save();renderAll();if(g.size)renderTray(g);if(!S.finished&&!leftCount())setTimeout(win,300)}
 function addSlots(n){const st=S.tray.length,add=Math.max(0,Math.min(n,MAX-st));for(let k=0;k<add;k++)S.tray.push(-1);return new Set(Array.from({length:add},(_,k)=>st+k))}
 function checkColors(){let got=new Set();for(const c of new Set(S.tgt)){if(c<0||S.awarded.includes(c)||!colorDone(c))continue;S.awarded.push(c);const a=addSlots(6);a.forEach(k=>got.add(k));shines.push({c,t0:performance.now()});SFX.done();kick()}if(got.size)save();return got}
 function stuck(){if(S.tray.includes(-1))return false;const need=new Set();S.cur.forEach((c,i)=>{if(c<0&&S.tgt[i]>=0)need.add(S.tgt[i])});if(S.tray.some(c=>need.has(c)))return false;for(let i=0;i<S.cur.length;i++)if(wrong(i)&&need.has(S.cur[i]))return false;return true}
@@ -139,7 +141,7 @@ const WINMSG=window.CLEEZE_MSG||{};
 function zoomHome(ms=650){const z0=view.z,x0=view.x,y0=view.y;if(z0<=1.01)return;const t0=performance.now(),W=cv.clientWidth,H=cv.clientHeight;view.z=1;view.x=view.y=0;clampView();const x1=view.x,y1=view.y;
   const st=()=>{const t=Math.min(1,(performance.now()-t0)/ms),e=1-(1-t)**3;view.z=z0+(1-z0)*e;view.x=x0+(x1-x0)*e;view.y=y0+(y1-y0)*e;drawBoard();if(t<1)requestAnimationFrame(st);else{clampView();drawBoard();$('bZoom').textContent='확대'}};st()}
 function win(){
-  if(S.finished)return;S.finished=true;zoomHome(); // the finished picture comes back to full size (user 12-15)
+  if(!S||S.finished||leftCount())return;S.finished=true;zoomHome(); // the finished picture comes back to full size (user 12-15)
  confetti();done++;adCount();
   const first=S.back?!cleared.includes(S.back):S.photo||!cleared.includes(lv); /* clovers only for the first clear of a class (review 12-21: replaying a tiny class farmed clovers); my-photo boards always pay 10 (user 12-21) */
   if(S.photo&&!S.secret&&!S.back)addToCollection();
@@ -154,7 +156,7 @@ function win(){
   // the whole picture glows once, then stays on screen to admire; the shelf turns into the "next" panel
   const t0=performance.now();new Set(S.tgt).forEach(c=>{if(c>=0)shines.push({c,t0})});kick();
   const pn=(S.name||'').split(' · ').pop();$('wTxt').textContent=`${pn} 완료!`;$('wMsg').textContent=S.photo&&!S.secret&&!S.back?'세상에 하나뿐인 내 사진 도안 완성! 진짜 작품이야':(WINMSG[pn]||'한 알 한 알 다 채웠어! 오늘도 멋지게 해냈어');$('wGem').textContent=pay?`🍀${gems} (+${pay})`:`🍀${gems}`;
-  S.finished=true;save();renderWin();
+  S.finished=true;save();renderWin();renderGems();if(!$('startOv').hidden)showStart(); /* went home while the last bead was flying */
   if(S.secret)legendWin((S.name||'').split(' · ').pop(),pay);
 }
 // all 8 brainrot classes cleared: the group photo opens, and a popup shows the friends with a button straight to it (user 12-25)

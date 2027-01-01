@@ -65,10 +65,15 @@ function gaBurst(tier,n){const fx=$('gaFx'),cols=tier==='leg'?['#ff7ab6','#ffd23
   fx.insertAdjacentHTML('beforeend',h);gaLater(()=>{fx.innerHTML=''},1600)}
 function gaPrizeSnd(p){if(p.t==='put')return d=>{for(let i=0;i<4;i++)(SFX['p_'+p.k]||SFX.put)(d+i*.09)};if(p.t==='done')return d=>(SFX['d_'+p.k]||SFX.done)(d);if(p.t==='lift')return d=>setTimeout(()=>(SFX['l_'+p.k]||SFX.l_soft)(LCNT.has(p.k)?3:0),d*1000);return null}
 function gaQuake(k){const st=$('gaStage');st.classList.remove('quake','quake2');void st.offsetWidth;st.classList.add(k)}
+/* a sound only works with its own kind of bead. When the bead in use is another kind, remember it for the beads it belongs to and say so (bug 01-01: it said 장착 but nothing changed) */
+const sndOn=(p,st)=>{const B=BUNDLE[famOf(st)];return p.t==='lift'?!B.lift:B[p.t==='put'?'puts':'done'].includes(p.k)};
+const sndFits=p=>DEV_UNLOCK||sndOn(p,style);
+function sndLater(p){const L=STYLES.map(x=>x[0]).filter(st=>has(st)&&sndOn(p,st));for(const st of L){const B=BUNDLE[famOf(st)];sndMem[st]={put:B.puts[0],done:B.done[0],lift:B.lift?B.lift(B.puts[0]):has(sndLift)?sndLift:'soft',...sndMem[st],[p.t]:p.k}}
+  save();$('gaUse').hidden=true;toast(L.length?`${FAM[famOf(L[0])]}${famOf(L[0])==='n'?'':' 비즈'}로 바꾸면 이 소리가 나!`:'이 소리가 나는 비즈가 아직 없어')}
 function gaShowPrize(){const{p,isNew,tier}=ga;const R=$('gaRes');R.className='gaRes '+tier;
   $('gaTier').textContent=p.tn||TIER[tier][0];$('gaArt').innerHTML=prizeArt(p);$('gaKind').textContent=p.label;$('gaName').textContent=p.n;
   $('gaNew').textContent=isNew?'':`이미 있어서 🍀${REFUND} 돌려받았어`;$('gaNew').hidden=isNew;$('gaNew').className=isNew?'gaNew':'gaDup';
-  $('gaUse').hidden=!isNew||p.t==='friend';$('gaUse').textContent=p.t==='secret'?'바로 해보기':'바로 적용';$('gaUse').onclick=()=>{if(p.t==='style'){style=p.k;renderTray();drawBoard()}else if(p.t==='put'){sndPut=p.k;for(let i=0;i<4;i++)(SFX['p_'+p.k]||SFX.put)(i*.09)}else if(p.t==='done'){sndDone=p.k;(SFX['d_'+p.k]||SFX.done)()}else if(p.t==='lift'){sndLift=p.k;(SFX['l_'+p.k]||SFX.l_soft)(3)}else if(p.t==='shelf'){shelf=p.k.slice(3);applyTheme()}else if(p.t==='wall'){wall=p.k.slice(3);applyTheme()}else if(p.t==='effect'){effect=p.k.slice(3);confetti()}else if(p.t==='secret'){$('gaOv').hidden=true;gaReset();playSecret(p.i);return}else{theme=p.k;applyTheme()}save();$('gaUse').hidden=true;toast(`${p.n} 장착!`)};
+  $('gaUse').hidden=!isNew||p.t==='friend';$('gaUse').textContent=p.t==='secret'?'바로 해보기':'바로 적용';$('gaUse').onclick=()=>{if(['put','done','lift'].includes(p.t)&&!sndFits(p)){sndLater(p);return}if(p.t==='style'){style=p.k;renderTray();drawBoard();homeAgain()}else if(p.t==='put'){sndPut=p.k;for(let i=0;i<4;i++)(SFX['p_'+p.k]||SFX.put)(i*.09)}else if(p.t==='done'){sndDone=p.k;(SFX['d_'+p.k]||SFX.done)()}else if(p.t==='lift'){sndLift=p.k;(SFX['l_'+p.k]||SFX.l_soft)(3)}else if(p.t==='shelf'){shelf=p.k.slice(3);applyTheme()}else if(p.t==='wall'){wall=p.k.slice(3);applyTheme()}else if(p.t==='effect'){effect=p.k.slice(3);confetti()}else if(p.t==='secret'){$('gaOv').hidden=true;gaReset();playSecret(p.i);return}else{theme=p.k;applyTheme()}save();$('gaUse').hidden=true;toast(`${p.n} 장착!`)};
   if(p.t==='junk'){$('gaNew').textContent=p.msg;$('gaNew').hidden=false;$('gaNew').className='jkMsg'}
   const snd=gaPrizeSnd(p);$('gaRes').querySelector('.gaResIn').onclick=e=>{if(e.target.closest('button')||!snd)return;ac();snd(0)};
   R.hidden=false;if(isNew)GS.reveal(tier);else SFX.drop();if(snd)snd(p.t==='lift'?.9:p.t==='done'?1:.9);
@@ -113,5 +118,5 @@ $('sBeads').onpointerdown=e=>{const b=e.target.closest('i');if(!b||b.classList.c
    (bug 12-21: coming back replayed the class just cleared) */
 function leaveClass(){keepPast();if(S&&!S.photo){if(S.finished){lv++;stash=null}else stash=S}}
 function keepPast(){if(S&&S.back&&!S.finished)past=S}
-function playSecret(i){const P=SECRETS[i];if(!P)return;$('doneOv').hidden=true;SFX.magic();leaveClass();startLevel({...P,cells:P.cells.slice(),name:'비밀 · '+P.name},5,{photo:true,secret:true});hideStart()}
+function playSecret(i){const P=SECRETS[i];if(!P)return;$('doneOv').hidden=true;if(S&&S.secret&&!S.finished&&S.name==='비밀 · '+P.name){hideStart();return} /* already on it: keep the beads */SFX.magic();leaveClass();startLevel({...P,cells:P.cells.slice(),name:'비밀 · '+P.name},5,{photo:true,secret:true});hideStart()}
 

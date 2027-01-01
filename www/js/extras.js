@@ -1,9 +1,9 @@
 /* Cleeze game, part 10 of 11: js/extras.js. All parts share one scope and run in order (see index.html). */
 /* ---------- aegyo judge (replaces watching an ad) ---------- */
-let dict=null,samp=null,listening=false,heard='';
+let dict=null,samp=null,listening=false,heard='',agOk=false;
 (async()=>{try{if(window.claude&&claude.use){dict=await claude.use('dictation');samp=await claude.use('sample')}}catch(e){}})();
 const J=$('judge'),agMsg=$('agMsg'),agHeard=$('agHeard');
-function agOpen(){$('agAdRow').hidden=!adsOn();$('agAd').textContent=`광고 보고 +${Math.min(AD_SLOTS,MAX-S.tray.length)}칸`;$('agOv').hidden=false;J.className='judge';agMsg.textContent='칸을 늘리고 싶으면 애교 한 번 부려봐! 귀여우면 통과야.';agHeard.textContent='';$('agIn').value='';$('agMic').disabled=false;$('agMic').textContent='마이크로 애교 부리기'}
+function agOpen(){agOk=false;$('agAdRow').hidden=!adsOn();$('agAd').textContent=`광고 보고 +${Math.min(AD_SLOTS,MAX-S.tray.length)}칸`;$('agOv').hidden=false;J.className='judge';agMsg.textContent='칸을 늘리고 싶으면 애교 한 번 부려봐! 귀여우면 통과야.';agHeard.textContent='';$('agIn').value='';$('agMic').disabled=false;$('agMic').textContent='마이크로 애교 부리기'}
 function agClose(){$('agOv').hidden=true;if(listening&&dict)dict.stop().catch(()=>{});listening=false}
 $('agClose').onclick=agClose;
 $('agMic').onclick=()=>{
@@ -37,7 +37,7 @@ async function judge(t){
   const cute=(t.match(/[잉웅용쪄쭁뿌냥힝앙똥쥬죠욤찡뾰]|[~♡♥]|해조|해줘|주세|제발|부탁|오빠|언니|우쭈/g)||[]).length,score=Math.min(100,cute*22+Math.min(30,t.length*2));
   verdict(score>=60,score,score>=60?'으앙 너무 귀엽잖아!':'음… 애교가 살짝 부족해!');
 }
-function verdict(ok,score,cm){
+function verdict(ok,score,cm){if(agOk||$('agOv').hidden)return;agOk=ok; /* one pass = one reward */
   J.className='judge '+(ok?'yes':'no');agMsg.textContent=`${ok?'통과':'미통과'} (귀여움 ${score}점) ${cm}`;
   if(ok){SFX.win();const a=addSlots(12);save();setTimeout(()=>{agClose();renderTray(a);toast(`애교 통과! 보관함 +${a.size}칸`)},1600)}else SFX.wrong();
 }
