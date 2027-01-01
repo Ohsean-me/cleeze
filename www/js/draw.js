@@ -142,10 +142,12 @@ sea:(g,x,y,r,c)=>{
    const N=26,P=[...Array(N)].map((_,k)=>{const a=k*2*Math.PI/N,w=Math.abs(Math.sin(k*12.9898+3.1)*43758.5453)%1,q=r*(.93+.07*w);return[x+Math.cos(a)*q,y+Math.sin(a)*q]});
    const path=()=>{g.beginPath();P.forEach((p,i)=>{const n=P[(i+1)%N],m=[(p[0]+n[0])/2,(p[1]+n[1])/2];i?g.quadraticCurveTo(p[0],p[1],m[0],m[1]):g.moveTo(m[0],m[1])});const p=P[0],n=P[1];g.quadraticCurveTo(p[0],p[1],(p[0]+n[0])/2,(p[1]+n[1])/2);g.closePath()};
    g.save();g.translate(0,r*.07);path();g.fillStyle=rgba(sh(c,-.3).startsWith('rgb')?'#7a6a80':'#000000',.25);g.fill();g.restore();
-   if(seaOld){ // 예전 젖빛 (user 12-17: pick with the toggle in the bead menu): pastel body, stronger frost
-     path();g.fillStyle=mix(c,'#ffffff',.35);g.fill();
-     g.save();path();g.clip();let s=7;const R2=()=>(s=s*16807%2147483647)/2147483647;for(let k=0;k<40;k++){g.fillStyle=`rgba(255,255,255,${.08+R2()*.12})`;g.beginPath();g.arc(x+(R2()-.5)*2*r,y+(R2()-.5)*2*r,r*(.04+R2()*.06),0,7);g.fill()}
-     const gr=g.createLinearGradient(x,y-r,x,y+r);gr.addColorStop(0,'rgba(255,255,255,.35)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r);g.restore();return}
+   if(seaOld){ // milky look; the milk is thin enough that the bead still reads as its board colour (user 01-01: bead and board were too different). Other recipes: preview candidates tab
+     const M=SEA_MILK;path();g.fillStyle=mix(c,'#ffffff',M.mix);g.fill();
+     g.save();path();g.clip();let s=7;const R2=()=>(s=s*16807%2147483647)/2147483647;for(let k=0;k<40;k++){g.fillStyle=`rgba(255,255,255,${M.fl+R2()*M.fl*1.5})`;g.beginPath();g.arc(x+(R2()-.5)*2*r,y+(R2()-.5)*2*r,r*(.04+R2()*.06),0,7);g.fill()}
+     const gr=g.createLinearGradient(x,y-r,x,y+r);gr.addColorStop(0,`rgba(255,255,255,${M.top})`);gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r);
+     if(M.rim){const q=g.createRadialGradient(x,y,r*.5,x,y,r);q.addColorStop(0,'rgba(255,255,255,0)');q.addColorStop(1,`rgba(255,255,255,${M.rim})`);g.fillStyle=q;g.fillRect(x-r,y-r,2*r,2*r)}
+     g.restore();return}
    // body in the bead's own colour (user 12-17: it was washed out and didn't match the board colour); frost only as a faint fleck and edge
    const SV='B',lt=0; // user 12-17 pick B: own colour + frosted rim
    path();g.fillStyle=lt?mix(c,'#ffffff',lt):c;g.fill();
@@ -176,6 +178,7 @@ kcm:(g,x,y,r,c)=>{const a=r*.95;rr2(g,x-a,y-a+a*.16,a*2,a*1.84,a*.7);g.fillStyle
 
 function rrect(g,x,y,w,h,q){g.moveTo(x+q,y);g.arcTo(x+w,y,x+w,y+h,q);g.arcTo(x+w,y+h,x,y+h,q);g.arcTo(x,y+h,x,y,q);g.arcTo(x,y,x+w,y,q);g.closePath()}
 let style='gloss';
+let SEA_MILK={mix:.08,fl:.05,top:.2,rim:0}; /* 젖빛 바다유리: white mixed into the body, frost flecks, milk from the top, milky rim */
 function shade(hex,a){const n=parseInt(hex.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;const t=a<0?0:255,p=Math.abs(a);r=Math.round(r+(t-r)*p);g=Math.round(g+(t-g)*p);b=Math.round(b+(t-b)*p);return`rgb(${r},${g},${b})`}
 // empty-spot outline: octagon for the cut-gem style, round for every other style
 function flan(g,x,y,a,topW,botW,h,q){const t=y-h/2,b=y+h/2;g.beginPath();g.moveTo(x-topW+q,t);g.lineTo(x+topW-q,t);g.quadraticCurveTo(x+topW,t,x+topW+q*.15,t+q);g.lineTo(x+botW,b-q);g.quadraticCurveTo(x+botW,b,x+botW-q,b);g.lineTo(x-botW+q,b);g.quadraticCurveTo(x-botW,b,x-botW,b-q);g.lineTo(x-topW-q*.15,t+q);g.quadraticCurveTo(x-topW,t,x-topW+q,t);g.closePath()}
