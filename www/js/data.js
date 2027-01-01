@@ -83,7 +83,7 @@ function migrateLv(oldV,oldN){const P=window.CLEEZE_PATTERNS||[],N=oldN||OLD_N[o
   cleared=cleared.filter(n=>n<=N).map(n=>keep[n-1]);
   const st={};for(const k in clearedSt){if(!/^\d+$/.test(k))st[k]=clearedSt[k];else if(+k<=N)st[keep[k-1]]=clearedSt[k]}clearedSt=st;
   if(lv>N||(lv===N&&cleared.includes(last))){lv=last+1;dropBoard()}else{lv=keep[lv-1];ren(S);ren(stash)}
-  for(const x of[S,past])if(x&&x.back&&keep[x.back-1]){x.back=keep[x.back-1];x.name=x.name.replace(/^클래스 \d+/,'클래스 '+x.back)}}
+  for(const x of[S,...past])if(x&&x.back&&keep[x.back-1]){x.back=keep[x.back-1];x.name=x.name.replace(/^클래스 \d+/,'클래스 '+x.back)}}
 // landmark classes (www/landmarks.js) with their class number k, in class order
 const LMS=(window.CLEEZE_LANDMARKS||[]).map(e=>({...e,k:(window.CLEEZE_PATTERNS||[]).findIndex(p=>p.n===e.n)+1})).filter(e=>e.k).sort((a,b)=>a.k-b.k);
 const LMV=Math.max(0,...LMS.map(e=>e.v|0)); // newest landmark update in this build, stored in saves and codes (lmv)
@@ -92,7 +92,7 @@ const LMV=Math.max(0,...LMS.map(e=>e.v|0)); // newest landmark update in this bu
 function lmFix(from){const L=LMS.filter(e=>(e.v|0)>(from|0)).map(e=>e.k);if(!L.length)return;
   cleared=cleared.filter(n=>!L.includes(n));for(const k of L)delete clearedSt[k];
   if(L.includes(lv)){stash=null;if(S&&!S.photo)S=null}
-  if(past&&L.includes(past.back))past=null;
+  past=past.filter(x=>!L.includes(x.back));
   if(S&&S.back&&L.includes(S.back)){S=stash;stash=null}}
 const dropBoard=()=>{stash=null;if(S&&!S.photo)S=null}; // the class board in play was a repeat; a photo or legendary board stays
 // v1.0.62-67 counted those repeats (classes 359+) as today's new classes. Take back only what is surely a repeat.

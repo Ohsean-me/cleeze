@@ -117,6 +117,11 @@ $('sBeads').onpointerdown=e=>{const b=e.target.closest('i');if(!b||b.classList.c
 /* leaving a class board for a photo/legend/replay board: an unfinished class is kept aside, a finished one moves on to the next class
    (bug 12-21: coming back replayed the class just cleared) */
 function leaveClass(){keepPast();if(S&&!S.photo){if(S.finished){lv++;stash=null}else stash=S}}
-function keepPast(){if(S&&S.back&&!S.finished)past=S}
-function playSecret(i){const P=SECRETS[i];if(!P)return;$('doneOv').hidden=true;if(S&&S.secret&&!S.finished&&S.name==='비밀 · '+P.name){hideStart();return} /* already on it: keep the beads */SFX.magic();leaveClass();startLevel({...P,cells:P.cells.slice(),name:'비밀 · '+P.name},5,{photo:true,secret:true});hideStart()}
+const PAST_MAX=6,sameSide=(a,b)=>a.back?a.back===b.back:!!a.secret&&!!b.secret&&a.name===b.name;
+function keepPast(){if(!S||!S.photo||S.finished||past.includes(S))return;
+  if(S.secret&&leftCount()===S.total&&S.tray.every(c=>c<0))return; /* a legendary only looked at: it can be opened again any time */
+  past=[S,...past.filter(x=>!sameSide(x,S))].slice(0,PAST_MAX)}
+/* go on with a board left halfway */
+function resumePast(x){SFX.magic();leaveClass();past=past.filter(y=>y!==x);sel=null;anims.clear();view.z=1;view.x=view.y=0;S=x;resumeBoard();if(!$('startOv').hidden)hideStart()}
+function playSecret(i){const P=SECRETS[i];if(!P)return;$('doneOv').hidden=true;if(S&&S.secret&&!S.finished&&S.name==='비밀 · '+P.name){hideStart();return} /* already on it: keep the beads */const kept=past.find(x=>x.secret&&x.name==='비밀 · '+P.name);if(kept){resumePast(kept);return}SFX.magic();leaveClass();startLevel({...P,cells:P.cells.slice(),name:'비밀 · '+P.name},5,{photo:true,secret:true});hideStart()}
 

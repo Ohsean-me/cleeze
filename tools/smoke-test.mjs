@@ -129,12 +129,30 @@ await step('new landmarks come back as unfinished in an old save', async () => {
   await page.evaluate(() => { ({ lv, cleared, S, stash } = window._k); renderAll(); showStart(); });
 });
 await step('a board left while its last beads fly still finishes', async () => {
-  await page.evaluate(() => { window._k = { lv, cleared: cleared.slice(), S, stash, past }; lv = 4; cleared = [1, 2]; past = null; startClass(); });
+  await page.evaluate(() => { window._k = { lv, cleared: cleared.slice(), S, stash, past }; lv = 4; cleared = [1, 2]; past = []; startClass(); });
   await until(() => !dealing && !S.photo);
   await page.evaluate(() => { const c = S.tgt.find(t => t >= 0), i = S.tgt.indexOf(c); S.cur = S.tgt.slice(); S.cur[i] = -1; S.tray[0] = c; sel = { src: 'tray', color: c, idx: [0] }; tap(i); playBack(3); });
   await page.waitForTimeout(900); if (await page.evaluate(() => S.back !== 3 || S.finished)) throw new Error('the other board was touched');
   await page.evaluate(() => backToLevels()); await until(() => lv === 4 && S.finished);
   await page.evaluate(() => { ({ lv, cleared, S, stash, past } = window._k); renderAll(); showStart(); });
+});
+await step('a legendary and a photo board left halfway both wait on the home screen', async () => {
+  const ready = () => until(() => !dealing), home = () => page.evaluate(() => showStart());
+  const mark = () => page.evaluate(() => { const i = S.cur.findIndex((c, i) => c >= 0 && c !== S.tgt[i]); S.tray[0] = S.cur[i]; S.cur[i] = -1; save(); return JSON.stringify([S.cur, S.tray]); });
+  const now = () => page.evaluate(() => JSON.stringify([S.cur, S.tray])), names = async () => [await page.textContent('#sPlay'), await page.textContent('#sPast')].join();
+  const same = async (want, what) => { await until(() => !dealing && document.getElementById('startOv').hidden); if (await now() !== want) throw new Error(what + ' lost its beads'); };
+  await page.evaluate(() => { window._k = { lv, cleared: cleared.slice(), S, stash, past }; lv = 4; cleared = [1, 2, 3]; past = []; startClass(); hideStart(); }); await ready(); const a = await mark();
+  await page.evaluate(() => playSecret(0)); await ready(); const b = await mark(); await home();
+  if (await names() !== '클래스 4,전설 도안') throw new Error('wrong buttons: ' + await names());
+  await page.click('#sPlay'); await same(a, 'class board');
+  await page.evaluate(() => { leaveClass(); const P = PICS[20](); startLevel({ ...P, name: '내 사진' }, 6, { photo: true }); }); await ready(); const c = await mark(); await home();
+  if (await names() !== '클래스 4,사진 도안') throw new Error('wrong buttons: ' + await names());
+  const k = await page.evaluate(() => _k); await page.reload(); await page.waitForTimeout(1500); await page.evaluate(k => { window._k = k; }, k);
+  await page.click('#sPast'); await same(c, 'photo board');
+  await page.evaluate(() => playSecret(0)); await same(b, 'legendary board'); await home(); await page.click('#sPlay'); await same(a, 'class board again');
+  await home(); if (await names() !== '클래스 4,전설 도안' && await names() !== '이어하기 · 클래스 4,전설 도안') throw new Error('wrong buttons at the end: ' + await names());
+  await page.click('#sPast'); await same(b, 'legendary board again'); await page.evaluate(() => backToLevels()); if (await page.evaluate(() => past.length) !== 2) throw new Error('a board was dropped');
+  await page.evaluate(() => { ({ lv, cleared, S, stash, past } = window._k); save(); renderAll(); showStart(); });
 });
 await step('save code keeps finished legendaries and the float switch', async () => {
   const o = await page.evaluate(() => { const k = [heldFloat, clearedSt]; heldFloat = true; clearedSt = { s0: 'gloss' }; const o = readCode(makeCode()); [heldFloat, clearedSt] = k; return o; });

@@ -62,8 +62,8 @@ $('clsGrid').addEventListener('click',e=>{if(e.target.closest('#wmOpen')){SFX.ui
 $('clsPopClose').onclick=()=>{SFX.ui();$('clsPop').hidden=true};
 $('clsPlay').onclick=()=>{if(!clsPick||(clsPick.kind!=='sec'&&clsPick.kind!=='new'))return;$('clsPop').hidden=true;$('clsOv').hidden=true;if(clsPick.kind==='new')playBack(clsPick.k);else playSecret(clsPick.k)};
 function playBack(k){const P=PICS[k-1];if(!P)return;$('doneOv').hidden=true;if(S&&S.back===k&&!S.finished){if(!$('startOv').hidden)hideStart();return} /* already on it */
-  SFX.magic();leaveClass();if(past&&past.back===k){sel=null;anims.clear();view.z=1;view.x=view.y=0;S=past;past=null;resumeBoard();if(!$('startOv').hidden)hideStart();return} /* left halfway: go on where it stopped */
-  past=null;const Q=P();startLevel({...Q,name:`클래스 ${k} · ${Q.name}`},fracFor(k),{photo:true,back:k});if(!$('startOv').hidden)hideStart()}
+  const kept=past.find(x=>x.back===k);if(kept){resumePast(kept);return} /* left halfway: go on where it stopped */
+  SFX.magic();leaveClass();const Q=P();startLevel({...Q,name:`클래스 ${k} · ${Q.name}`},fracFor(k),{photo:true,back:k});if(!$('startOv').hidden)hideStart()}
 $('clsClose').onclick=()=>{$('clsOv').hidden=true};
 $('sCls').onclick=()=>{ac();SFX.ui();openClasses()};
 

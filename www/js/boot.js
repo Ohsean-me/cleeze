@@ -20,15 +20,17 @@ function skyNow(){const d=new Date(),h=d.getHours(),m=d.getMonth(),win=m===11||m
 function homeSky(){const t=skyNow();$('sWin').className='sWin '+t;$('sFriends').innerHTML=FR_IDS.filter(jkHere) /* only friends you really drew, also in developer mode (user 12-18) */.map(id=>FR2.svg(id,t)).join('');$('sWinBox').classList.toggle('hasFr',!!$('sFriends').firstChild);jkHome()}
 function showStart(){fxClear();renderGems();lockPhoto();ftHome();homeFrames();homeSky();const st=$('startOv');st.hidden=false;st.classList.remove('out');
   $('sBeads').innerHTML=[6,2,12,9,7,5,3].map((c,k)=>`<i data-c="${c}" style="--img:url(${beadURL(c)});animation-delay:${k*.09}s"></i>`).join('');
-  const started=S&&!S.photo&&leftCount()<S.total,k=pastK(),inBack=S&&S.back,end=allDone()||inBack&&lv>=PICS.length&&cleared.includes(PICS.length);
-  // a 놓친 도안 on the go: two buttons, the class on the left and that picture on the right (user 12-31)
-  $('sPlay').hidden=!!k&&end;$('sPast').hidden=!k;$('sPast').textContent=`놓친 도안 ${k}`;$('sGo').classList.toggle('two',!!k&&!end);
-  $('sPlay').textContent=end?'모든 클래스 완료!':k||inBack?`클래스 ${lv}`:S&&S.photo?(S.secret?'전설 도안 이어하기':'사진 도안 이어하기'):started?`이어하기 · 클래스 ${lv}`:`클래스 ${lv} 시작`}
-/* class number of the 놓친 도안 on the go: the board in play (or the next one, once it is finished) or the one left halfway. 0 = none */
-const pastK=()=>S&&S.photo?(S.back?(S.finished?nextMiss(S.back):S.back):0):past?past.back:0;
+  const started=S&&!S.photo&&leftCount()<S.total,side=sideBoard(),k=!!side,inBack=S&&S.photo,end=allDone()||inBack&&lv>=PICS.length&&cleared.includes(PICS.length);
+  // a 놓친·전설·사진 도안 on the go: two buttons, the class on the left and that picture on the right (user 12-31, 01-02)
+  $('sPlay').hidden=k&&end;$('sPast').hidden=!k;$('sPast').textContent=side?side.t:'';$('sGo').classList.toggle('two',k&&!end);
+  $('sPlay').textContent=end?'모든 클래스 완료!':k||inBack?`클래스 ${lv}`:started?`이어하기 · 클래스 ${lv}`:`클래스 ${lv} 시작`}
+/* the picture for the second button: the board in play, the next 놓친 도안 once one is finished, or the one left halfway last. null = none */
+function sideBoard(){const lab=x=>x.back?`놓친 도안 ${x.back}`:x.secret?'전설 도안':'사진 도안',on=S&&S.photo;if(on&&!S.finished)return{t:lab(S),go:()=>hideStart()};
+  const n=on&&S.back?nextMiss(S.back):0;if(n)return{t:`놓친 도안 ${n}`,go:()=>playBack(n)};
+  const x=past[0];return x?{t:lab(x),go:()=>resumePast(x)}:null}
 function hideStart(){ac();SFX.magic();const st=$('startOv');st.classList.add('out');setTimeout(()=>{if(st.classList.contains('out'))st.hidden=true;drawBoard()},450);if(firstTip){firstTip=0;setTimeout(()=>toast('비즈를 톡 집어서 선반이나 같은 배경색 빈자리에 놓아줘'),600)}}
 const sGoPress=(id,go)=>{$(id).onclick=()=>{ac();const b=$(id);b.classList.remove('press');void b.offsetWidth;b.classList.add('press');setTimeout(go,160)}};
-sGoPress('sPlay',()=>{if(S&&S.back)backToLevels();hideStart()});sGoPress('sPast',()=>{const k=pastK();if(k)playBack(k)});
+sGoPress('sPlay',()=>{if(S&&S.photo)backToLevels();hideStart()});sGoPress('sPast',()=>{const x=sideBoard();if(x)x.go()});
 document.querySelectorAll('#sFrames .sFr.pic').forEach(b=>b.onclick=()=>{SFX.ui();const e=b._e;if(!e)return toast('판을 완성하면 여기 걸려!');if(e.k==='lv')showClass('lv',e.n);else if(e.k==='sec')showClass('sec',e.i);else $('sCol').click()});$('sPhoto').onclick=()=>{if(!photoOpen()){SFX.ui();toast('Class 100을 깨면 열려!');return}openModal()} /* over the home screen, so 닫기 comes back here */;
 // a finished board stays up (with its next-level panel) until the player moves on
 const loaded=load();if(loaded){migrateLv(savedPvb,savedNp);lmFix(savedLmv);if(S)save()}
